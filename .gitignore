@@ -1,0 +1,6 @@
+.docs_build/
+site/
+__pycache__/
+*.pyc
+.venv/
+mkdocs.generated.yml

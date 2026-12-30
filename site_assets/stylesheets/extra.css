@@ -1,0 +1,55 @@
+/* Arabic RTL + technical LTR polish for websec-bb-course */
+
+:root {
+  --md-text-font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --md-code-font: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+/* Keep Mermaid diagrams and code blocks LTR so arrows, commands, and URLs render accurately */
+.mermaid,
+.md-typeset pre,
+.md-typeset code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.md-typeset pre {
+  text-align: left;
+}
+
+.mermaid {
+  text-align: center;
+  margin: 1.5rem auto;
+  overflow-x: auto;
+}
+
+/* Slightly improve Arabic inline code readability */
+.md-typeset code:not(pre code) {
+  padding: 0.1em 0.35em;
+  font-size: 0.88em;
+}
+
+/* Ensure tables scroll cleanly on smaller screens */
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+}
+
+.md-typeset table:not([class]) th {
+  text-align: right;
+}
+
+/* Subtle warning accent for isolated solutions nav/callout */
+.solutions-warning {
+  border-inline-start: 4px solid #d97706;
+  background: rgba(217, 119, 6, 0.08);
+  padding: 0.75rem 1rem;
+  border-radius: 0.35rem;
+  margin: 1rem 0;
+}
+
+.hero-subtitle {
+  font-size: 1.08rem;
+  opacity: 0.9;
+  margin-bottom: 1.25rem;
+}

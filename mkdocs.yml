@@ -1,0 +1,595 @@
+site_name: كورس أمن تطبيقات الويب و Bug Bounty
+site_description: كورس عربي متكامل للتعلّم الذاتي في أمن تطبيقات الويب و API وبرامج Bug Bounty المصرح بها
+site_url: https://abdarrahman-gamal.github.io/web-app-sec/
+repo_url: https://github.com/abdarrahman-gamal/web-app-sec
+repo_name: abdarrahman-gamal/web-app-sec
+
+docs_dir: .docs_build
+site_dir: site
+use_directory_urls: false
+
+theme:
+  name: material
+  language: ar
+  direction: rtl
+  font:
+    text: IBM Plex Sans Arabic
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: التبديل للوضع الداكن
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: التبديل للوضع الفاتح
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.path
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - toc.follow
+
+plugins:
+  - search:
+      lang:
+        - ar
+        - en
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - meta
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_css:
+  - stylesheets/extra.css
+
+nav:
+  - "الرئيسية": "index.md"
+  - "البدء والخريطة":
+    - "ابدأ من هنا": "websec-bb-course/00_START_HERE.md"
+    - "خريطة الكورس": "websec-bb-course/COURSE_MAP.md"
+    - "معيار التخرج": "websec-bb-course/GRADUATION_STANDARD.md"
+    - "قاموس المصطلحات": "websec-bb-course/GLOSSARY.md"
+    - "تقرير التسليم النهائي": "websec-bb-course/DELIVERY_REPORT.md"
+  - "المنهج الدراسي (L0–L6)":
+    - "L0 — الأساسيات (12 درسًا)":
+      - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L0_foundations/_module.md"
+      - "LSN-001: بروتوكول HTTP وHTTPS ودلالات الطلب والاستجابة":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-01_http-https/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-01_http-https/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-01_http-https/self-check.md"
+      - "LSN-002: بنية تطبيقات الويب الحديثة وحدود الثقة":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-02_web-architecture/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-02_web-architecture/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-02_web-architecture/self-check.md"
+      - "LSN-003: المتصفح والـ DOM وسياسة Same-Origin Policy والتخزين":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-03_browser-and-dom/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-03_browser-and-dom/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-03_browser-and-dom/self-check.md"
+      - "LSN-004: ملفات Cookies وإدارة الجلسات (Sessions)":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-04_cookies-and-sessions/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-04_cookies-and-sessions/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-04_cookies-and-sessions/self-check.md"
+      - "LSN-005: طرفية Linux بالحد الأدنى لأمن تطبيقات الويب":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-05_linux-cli-minimum/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-05_linux-cli-minimum/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-05_linux-cli-minimum/self-check.md"
+      - "LSN-006: أساسيات الشبكات بالحد الأدنى لأمن الويب وAPI":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-06_networking-minimum/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-06_networking-minimum/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-06_networking-minimum/self-check.md"
+      - "LSN-007: JavaScript لأغراض الفحص الأمني وقراءة الحزم":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-07_javascript-for-testing/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-07_javascript-for-testing/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-07_javascript-for-testing/self-check.md"
+      - "LSN-008: نماذج Backend وقواعد البيانات (SQL وNoSQL وORM)":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-08_backend-and-databases/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-08_backend-and-databases/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-08_backend-and-databases/self-check.md"
+      - "LSN-009: إعداد بيئة العمل المعزولة وإدارة الشهادات بأمان":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-09_workspace-setup/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-09_workspace-setup/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-09_workspace-setup/self-check.md"
+      - "LSN-010: أساسيات Burp Suite وCaido ومنهجية العمل بالبروكسي":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-10_burp-and-caido/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-10_burp-and-caido/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-10_burp-and-caido/self-check.md"
+      - "LSN-011: الترميز والتجزئة والتشفير والتوقيع والعشوائية":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-11_encoding-signing-randomness/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-11_encoding-signing-randomness/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-11_encoding-signing-randomness/self-check.md"
+      - "LSN-012: قراءة الكود المصدري للأمن وتتبّع Source-to-Sink":
+        - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-12_reading-source-code/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-12_reading-source-code/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-12_reading-source-code/self-check.md"
+    - "L1 — ثغرات الويب الأساسية (16 درسًا)":
+      - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L1_core-web-vulns/_module.md"
+      - "LSN-013: الاستطلاع المنهجي داخل المختبر المصرّح به":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-01_lab-recon/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-01_lab-recon/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-01_lab-recon/self-check.md"
+      - "LSN-014: ضعف آليات المصادقة وإدارة دورة الحساب":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-02_authentication/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-02_authentication/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-02_authentication/self-check.md"
+      - "LSN-015: بنية الجلسات وJSON Web Tokens (JWT)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-03_sessions-and-jwt/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-03_sessions-and-jwt/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-03_sessions-and-jwt/self-check.md"
+      - "LSN-016: التحكم بالوصول (Access Control) وIDOR":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-04_access-control-idor/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-04_access-control-idor/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-04_access-control-idor/self-check.md"
+      - "LSN-017: حقن SQL (SQL Injection — CWE-89)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-05_sqli/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-05_sqli/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-05_sqli/self-check.md"
+      - "LSN-018: ثغرات Cross-Site Scripting (XSS — CWE-79)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-06_xss/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-06_xss/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-06_xss/self-check.md"
+      - "LSN-019: حقن القوالب من جهة الخادم (SSTI)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-07_ssti/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-07_ssti/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-07_ssti/self-check.md"
+      - "LSN-020: حقن أوامر نظام التشغيل (OS Command Injection — CWE-78)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-08_command-injection/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-08_command-injection/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-08_command-injection/self-check.md"
+      - "LSN-021: حقن قواعد البيانات غير العلائقية (NoSQL Injection)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-09_nosql-injection/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-09_nosql-injection/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-09_nosql-injection/self-check.md"
+      - "LSN-022: تخطي المسارات (Path Traversal وLFI — CWE-22)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-10_path-traversal-lfi/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-10_path-traversal-lfi/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-10_path-traversal-lfi/self-check.md"
+      - "LSN-023: أمن رفع الملفات (File Upload Security — CWE-434)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-11_file-upload/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-11_file-upload/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-11_file-upload/self-check.md"
+      - "LSN-024: تزوير الطلبات العابرة للمواقع (CSRF — CWE-352)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-12_csrf/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-12_csrf/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-12_csrf/self-check.md"
+      - "LSN-025: أخطاء تهيئة CORS (Cross-Origin Resource Sharing)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-13_cors/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-13_cors/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-13_cors/self-check.md"
+      - "LSN-026: خطف النقرات (Clickjacking / UI Redressing)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-14_clickjacking/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-14_clickjacking/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-14_clickjacking/self-check.md"
+      - "LSN-027: إعادة التوجيه المفتوحة (Open Redirect — CWE-601)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-15_open-redirect/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-15_open-redirect/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-15_open-redirect/self-check.md"
+      - "LSN-028: تزوير الطلبات من جهة الخادم (SSRF — CWE-918)":
+        - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-16_ssrf/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-16_ssrf/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-16_ssrf/self-check.md"
+    - "L2 — ثغرات الويب المتقدمة (20 درسًا)":
+      - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L2_advanced-web/_module.md"
+      - "LSN-029: ثغرات منطق العمل (Business Logic Vulnerabilities)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-01_business-logic/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-01_business-logic/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-01_business-logic/self-check.md"
+      - "LSN-030: حالات التسابق (Race Conditions / TOCTOU)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-02_race-conditions/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-02_race-conditions/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-02_race-conditions/self-check.md"
+      - "LSN-031: عدم التسلسل غير الآمن (Insecure Deserialization — CWE-502)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-03_deserialization/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-03_deserialization/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-03_deserialization/self-check.md"
+      - "LSN-032: حقن الكيانات الخارجية في XML (XXE — CWE-611)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-04_xxe/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-04_xxe/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-04_xxe/self-check.md"
+      - "LSN-033: تهريب طلبات HTTP (HTTP Request Smuggling / Desync)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-05_request-smuggling/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-05_request-smuggling/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-05_request-smuggling/self-check.md"
+      - "LSN-034: تسميم التخزين المؤقت للويب (Web Cache Poisoning)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-06_cache-poisoning/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-06_cache-poisoning/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-06_cache-poisoning/self-check.md"
+      - "LSN-035: خداع التخزين المؤقت (Web Cache Deception)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-07_cache-deception/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-07_cache-deception/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-07_cache-deception/self-check.md"
+      - "LSN-036: هجمات رأس HTTP Host Header":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-08_host-header/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-08_host-header/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-08_host-header/self-check.md"
+      - "LSN-037: أمن بروتوكول WebSockets (RFC 6455)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-09_websockets/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-09_websockets/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-09_websockets/self-check.md"
+      - "LSN-038: مدخل إلى أمن GraphQL":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-10_graphql-intro/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-10_graphql-intro/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-10_graphql-intro/self-check.md"
+      - "LSN-039: أمن OAuth 2.0 وOpenID Connect (OIDC)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-11_oauth-oidc/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-11_oauth-oidc/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-11_oauth-oidc/self-check.md"
+      - "LSN-040: أمن SAML 2.0 للدخول الموحد (SSO)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-12_saml/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-12_saml/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-12_saml/self-check.md"
+      - "LSN-041: مخاطر ومزالق JWT المتقدمة (RFC 8725)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-13_jwt-advanced/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-13_jwt-advanced/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-13_jwt-advanced/self-check.md"
+      - "LSN-042: إرباك متغيرات الـ DOM (DOM Clobbering)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-14_dom-clobbering/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-14_dom-clobbering/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-14_dom-clobbering/self-check.md"
+      - "LSN-043: تلويث النموذج الأولي (Prototype Pollution)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-15_prototype-pollution/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-15_prototype-pollution/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-15_prototype-pollution/self-check.md"
+      - "LSN-044: أمن التواصل عبر window.postMessage()":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-16_postmessage/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-16_postmessage/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-16_postmessage/self-check.md"
+      - "LSN-045: تقييم CSP ومخاطر ضعف السياسة":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-17_csp-evaluation/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-17_csp-evaluation/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-17_csp-evaluation/self-check.md"
+      - "LSN-046: سلاسل أخطاء CORS (CORS Trust Chains)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-18_cors-chains/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-18_cors-chains/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-18_cors-chains/self-check.md"
+      - "LSN-047: السيطرة على النطاق الفرعي (Subdomain Takeover)":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-19_subdomain-takeover/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-19_subdomain-takeover/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-19_subdomain-takeover/self-check.md"
+      - "LSN-048: سياقات XSS المتقدمة ومفاهيم WAF الدفاعية":
+        - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-20_xss-contexts-waf/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-20_xss-contexts-waf/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-20_xss-contexts-waf/self-check.md"
+    - "L3 — أمن API (7 دروس)":
+      - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L3_api-security/_module.md"
+      - "LSN-049: أمن REST APIs وملفات OpenAPI/Swagger":
+        - "الشرح": "websec-bb-course/01_levels/L3_api-security/L3-01_rest-and-openapi/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L3_api-security/L3-01_rest-and-openapi/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L3_api-security/L3-01_rest-and-openapi/self-check.md"
+      - "LSN-050: Mass Assignment وBOPLA (OWASP API3:2023)":
+        - "الشرح": "websec-bb-course/01_levels/L3_api-security/L3-02_mass-assignment-bopla/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L3_api-security/L3-02_mass-assignment-bopla/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L3_api-security/L3-02_mass-assignment-bopla/self-check.md"
+      - "LSN-051: ثغرات **BOLA** و**BFLA** في واجهات **API**":
+        - "الشرح": "websec-bb-course/01_levels/L3_api-security/L3-03_bola-and-bfla/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L3_api-security/L3-03_bola-and-bfla/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L3_api-security/L3-03_bola-and-bfla/self-check.md"
+      - "LSN-052: حدود المعدل (Rate Limiting) واستهلاك الموارد (API4:2023)":
+        - "الشرح": "websec-bb-course/01_levels/L3_api-security/L3-04_rate-limiting-resources/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L3_api-security/L3-04_rate-limiting-resources/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L3_api-security/L3-04_rate-limiting-resources/self-check.md"
+      - "LSN-053: مخططات مصادقة واجهات API (API2:2023)":
+        - "الشرح": "websec-bb-course/01_levels/L3_api-security/L3-05_api-auth-schemes/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L3_api-security/L3-05_api-auth-schemes/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L3_api-security/L3-05_api-auth-schemes/self-check.md"
+      - "LSN-054: أمن GraphQL المتقدم (Cost, Batching, Subscriptions, Persisted Queries)":
+        - "الشرح": "websec-bb-course/01_levels/L3_api-security/L3-06_graphql-advanced/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L3_api-security/L3-06_graphql-advanced/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L3_api-security/L3-06_graphql-advanced/self-check.md"
+      - "LSN-055: أساسيات أمن **gRPC** و**Protocol Buffers**":
+        - "الشرح": "websec-bb-course/01_levels/L3_api-security/L3-07_grpc-basics/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L3_api-security/L3-07_grpc-basics/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L3_api-security/L3-07_grpc-basics/self-check.md"
+    - "L4 — البحث والاستطلاع (8 دروس)":
+      - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L4_advanced-research/_module.md"
+      - "LSN-056: اكتشاف الأصول المصرح به (Asset Discovery)":
+        - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-01_asset-discovery/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-01_asset-discovery/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-01_asset-discovery/self-check.md"
+      - "LSN-057: تحليل ملفات وحزم JavaScript بعمق":
+        - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-02_js-analysis/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-02_js-analysis/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-02_js-analysis/self-check.md"
+      - "LSN-058: تعدين المعاملات وتحليل المدخلات المخفية (Parameter Mining)":
+        - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-03_parameter-mining/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-03_parameter-mining/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-03_parameter-mining/self-check.md"
+      - "LSN-059: اكتشاف المحتوى والمسارات (Content Discovery)":
+        - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-04_content-discovery/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-04_content-discovery/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-04_content-discovery/self-check.md"
+      - "LSN-060 — المقارنة السلوكية (Response Diffing)":
+        - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-05_response-diffing/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-05_response-diffing/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-05_response-diffing/self-check.md"
+      - "LSN-061 — ربط الثغرات وتقييم الأثر المركب (Chaining)":
+        - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-06_chaining/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-06_chaining/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-06_chaining/self-check.md"
+      - "LSN-062 — تصميم PoC جديد آمن وغير مُدمّر":
+        - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-07_safe-poc/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-07_safe-poc/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-07_safe-poc/self-check.md"
+      - "LSN-063 — الاختبار بمساعدة الكود (Code-Assisted Testing)":
+        - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-08_code-assisted-testing/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-08_code-assisted-testing/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-08_code-assisted-testing/self-check.md"
+    - "L5 — عمليات Bug Bounty (12 درسًا)":
+      - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L5_bb-operations/_module.md"
+      - "LSN-064 — المنصات ونماذج برامج Bug Bounty":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-01_platforms-and-models/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-01_platforms-and-models/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-01_platforms-and-models/self-check.md"
+      - "LSN-065 — قراءة Scope وROE وSafe Harbor":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-02_scope-and-roe/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-02_scope-and-roe/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-02_scope-and-roe/self-check.md"
+      - "LSN-066 — برامج VDP ومسار الجسر المهني":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-03_vdp-and-bridge-path/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-03_vdp-and-bridge-path/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-03_vdp-and-bridge-path/self-check.md"
+      - "LSN-067 — مصفوفة اختيار البرامج واستراتيجية التركيز":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-04_program-selection-matrix/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-04_program-selection-matrix/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-04_program-selection-matrix/self-check.md"
+      - "LSN-068 — إدارة التكرار والمكررات (Duplicate Management)":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-05_duplicate-management/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-05_duplicate-management/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-05_duplicate-management/self-check.md"
+      - "LSN-069 — عملية Triage والتواصل المهني":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-06_triage-and-communication/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-06_triage-and-communication/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-06_triage-and-communication/self-check.md"
+      - "LSN-070 — تقييم الأثر والخطورة (CVSS v4.0 وVRT وCWE)":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-07_impact-and-severity/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-07_impact-and-severity/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-07_impact-and-severity/self-check.md"
+      - "LSN-071 — كتابة تقارير قابلة للقبول":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-08_acceptable-reporting/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-08_acceptable-reporting/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-08_acceptable-reporting/self-check.md"
+      - "LSN-072 — اقتصاديات Bug Bounty الواقعية":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-09_realistic-economics/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-09_realistic-economics/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-09_realistic-economics/self-check.md"
+      - "LSN-073 — OPSEC وحماية البيانات للباحث الأمني":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-10_opsec-and-data-protection/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-10_opsec-and-data-protection/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-10_opsec-and-data-protection/self-check.md"
+      - "LSN-074 — دليل أول تقرير مقبول وأول مكافأة":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-11_first-bounty-guide/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-11_first-bounty-guide/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-11_first-bounty-guide/self-check.md"
+      - "LSN-075 — حلقة تحسين المنهجية المستمرة (Methodology Loop)":
+        - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-12_methodology-loop/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-12_methodology-loop/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-12_methodology-loop/self-check.md"
+    - "L6 — مشاريع التخرج (3 أدلة)":
+      - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L6_capstones/_module.md"
+      - "LSN-076 — دليل مشروع التخرج CAP-01 (مراجعة كود مصدري)":
+        - "الشرح": "websec-bb-course/01_levels/L6_capstones/L6-01_cap-01-source-review-guide/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L6_capstones/L6-01_cap-01-source-review-guide/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L6_capstones/L6-01_cap-01-source-review-guide/self-check.md"
+      - "LSN-077 — دليل مشروع التخرج CAP-02 (الهدف المحلي غير المألوف)":
+        - "الشرح": "websec-bb-course/01_levels/L6_capstones/L6-02_cap-02-bespoke-target-guide/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L6_capstones/L6-02_cap-02-bespoke-target-guide/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L6_capstones/L6-02_cap-02-bespoke-target-guide/self-check.md"
+      - "LSN-078 — دليل مشروع التخرج CAP-03 (برنامج مصرح به والتخرج)":
+        - "الشرح": "websec-bb-course/01_levels/L6_capstones/L6-03_cap-03-live-program-guide/lesson.md"
+        - "التمارين": "websec-bb-course/01_levels/L6_capstones/L6-03_cap-03-live-program-guide/exercises.md"
+        - "الفحص الذاتي": "websec-bb-course/01_levels/L6_capstones/L6-03_cap-03-live-program-guide/self-check.md"
+  - "المختبرات":
+    - "سجل المختبرات": "websec-bb-course/02_labs/registry.md"
+    - "المختبرات المحلية (Docker)":
+      - "LAB-001 — Local HTTP, TLS, and curl Lab": "websec-bb-course/02_labs/local/LAB-001/runbook.md"
+      - "LAB-002 — Local Browser, DOM, Cookies, and Encoding Lab": "websec-bb-course/02_labs/local/LAB-002/runbook.md"
+      - "LAB-003 — OWASP Juice Shop Local Lab": "websec-bb-course/02_labs/local/LAB-003/runbook.md"
+      - "LAB-013 — Damn Vulnerable GraphQL Application (DVGA) Local Lab": "websec-bb-course/02_labs/local/LAB-013/runbook.md"
+      - "LAB-016 — OWASP crAPI Local Microservices Lab": "websec-bb-course/02_labs/local/LAB-016/runbook.md"
+      - "LAB-017 — VAmPI Local REST API Lab": "websec-bb-course/02_labs/local/LAB-017/runbook.md"
+      - "LAB-019 — Local Response Diffing and Chaining Analysis Lab": "websec-bb-course/02_labs/local/LAB-019/runbook.md"
+    - "المختبرات البعيدة والمكتبية":
+      - "LAB-004 — PortSwigger Authentication and JWT Labs": "websec-bb-course/02_labs/remote/LAB-004/brief.md"
+      - "LAB-005 — PortSwigger SQLi and XSS Labs": "websec-bb-course/02_labs/remote/LAB-005/brief.md"
+      - "LAB-006 — PortSwigger SSTI and OS Command Injection Labs": "websec-bb-course/02_labs/remote/LAB-006/brief.md"
+      - "LAB-007 — PortSwigger NoSQL, Path Traversal, and File Upload Labs": "websec-bb-course/02_labs/remote/LAB-007/brief.md"
+      - "LAB-008 — PortSwigger CSRF, CORS, Clickjacking, and Open Redirect Labs": "websec-bb-course/02_labs/remote/LAB-008/brief.md"
+      - "LAB-009 — PortSwigger SSRF and Business Logic Labs": "websec-bb-course/02_labs/remote/LAB-009/brief.md"
+      - "LAB-010 — PortSwigger Race Conditions, Deserialization, and XXE Labs": "websec-bb-course/02_labs/remote/LAB-010/brief.md"
+      - "LAB-011 — PortSwigger Smuggling, Cache, and Host Header Labs": "websec-bb-course/02_labs/remote/LAB-011/brief.md"
+      - "LAB-012 — PortSwigger WebSockets, OAuth/OIDC, SAML, and JWT Labs": "websec-bb-course/02_labs/remote/LAB-012/brief.md"
+      - "LAB-014 — PortSwigger Client-Side: DOM Clobbering, Prototype Pollution, postMessage, CSP": "websec-bb-course/02_labs/remote/LAB-014/brief.md"
+      - "LAB-015 — Authorized Recon and JavaScript Analysis Lab Brief": "websec-bb-course/02_labs/remote/LAB-015/brief.md"
+      - "LAB-018 — gRPC and Protocol Buffers Security Review Brief": "websec-bb-course/02_labs/remote/LAB-018/brief.md"
+      - "LAB-020 — Bug Bounty Operations Tabletop Simulation Brief": "websec-bb-course/02_labs/remote/LAB-020/brief.md"
+  - "التقييمات والبوابات":
+    - "التقييم التشخيصي":
+      - "التقييم التشخيصي الأولي (DIAG-01 — ASM-000)": "websec-bb-course/03_assessments/diagnostic/DIAG-01.md"
+    - "معايير التصحيح (Rubrics)":
+      - "معيار التصحيح العملي الموحّد (RUBRIC-PRACTICAL-01)": "websec-bb-course/03_assessments/rubrics/RUBRIC-PRACTICAL-01.md"
+    - "اختبارات الوحدات (MOD-00..08)":
+      - "اختبار الوحدة MOD-00: الأساسيات (ASM-M00)": "websec-bb-course/03_assessments/module-tests/MOD-00_test.md"
+      - "اختبار الوحدة MOD-01: المصادقة والجلسات والتحكم بالوصول (ASM-M01)": "websec-bb-course/03_assessments/module-tests/MOD-01_test.md"
+      - "اختبار الوحدة MOD-02: الحقن والمسارات والملفات (ASM-M02)": "websec-bb-course/03_assessments/module-tests/MOD-02_test.md"
+      - "اختبار الوحدة MOD-03: ثقة المتصفح والطلبات الخلفية (ASM-M03)": "websec-bb-course/03_assessments/module-tests/MOD-03_test.md"
+      - "اختبار الوحدة MOD-04: ثغرات الويب المتقدمة (ASM-M04)": "websec-bb-course/03_assessments/module-tests/MOD-04_test.md"
+      - "اختبار الوحدة MOD-05: أمن واجهات API (ASM-M05)": "websec-bb-course/03_assessments/module-tests/MOD-05_test.md"
+      - "اختبار الوحدة MOD-06: البحث والاستطلاع المتقدم (ASM-M06)": "websec-bb-course/03_assessments/module-tests/MOD-06_test.md"
+      - "اختبار الوحدة MOD-07: عمليات Bug Bounty (ASM-M07)": "websec-bb-course/03_assessments/module-tests/MOD-07_test.md"
+      - "اختبار الوحدة MOD-08: جاهزية التخرج (ASM-M08)": "websec-bb-course/03_assessments/module-tests/MOD-08_test.md"
+    - "بوابات المستويات (G-L0..G-L5)":
+      - "بوابة المستوى صفر (G-L0 — ASM-001)": "websec-bb-course/03_assessments/gates/G-L0_ASM-001.md"
+      - "بوابة المستوى الأول (G-L1 — ASM-002)": "websec-bb-course/03_assessments/gates/G-L1_ASM-002.md"
+      - "بوابة المستوى الثاني (G-L2 — ASM-003)": "websec-bb-course/03_assessments/gates/G-L2_ASM-003.md"
+      - "بوابة المستوى الثالث (G-L3 — ASM-004: أمن **API**)": "websec-bb-course/03_assessments/gates/G-L3_ASM-004.md"
+      - "بوابة المستوى الرابع (G-L4 — ASM-005: البحث والاستطلاع المتقدم)": "websec-bb-course/03_assessments/gates/G-L4_ASM-005.md"
+      - "بوابة المستوى الخامس (G-L5 — ASM-006: عمليات Bug Bounty)": "websec-bb-course/03_assessments/gates/G-L5_ASM-006.md"
+    - "تقييمات مشاريع التخرج":
+      - "تقييم المشاريع العملية ASM-007 (CAP-01 وCAP-02)": "websec-bb-course/03_assessments/practical/ASM-007_capstones-1-and-2.md"
+      - "التقييم الختامي للتخرج ASM-008 (CAP-03)": "websec-bb-course/03_assessments/practical/ASM-008_cap-03-graduation.md"
+  - "مشاريع التخرج":
+    - "مشروع التخرج CAP-01: مراجعة كود مصدري لتطبيق مفتوح المصدر": "websec-bb-course/05_capstones/CAP-01_source-review/README.md"
+    - "مشروع التخرج CAP-02: الهدف المحلي المبني خصيصًا (RelayDesk)": "websec-bb-course/05_capstones/CAP-02_bespoke-target/README.md"
+    - "مواصفة RelayDesk المعمارية (CAP-02)": "websec-bb-course/05_capstones/CAP-02_bespoke-target/spec-and-architecture.md"
+    - "مشروع التخرج CAP-03: دورة عمل كاملة على برنامج مصرح به (VDP أو Bug Bounty)": "websec-bb-course/05_capstones/CAP-03_live-program/README.md"
+  - "العمل الواقعي والقوالب":
+    - "أدلة Bug Bounty":
+      - "اقتصاديات Bug Bounty الواقعية ومسار الجسر (06_recon-and-bb/economics-and-bridge-path.md)": "websec-bb-course/06_recon-and-bb/economics-and-bridge-path.md"
+      - "OPSEC الباحث وحلقة تحسين المنهجية (06_recon-and-bb/opsec-and-methodology-loop.md)": "websec-bb-course/06_recon-and-bb/opsec-and-methodology-loop.md"
+      - "مصفوفة اختيار برامج Bug Bounty (06_recon-and-bb/program-selection-matrix.md)": "websec-bb-course/06_recon-and-bb/program-selection-matrix.md"
+      - "انضباط Recon وإدارة الأصول وحدود الأتمتة (06_recon-and-bb/recon-discipline-and-automation.md)": "websec-bb-course/06_recon-and-bb/recon-discipline-and-automation.md"
+      - "قراءة Scope وROE وضوابط السلامة (06_recon-and-bb/scope-roe-and-safety.md)": "websec-bb-course/06_recon-and-bb/scope-roe-and-safety.md"
+      - "بروتوكول Triage والتكرار والرفض وكتابة التقارير (06_recon-and-bb/triage-duplicate-reporting.md)": "websec-bb-course/06_recon-and-bb/triage-duplicate-reporting.md"
+    - "القوالب الجاهزة":
+      - "قالب التتبع الزمني والمالي (08_templates/budget-tracker.md)": "websec-bb-course/08_templates/budget-tracker.md"
+      - "قالب ملاحظة اكتشاف ومراقبة (08_templates/finding-note.md)": "websec-bb-course/08_templates/finding-note.md"
+      - "قالب حلقة تحسين المنهجية (08_templates/methodology-loop.md)": "websec-bb-course/08_templates/methodology-loop.md"
+      - "قالب متابعة التقدم (08_templates/progress-log.md)": "websec-bb-course/08_templates/progress-log.md"
+      - "قالب تقرير الثغرة القياسي (08_templates/report.md)": "websec-bb-course/08_templates/report.md"
+      - "قالب إعادة الاختبار (08_templates/retest.md)": "websec-bb-course/08_templates/retest.md"
+  - "المراجع والجودة":
+    - "المراجع والخرائط":
+      - "مصفوفة التغطية الكاملة (07_reference/coverage-matrix.md)": "websec-bb-course/07_reference/coverage-matrix.md"
+      - "مخطط الاعتماديات (07_reference/dependency-graph.md)": "websec-bb-course/07_reference/dependency-graph.md"
+      - "فهرس المصادر الرسمية المحققة (07_reference/sources-index.md)": "websec-bb-course/07_reference/sources-index.md"
+    - "أوراق الغش (Cheatsheets)":
+      - "ورقة مرجعية سريعة: أوامر Linux الأساسية وBurp Suite / Caido": "websec-bb-course/07_reference/cheatsheets/burp-caido-and-linux-cheatsheet.md"
+      - "ورقة مرجعية سريعة: HTTP والرؤوس الأمنية": "websec-bb-course/07_reference/cheatsheets/http-and-headers-cheatsheet.md"
+      - "ورقة مرجعية سريعة: ربط مخاطر OWASP للويب وAPI بالإصلاح الجذري": "websec-bb-course/07_reference/cheatsheets/owasp-web-and-api-cheatsheet.md"
+    - "ضمان الجودة والأدلة":
+      - "سجل الفجوات والانحرافات الموثق (09_qa/gap-register.md)": "websec-bb-course/09_qa/gap-register.md"
+      - "مراجعة الكورس بعين متعلّم جديد (09_qa/learner-review.md — P8 / G7)": "websec-bb-course/09_qa/learner-review.md"
+      - "سجل الأدلة والفحوص (09_qa/qa-log.md)": "websec-bb-course/09_qa/qa-log.md"
+  - "دليل قنوات يوتيوب": "youtube-guide.md"
+  - "الحلول المعزولة (بعد المحاولة فقط)":
+    - "الحل المرجعي ودليل تصحيح بوابة G-L0 (ASM-001)": "websec-bb-course/04_solutions/SOL-ASM-001.md"
+    - "الحل المرجعي ودليل تصحيح بوابة G-L1 (ASM-002)": "websec-bb-course/04_solutions/SOL-ASM-002.md"
+    - "الحل المرجعي ودليل تصحيح بوابة G-L2 (ASM-003)": "websec-bb-course/04_solutions/SOL-ASM-003.md"
+    - "الحل المرجعي ودليل تصحيح بوابة G-L3 (ASM-004)": "websec-bb-course/04_solutions/SOL-ASM-004.md"
+    - "حلول ومعيار تصحيح بوابة G-L4 (ASM-005 — MeridianDocs)": "websec-bb-course/04_solutions/SOL-ASM-005.md"
+    - "حلول ومعيار تصحيح بوابة G-L5 (ASM-006 — LedgerSuite VDP)": "websec-bb-course/04_solutions/SOL-ASM-006.md"
+    - "الحلول ومعيار التصحيح المرجعي لتقييم ASM-007 (CAP-01 وCAP-02)": "websec-bb-course/04_solutions/SOL-ASM-007.md"
+    - "دليل التحقق المرجعي لتقييم التخرج ASM-008 (CAP-03)": "websec-bb-course/04_solutions/SOL-ASM-008.md"
+    - "حلول اختبار الوحدة MOD-00 (SOL-ASM-M00)": "websec-bb-course/04_solutions/SOL-ASM-M00.md"
+    - "حلول اختبار الوحدة MOD-01 (SOL-ASM-M01)": "websec-bb-course/04_solutions/SOL-ASM-M01.md"
+    - "حلول اختبار الوحدة MOD-02 (SOL-ASM-M02)": "websec-bb-course/04_solutions/SOL-ASM-M02.md"
+    - "حلول اختبار الوحدة MOD-03 (SOL-ASM-M03)": "websec-bb-course/04_solutions/SOL-ASM-M03.md"
+    - "حلول اختبار الوحدة MOD-04 (SOL-ASM-M04)": "websec-bb-course/04_solutions/SOL-ASM-M04.md"
+    - "حلول اختبار الوحدة MOD-05 (SOL-ASM-M05)": "websec-bb-course/04_solutions/SOL-ASM-M05.md"
+    - "حلول اختبار الوحدة MOD-06 (SOL-ASM-M06)": "websec-bb-course/04_solutions/SOL-ASM-M06.md"
+    - "حلول اختبار الوحدة MOD-07 (SOL-ASM-M07)": "websec-bb-course/04_solutions/SOL-ASM-M07.md"
+    - "حلول اختبار الوحدة MOD-08 (SOL-ASM-M08)": "websec-bb-course/04_solutions/SOL-ASM-M08.md"
+    - "حلول التقييم التشخيصي (SOL-DIAG-01)": "websec-bb-course/04_solutions/SOL-DIAG-01.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-001": "websec-bb-course/04_solutions/SOL-L0-01.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-002": "websec-bb-course/04_solutions/SOL-L0-02.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-003": "websec-bb-course/04_solutions/SOL-L0-03.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-004": "websec-bb-course/04_solutions/SOL-L0-04.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-005": "websec-bb-course/04_solutions/SOL-L0-05.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-006": "websec-bb-course/04_solutions/SOL-L0-06.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-007": "websec-bb-course/04_solutions/SOL-L0-07.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-008": "websec-bb-course/04_solutions/SOL-L0-08.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-009": "websec-bb-course/04_solutions/SOL-L0-09.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-010": "websec-bb-course/04_solutions/SOL-L0-10.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-011": "websec-bb-course/04_solutions/SOL-L0-11.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-012": "websec-bb-course/04_solutions/SOL-L0-12.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-013": "websec-bb-course/04_solutions/SOL-L1-01.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-014": "websec-bb-course/04_solutions/SOL-L1-02.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-015": "websec-bb-course/04_solutions/SOL-L1-03.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-016": "websec-bb-course/04_solutions/SOL-L1-04.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-017": "websec-bb-course/04_solutions/SOL-L1-05.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-018": "websec-bb-course/04_solutions/SOL-L1-06.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-019": "websec-bb-course/04_solutions/SOL-L1-07.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-020": "websec-bb-course/04_solutions/SOL-L1-08.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-021": "websec-bb-course/04_solutions/SOL-L1-09.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-022": "websec-bb-course/04_solutions/SOL-L1-10.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-023": "websec-bb-course/04_solutions/SOL-L1-11.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-024": "websec-bb-course/04_solutions/SOL-L1-12.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-025": "websec-bb-course/04_solutions/SOL-L1-13.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-026": "websec-bb-course/04_solutions/SOL-L1-14.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-027": "websec-bb-course/04_solutions/SOL-L1-15.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-028": "websec-bb-course/04_solutions/SOL-L1-16.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-029": "websec-bb-course/04_solutions/SOL-L2-01.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-030": "websec-bb-course/04_solutions/SOL-L2-02.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-031": "websec-bb-course/04_solutions/SOL-L2-03.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-032": "websec-bb-course/04_solutions/SOL-L2-04.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-033": "websec-bb-course/04_solutions/SOL-L2-05.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-034": "websec-bb-course/04_solutions/SOL-L2-06.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-035": "websec-bb-course/04_solutions/SOL-L2-07.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-036": "websec-bb-course/04_solutions/SOL-L2-08.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-037": "websec-bb-course/04_solutions/SOL-L2-09.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-038": "websec-bb-course/04_solutions/SOL-L2-10.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-039": "websec-bb-course/04_solutions/SOL-L2-11.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-040": "websec-bb-course/04_solutions/SOL-L2-12.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-041": "websec-bb-course/04_solutions/SOL-L2-13.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-042": "websec-bb-course/04_solutions/SOL-L2-14.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-043": "websec-bb-course/04_solutions/SOL-L2-15.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-044": "websec-bb-course/04_solutions/SOL-L2-16.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-045": "websec-bb-course/04_solutions/SOL-L2-17.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-046": "websec-bb-course/04_solutions/SOL-L2-18.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-047": "websec-bb-course/04_solutions/SOL-L2-19.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-048": "websec-bb-course/04_solutions/SOL-L2-20.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-049": "websec-bb-course/04_solutions/SOL-L3-01.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-050": "websec-bb-course/04_solutions/SOL-L3-02.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-051": "websec-bb-course/04_solutions/SOL-L3-03.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-052": "websec-bb-course/04_solutions/SOL-L3-04.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-053": "websec-bb-course/04_solutions/SOL-L3-05.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-054": "websec-bb-course/04_solutions/SOL-L3-06.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-055": "websec-bb-course/04_solutions/SOL-L3-07.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-056": "websec-bb-course/04_solutions/SOL-L4-01.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-057": "websec-bb-course/04_solutions/SOL-L4-02.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-058": "websec-bb-course/04_solutions/SOL-L4-03.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-059": "websec-bb-course/04_solutions/SOL-L4-04.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-060": "websec-bb-course/04_solutions/SOL-L4-05.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-061": "websec-bb-course/04_solutions/SOL-L4-06.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-062": "websec-bb-course/04_solutions/SOL-L4-07.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-063": "websec-bb-course/04_solutions/SOL-L4-08.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-064": "websec-bb-course/04_solutions/SOL-L5-01.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-065": "websec-bb-course/04_solutions/SOL-L5-02.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-066": "websec-bb-course/04_solutions/SOL-L5-03.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-067": "websec-bb-course/04_solutions/SOL-L5-04.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-068": "websec-bb-course/04_solutions/SOL-L5-05.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-069": "websec-bb-course/04_solutions/SOL-L5-06.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-070": "websec-bb-course/04_solutions/SOL-L5-07.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-071": "websec-bb-course/04_solutions/SOL-L5-08.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-072": "websec-bb-course/04_solutions/SOL-L5-09.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-073": "websec-bb-course/04_solutions/SOL-L5-10.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-074": "websec-bb-course/04_solutions/SOL-L5-11.md"
+    - "حلول تمارين والفحص الذاتي للدرس LSN-075": "websec-bb-course/04_solutions/SOL-L5-12.md"
+    - "حلول التمارين والفحص الذاتي للدرس LSN-076": "websec-bb-course/04_solutions/SOL-L6-01.md"
+    - "حلول التمارين والفحص الذاتي للدرس LSN-077": "websec-bb-course/04_solutions/SOL-L6-02.md"
+    - "حلول التمارين والفحص الذاتي للدرس LSN-078": "websec-bb-course/04_solutions/SOL-L6-03.md"
