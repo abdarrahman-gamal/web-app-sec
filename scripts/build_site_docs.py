@@ -11,6 +11,7 @@ without modifying any of the 407 course markdown files or README.md.
 - Generates mkdocs.yml dynamically from actual H1 headings.
 """
 from pathlib import Path
+import os
 import re
 import shutil
 
@@ -232,9 +233,16 @@ def build_nav() -> str:
 
 
 def write_mkdocs_config(nav_yaml: str) -> None:
+    site_url = (
+        os.environ.get("SITE_URL")
+        or os.environ.get("CF_PAGES_URL")
+        or "https://abdarrahman-gamal.github.io/web-app-sec/"
+    )
+    if not site_url.endswith("/"):
+        site_url += "/"
     config = f"""site_name: كورس أمن تطبيقات الويب و Bug Bounty
 site_description: كورس عربي متكامل للتعلّم الذاتي في أمن تطبيقات الويب و API وبرامج Bug Bounty المصرح بها
-site_url: https://abdarrahman-gamal.github.io/web-app-sec/
+site_url: {site_url}
 repo_url: https://github.com/abdarrahman-gamal/web-app-sec
 repo_name: abdarrahman-gamal/web-app-sec
 
