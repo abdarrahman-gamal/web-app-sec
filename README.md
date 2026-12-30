@@ -1,4 +1,4 @@
-> **روابط سريعة:** [الموقع التفاعلي للكورس (GitHub Pages)](https://abdarrahman-gamal.github.io/web-app-sec/) · [ابدأ الكورس من هنا (`00_START_HERE.md`)](websec-bb-course/00_START_HERE.md) · [خريطة الكورس (`COURSE_MAP.md`)](websec-bb-course/COURSE_MAP.md)
+> **روابط سريعة:** [الموقع التفاعلي للكورس (Cloudflare Workers)](https://web-app-sec.youren3000.workers.dev/) · [المسار الواقعي (`90 يومًا`)](https://web-app-sec.youren3000.workers.dev/realistic/index.html) · [ابدأ الكورس من هنا (`00_START_HERE.md`)](websec-bb-course/00_START_HERE.md) · [خريطة الكورس (`COURSE_MAP.md`)](websec-bb-course/COURSE_MAP.md)
 
 # دليل وبحث قنوات يوتيوب لتعلّم ومتابعة **API Security** و **Web Application Security Bug Bounty**
 

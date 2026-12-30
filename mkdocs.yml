@@ -1,6 +1,6 @@
 site_name: كورس أمن تطبيقات الويب و Bug Bounty
 site_description: كورس عربي متكامل للتعلّم الذاتي في أمن تطبيقات الويب و API وبرامج Bug Bounty المصرح بها
-site_url: https://abdarrahman-gamal.github.io/web-app-sec/
+site_url: https://web-app-sec.youren3000.workers.dev/
 repo_url: https://github.com/abdarrahman-gamal/web-app-sec
 repo_name: abdarrahman-gamal/web-app-sec
 
@@ -78,8 +78,16 @@ markdown_extensions:
 extra_css:
   - stylesheets/extra.css
 
+extra_javascript:
+  - javascripts/realistic.js
+
 nav:
   - "الرئيسية": "index.md"
+  - "المسار الواقعي (90 يومًا)":
+    - "خطة الـ 90 يومًا والمؤقت": "realistic/index.md"
+    - "مصفوفة البدء العكسي (بلا حرق)": "realistic/blind-matrix.md"
+    - "بوابة الهدف الحي والقواعد الست": "realistic/live-gate-and-rules.md"
+    - "سجل الفشل والفرضيات (failure-log)": "realistic/failure-log.md"
   - "البدء والخريطة":
     - "ابدأ من هنا": "websec-bb-course/00_START_HERE.md"
     - "خريطة الكورس": "websec-bb-course/COURSE_MAP.md"

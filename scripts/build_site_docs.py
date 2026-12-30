@@ -71,9 +71,13 @@ def copy_tree() -> None:
         shutil.rmtree(BUILD_DOCS)
     BUILD_DOCS.mkdir(parents=True, exist_ok=True)
 
-    # Copy landing page & stylesheets
+    # Copy landing page, realistic track, stylesheets, and javascripts
     shutil.copy2(ASSETS_SRC / "index.md", BUILD_DOCS / "index.md")
     shutil.copytree(ASSETS_SRC / "stylesheets", BUILD_DOCS / "stylesheets")
+    if (ASSETS_SRC / "javascripts").exists():
+        shutil.copytree(ASSETS_SRC / "javascripts", BUILD_DOCS / "javascripts")
+    if (ASSETS_SRC / "realistic").exists():
+        shutil.copytree(ASSETS_SRC / "realistic", BUILD_DOCS / "realistic")
 
     # Copy root README.md as YouTube guide
     if (ROOT / "README.md").exists():
@@ -103,9 +107,143 @@ def nav_entry(label: str, path: str, indent: int) -> str:
     return f"{pad}- {yaml_str(label)}: {yaml_str(path)}"
 
 
+def generate_blind_matrix() -> None:
+    """Generate spoiler-free reverse-learning matrix covering all 78 lessons."""
+    out_dir = BUILD_DOCS / "realistic"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    target_hints = {
+        "L0_foundations": (
+            "L0-C",
+            "ابدأ بـ `self-check` أولًا (أيام 4–10)؛ إن نجحت ≥ 4/5 تجاوز الدرس فورًا.",
+            lambda num, base: f"`self-check` ← `LAB-001/002` (<a href=\"../websec-bb-course/{base}/self-check.html\">افتح الفحص الذاتي</a>)",
+        ),
+        "L1_core-web-vulns": (
+            "L1-B",
+            "افتح [Mystery Labs](https://portswigger.net/web-security/) أو `Juice Shop` (`LAB-003`) **صندوقًا أسود** بلا عنوان. لا تضغط إلا عند الاصطدام.",
+            lambda num, base: "`Mystery Lab` أو `LAB-003` بلاك-بوكس (سجّل فرضيتك أولًا)",
+        ),
+        "L2_advanced-web": (
+            "L2-R",
+            "**لا تقرأ هذه الدروس مقدمًا.** افتح الصف المطابق فقط عند اصطدام حقيقي، وإذا بدا الدرس (`900` كلمة) مختصرًا فارجع إلى [PortSwigger Research](https://portswigger.net/research).",
+            lambda num, base: "`Mystery Lab` / `VDP` عند الاصطدام فقط",
+        ),
+        "L3_api-security": (
+            "L3-A",
+            "طبّق على `crAPI` (`LAB-016`) و`VAmPI` (`LAB-017`) و`DVGA` (`LAB-013`) **بلاك-بوكس** دون فتح `OpenAPI` أو قائمة التحديات مسبقًا.",
+            lambda num, base: "`crAPI` / `VAmPI` / `DVGA` بلاك-بوكس",
+        ),
+        "L4_advanced-research": (
+            "L4-F",
+            "نفّذ على برنامج `VDP` مصرح به بعد اجتياز [بوابة الهدف الحي](live-gate-and-rules.md) — لا تكتفِ بالقراءة النظرية.",
+            lambda num, base: "`VDP` مصرح به (تطبيق مباشر)",
+        ),
+        "L6_capstones": (
+            "L6-G",
+            "مشاريع التخرج النهائية؛ في `CAP-02` اعتمد `Juice Shop`/`crAPI`/`VAmPI` بلاك-بوكس + بناء ميزة واحدة اختيارية من `RelayDesk`.",
+            lambda num, base: "تقييم مستقل (`ASM-007` / `ASM-008`)",
+        ),
+    }
+
+    early_l5 = {"L5-02_scope-and-roe", "L5-04_program-selection-matrix", "L5-08_acceptable-reporting", "L5-10_opsec-and-data-protection"}
+
+    lines = [
+        "---",
+        "title: مصفوفة البدء العكسي (دون حرق العناوين)",
+        "---",
+        "",
+        "# :material-eye-off-outline: مصفوفة البدء العكسي (`78` درسًا بلا حرق عناوين)",
+        "",
+        "> **قاعدة الاستخدام:** لا تفتح أي سطر `??? اصطدمت — افتح الدرس` قبل **المحاولة الأولى والفشل الصادق** وتدوين فرضيتك في [failure-log.md](failure-log.md).",
+        "",
+        "## نواة `L5` المبكرة الإلزامية (أسبوع `1–2` قبل أي هدف حي)",
+        "",
+        "هذه الدروس الأربعة هي **الاستثناء الوحيد** الذي يُقرأ مقدمًا لحمايتك القانونية والعملية قبل لمس أي برنامج `VDP`:",
+        "",
+        "| الكود | الدور | رابط الدرس |",
+        "|---|---|---|",
+        "| `L5-E01` | حدود التصريح و`Safe Harbor` (إلزامي قبل أي فحص حي) | [LSN-065 — قراءة Scope وROE](../websec-bb-course/01_levels/L5_bb-operations/L5-02_scope-and-roe/lesson.md) |",
+        "| `L5-E02` | اختيار برنامج `VDP` مناسب بلا ازدحام | [LSN-067 — مصفوفة اختيار البرامج](../websec-bb-course/01_levels/L5_bb-operations/L5-04_program-selection-matrix/lesson.md) |",
+        "| `L5-E03` | عزل المتصفح وحماية الأسرار والبيانات | [LSN-073 — OPSEC وحماية البيانات](../websec-bb-course/01_levels/L5_bb-operations/L5-10_opsec-and-data-protection/lesson.md) |",
+        "| `L5-E04` | قالب التقرير منذ الشهر الأول | [LSN-071 — كتابة تقارير قابلة للقبول](../websec-bb-course/01_levels/L5_bb-operations/L5-08_acceptable-reporting/lesson.md) |",
+        "",
+    ]
+
+    levels_dir = COURSE_SRC / "01_levels"
+    for lvl_dir in sorted(p for p in levels_dir.iterdir() if p.is_dir()):
+        if lvl_dir.name == "L5_bb-operations":
+            lines.append("## `L5` المتبقية — التشغيل والتوسع (أيام `81–90`)")
+            lines.append("")
+            lines.append("تُفتح هذه الدروس الثمانية بعد خوض تجربة فعلية مع `VDP` والفرضيات والتقارير الأولى:")
+            lines.append("")
+            lines.append("| الكود | التحدي | الدرس (يُفتح عند الحاجة) |")
+            lines.append("|---|---|---|")
+            idx = 1
+            for lesson_dir in sorted(p for p in lvl_dir.iterdir() if p.is_dir()):
+                if lesson_dir.name in early_l5:
+                    continue
+                lsn = lesson_dir / "lesson.md"
+                if not lsn.exists():
+                    continue
+                title = clean_heading(lsn.read_text(encoding="utf-8"), lesson_dir.name).replace('"', "&quot;")
+                rel_html = f"../websec-bb-course/01_levels/{lvl_dir.name}/{lesson_dir.name}/lesson.html"
+                lines.append(
+                    f"| `L5-O{idx:02d}` | مراجعة بعد أول تقارير `VDP` | "
+                    f"<details class=\"blind-spoiler\"><summary>??? افتح الدرس</summary>"
+                    f"<a href=\"{rel_html}\">{title}</a></details> |"
+                )
+                idx += 1
+            lines.append("")
+            continue
+
+        prefix, intro, action_fn = target_hints[lvl_dir.name]
+        lines.append(f"## {LEVEL_LABELS.get(lvl_dir.name, lvl_dir.name)}")
+        lines.append("")
+        lines.append(intro)
+        lines.append("")
+        lines.append("| الكود | ابدأ من هنا (بلا عنوان) | عند الاصطدام فقط |")
+        lines.append("|---|---|---|")
+        idx = 1
+        for lesson_dir in sorted(p for p in lvl_dir.iterdir() if p.is_dir()):
+            lsn = lesson_dir / "lesson.md"
+            if not lsn.exists():
+                continue
+            title = clean_heading(lsn.read_text(encoding="utf-8"), lesson_dir.name).replace('"', "&quot;")
+            base = f"01_levels/{lvl_dir.name}/{lesson_dir.name}"
+            rel_html = f"../websec-bb-course/{base}/lesson.html"
+            ex_html = f"../websec-bb-course/{base}/exercises.html"
+            extra = f" · <a href=\"{ex_html}\">التمارين</a>" if (lesson_dir / "exercises.md").exists() else ""
+            lines.append(
+                f"| `{prefix}{idx:02d}` | {action_fn(idx, base)} | "
+                f"<details class=\"blind-spoiler\"><summary>??? اصطدمت — افتح الدرس</summary>"
+                f"<a href=\"{rel_html}\">{title}</a>{extra}</details> |"
+            )
+            idx += 1
+        lines.append("")
+
+    lines.extend([
+        "---",
+        "",
+        "## مصادر تعمّق أصلية عند الاصطدام (خصوصًا في `L2`)",
+        "- [PortSwigger Research](https://portswigger.net/research) — أبحاث أصلية متعمّقة (مثل HTTP Request Smuggling وCache Poisoning وPrototype Pollution).",
+        "- [PortSwigger Web Security Academy](https://portswigger.net/web-security/) — وميزة **`Mystery Labs`** العشوائية لإخفاء العنوان والتصنيف.",
+        "- [OWASP WSTG](https://owasp.org/projects/web-security-testing-guide) و[OWASP ASVS 5.0.0](https://asvs.owasp.org/).",
+        "",
+        "[:octicons-arrow-left-24: العودة للمسار الواقعي](index.md){ .md-button }",
+        "",
+    ])
+
+    (out_dir / "blind-matrix.md").write_text("\n".join(lines), encoding="utf-8")
+
+
 def build_nav() -> str:
     lines = ["nav:"]
     lines.append(nav_entry("الرئيسية", "index.md", 1))
+    lines.append("  - \"المسار الواقعي (90 يومًا)\":")
+    lines.append(nav_entry("خطة الـ 90 يومًا والمؤقت", "realistic/index.md", 2))
+    lines.append(nav_entry("مصفوفة البدء العكسي (بلا حرق)", "realistic/blind-matrix.md", 2))
+    lines.append(nav_entry("بوابة الهدف الحي والقواعد الست", "realistic/live-gate-and-rules.md", 2))
+    lines.append(nav_entry("سجل الفشل والفرضيات (failure-log)", "realistic/failure-log.md", 2))
 
     # Start & Core docs
     lines.append("  - \"البدء والخريطة\":")
@@ -236,7 +374,7 @@ def write_mkdocs_config(nav_yaml: str) -> None:
     site_url = (
         os.environ.get("SITE_URL")
         or os.environ.get("CF_PAGES_URL")
-        or "https://abdarrahman-gamal.github.io/web-app-sec/"
+        or "https://web-app-sec.youren3000.workers.dev/"
     )
     if not site_url.endswith("/"):
         site_url += "/"
@@ -320,12 +458,16 @@ markdown_extensions:
 extra_css:
   - stylesheets/extra.css
 
+extra_javascript:
+  - javascripts/realistic.js
+
 {nav_yaml}"""
     MKDOCS_YML.write_text(config, encoding="utf-8")
 
 
 def main() -> None:
     copy_tree()
+    generate_blind_matrix()
     nav_yaml = build_nav()
     write_mkdocs_config(nav_yaml)
     md_count = sum(1 for _ in BUILD_DOCS.rglob("*.md"))

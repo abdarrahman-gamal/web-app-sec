@@ -14,6 +14,14 @@ hide:
 
 ---
 
+!!! tip "وضعان للدراسة — اختر طريقتك (أو بدّل بينهما بالزر الجانبي في أي صفحة)"
+    - **المسار المنهجي:** ابدأ من `DIAG-01` ثم `L0` إلى `L6` بالترتيب.
+    - **المسار الواقعي (`90 يومًا`):** طبّق ← افشل ← اقرأ (مصفوفة بلا حرق عناوين + مؤقت `45/10/5` + مقياس أسبوعي + بوابة `Scope/OPSEC`).
+
+[:material-compass-outline: افتح المسار الواقعي (90 يومًا)](realistic/index.md){ .md-button .md-button--primary } [:material-book-open-variant: ابدأ المسار المنهجي (`LSN-001`)](websec-bb-course/01_levels/L0_foundations/L0-01_http-https/lesson.md){ .md-button }
+
+---
+
 ## ابدأ رحلتك الآن
 
 <div class="grid cards" markdown>
@@ -118,4 +126,4 @@ hide:
 4. **استعمل القوالب والأدلة اليومية:** انسخ `progress-log.md` و`finding-note.md` و`report.md` و`methodology-loop.md` و`budget-tracker.md` إلى ملاحظاتك الخاصة.
 5. **توقّعات مالية واقعية:** هذا الكورس لا يعد بدخل سريع أو مضمون؛ اقرأ [اقتصاديات Bug Bounty الواقعية ومسار الجسر](websec-bb-course/06_recon-and-bb/economics-and-bridge-path.md) قبل التخطيط المالي.
 
-[:material-github: عرض المستودع على GitHub](https://github.com/abdarrahman-gamal/web-app-sec){ .md-button } [:material-book-open-variant: ابدأ الدرس الأول (`LSN-001`)](websec-bb-course/01_levels/L0_foundations/L0-01_http-https/lesson.md){ .md-button .md-button--primary }
+[:material-github: عرض المستودع على GitHub](https://github.com/abdarrahman-gamal/web-app-sec){ .md-button } [:material-compass-outline: افتح المسار الواقعي](realistic/index.md){ .md-button } [:material-book-open-variant: ابدأ الدرس الأول (`LSN-001`)](websec-bb-course/01_levels/L0_foundations/L0-01_http-https/lesson.md){ .md-button .md-button--primary }
