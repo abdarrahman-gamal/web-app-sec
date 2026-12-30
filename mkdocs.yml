@@ -77,9 +77,11 @@ markdown_extensions:
 
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/tour.css
 
 extra_javascript:
   - javascripts/realistic.js
+  - javascripts/tour.js
 
 nav:
   - "الرئيسية": "index.md"

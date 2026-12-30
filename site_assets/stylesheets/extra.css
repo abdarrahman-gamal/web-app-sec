@@ -56,11 +56,17 @@
 
 /* ================= Realistic Track (90 Days) ================= */
 
-.rt-floating-toggle {
+.rt-fab-dock {
   position: fixed;
   inset-inline-start: 1rem;
   bottom: 1.25rem;
   z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rt-floating-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -73,6 +79,30 @@
   background: linear-gradient(135deg, #0f766e, #d97706);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.rt-tour-trigger {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: #0f172a;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.rt-tour-trigger:hover {
+  transform: translateY(-2px) scale(1.04);
+  background: var(--md-primary-fg-color, #0f766e);
 }
 
 .rt-floating-toggle.is-realistic {
@@ -271,10 +301,18 @@
 }
 
 @media (max-width: 760px) {
-  .rt-floating-toggle {
+  .rt-fab-dock {
     bottom: 0.75rem;
     inset-inline-start: 0.75rem;
+    gap: 0.35rem;
+  }
+  .rt-floating-toggle {
     padding: 0.48rem 0.8rem;
     font-size: 0.76rem;
+  }
+  .rt-tour-trigger {
+    width: 2.05rem;
+    height: 2.05rem;
+    font-size: 0.95rem;
   }
 }

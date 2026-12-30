@@ -18,7 +18,7 @@ hide:
     - **المسار المنهجي:** ابدأ من `DIAG-01` ثم `L0` إلى `L6` بالترتيب.
     - **المسار الواقعي (`90 يومًا`):** طبّق ← افشل ← اقرأ (مصفوفة بلا حرق عناوين + مؤقت `45/10/5` + مقياس أسبوعي + بوابة `Scope/OPSEC`).
 
-[:material-compass-outline: افتح المسار الواقعي (90 يومًا)](realistic/index.md){ .md-button .md-button--primary } [:material-book-open-variant: ابدأ المسار المنهجي (`LSN-001`)](websec-bb-course/01_levels/L0_foundations/L0-01_http-https/lesson.md){ .md-button }
+[:material-compass-outline: افتح المسار الواقعي (90 يومًا)](realistic/index.md){ .md-button .md-button--primary } [:material-book-open-variant: ابدأ المسار المنهجي (`LSN-001`)](websec-bb-course/01_levels/L0_foundations/L0-01_http-https/lesson.md){ .md-button } [:material-help-circle-outline: أعد الجولة التعريفية](#){ .md-button .wt-start-tour }
 
 ---
 

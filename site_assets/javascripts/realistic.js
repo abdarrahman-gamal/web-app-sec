@@ -79,14 +79,35 @@
   }
 
   function injectSideToggle() {
+    let dock = document.getElementById("rt-fab-dock");
+    if (!dock) {
+      dock = document.createElement("div");
+      dock.id = "rt-fab-dock";
+      dock.className = "rt-fab-dock";
+      document.body.appendChild(dock);
+    }
+
     let btn = document.getElementById("rt-floating-toggle");
     if (!btn) {
       btn = document.createElement("a");
       btn.id = "rt-floating-toggle";
       btn.className = "rt-floating-toggle";
       btn.setAttribute("role", "button");
-      document.body.appendChild(btn);
+      dock.appendChild(btn);
     }
+
+    let tourBtn = document.getElementById("rt-tour-trigger");
+    if (!tourBtn) {
+      tourBtn = document.createElement("button");
+      tourBtn.id = "rt-tour-trigger";
+      tourBtn.type = "button";
+      tourBtn.className = "rt-tour-trigger";
+      tourBtn.setAttribute("aria-label", "بدء الجولة التعريفية لهذه الصفحة");
+      tourBtn.title = "جولة تعريفية تفاعلية لهذه الصفحة";
+      tourBtn.textContent = "؟";
+      dock.appendChild(tourBtn);
+    }
+
     const base = siteBaseUrl();
     const inRealistic = isRealisticPath();
     if (inRealistic) {

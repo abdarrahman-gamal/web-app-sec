@@ -457,9 +457,11 @@ markdown_extensions:
 
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/tour.css
 
 extra_javascript:
   - javascripts/realistic.js
+  - javascripts/tour.js
 
 {nav_yaml}"""
     MKDOCS_YML.write_text(config, encoding="utf-8")

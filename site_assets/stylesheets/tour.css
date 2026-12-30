@@ -1,0 +1,190 @@
+/* Interactive RTL Spotlight Product Tour styles (light & dark theme aware) */
+
+.wt-root {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  pointer-events: none;
+  direction: rtl;
+  font-family: var(--md-text-font, "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif);
+}
+
+.wt-root.is-open {
+  display: block;
+}
+
+.wt-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.wt-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 221;
+  background: rgba(2, 6, 23, 0.62);
+  pointer-events: none;
+}
+
+.wt-spotlight {
+  position: fixed;
+  z-index: 222;
+  display: none;
+  border-radius: 12px;
+  border: 2px solid #f59e0b;
+  box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.62), 0 0 0 6px rgba(245, 158, 11, 0.25);
+  pointer-events: none;
+  transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease;
+}
+
+.wt-tooltip {
+  position: fixed;
+  z-index: 225;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  background: var(--md-default-bg-color, #ffffff);
+  color: var(--md-default-fg-color, #111827);
+  border: 1px solid var(--md-default-fg-color--lightest, #e5e7eb);
+  border-radius: 14px;
+  padding: 1rem 1.1rem 0.9rem;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.34);
+  pointer-events: auto;
+  transition: top 0.22s ease, left 0.22s ease;
+}
+
+.wt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.wt-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.wt-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--md-primary-fg-color, #0f766e);
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+}
+
+.wt-step-count {
+  font-size: 0.74rem;
+  opacity: 0.75;
+  direction: ltr;
+  font-family: var(--md-code-font, monospace);
+}
+
+.wt-close {
+  border: none;
+  background: transparent;
+  color: var(--md-default-fg-color, #374151);
+  font-size: 1.35rem;
+  line-height: 1;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.wt-close:hover {
+  background: var(--md-code-bg-color, #f3f4f6);
+}
+
+.wt-title {
+  margin: 0 0 0.4rem !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+}
+
+.wt-body {
+  font-size: 0.87rem;
+  line-height: 1.65;
+  opacity: 0.94;
+}
+
+.wt-body code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  padding: 0.08rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.82em;
+  background: var(--md-code-bg-color, #f3f4f6);
+}
+
+.wt-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0.7rem;
+}
+
+.wt-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--md-default-fg-color--lighter, #9ca3af);
+  opacity: 0.45;
+  transition: width 0.2s ease, opacity 0.2s ease;
+}
+
+.wt-dot.is-active {
+  width: 18px;
+  opacity: 1;
+  background: #f59e0b;
+}
+
+.wt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.wt-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wt-btn {
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.wt-btn-ghost {
+  background: transparent;
+  color: var(--md-default-fg-color, #374151);
+  border-color: var(--md-default-fg-color--lightest, #d1d5db);
+}
+
+.wt-btn-ghost:hover {
+  background: var(--md-code-bg-color, #f3f4f6);
+}
+
+.wt-btn-primary {
+  background: var(--md-primary-fg-color, #0f766e);
+  color: #fff;
+}
+
+.wt-btn-primary:hover {
+  filter: brightness(1.08);
+}

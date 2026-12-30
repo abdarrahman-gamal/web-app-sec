@@ -157,4 +157,4 @@ hide:
 - البدء في `L6` قبل إتمام تقاريرك الشهرية الأولى.
 - قائمة التحديات (`Score Board`) في `Juice Shop` ومواصفات `OpenAPI` قبل انتهاء أول جلسة استكشاف بلاك-بوكس.
 
-[:material-eye-off-outline: انتقل إلى مصفوفة البدء العكسي](blind-matrix.md){ .md-button .md-button--primary } [:material-shield-check-outline: افحص بوابة الهدف الحي](live-gate-and-rules.md){ .md-button } [:material-book-open-variant: التبديل للمسار المنهجي](../websec-bb-course/00_START_HERE.md){ .md-button }
+[:material-eye-off-outline: انتقل إلى مصفوفة البدء العكسي](blind-matrix.md){ .md-button .md-button--primary } [:material-shield-check-outline: افحص بوابة الهدف الحي](live-gate-and-rules.md){ .md-button } [:material-help-circle-outline: جولة المسار الواقعي](#){ .md-button .wt-start-tour } [:material-book-open-variant: التبديل للمسار المنهجي](../websec-bb-course/00_START_HERE.md){ .md-button }
