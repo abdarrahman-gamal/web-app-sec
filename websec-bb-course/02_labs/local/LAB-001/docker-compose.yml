@@ -1,0 +1,11 @@
+# LAB-001 - Local HTTP, TLS, and curl Lab
+# Status: verified (digest pinned from Docker Hub pull on 2026-12-30).
+# Bound strictly to 127.0.0.1 for local-only authorized training.
+
+services:
+  lab_001:
+    image: nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+    container_name: websec_lab_001
+    ports:
+      - "127.0.0.1:8081:80"
+    restart: "no"

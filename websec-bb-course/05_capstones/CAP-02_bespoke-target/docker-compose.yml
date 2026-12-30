@@ -1,0 +1,20 @@
+# CAP-02 RelayDesk Local Static Architecture Viewer
+# Status: verified (digest pinned from Docker Hub pull on 2026-12-30).
+# Do NOT bind to 0.0.0.0. Keep strictly on 127.0.0.1.
+
+services:
+  relaydesk-viewer:
+    image: nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+    container_name: websec_cap02_relaydesk_viewer
+    ports:
+      - "127.0.0.1:8088:80"
+    volumes:
+      - ./app:/usr/share/nginx/html:ro
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    restart: "no"

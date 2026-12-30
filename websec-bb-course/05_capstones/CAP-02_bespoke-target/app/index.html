@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CAP-02 RelayDesk - Architectural Review Console</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    code { background: #f3f4f6; padding: 0.1rem 0.35rem; border-radius: 4px; direction: ltr; display: inline-block; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #d1d5db; padding: 0.5rem; text-align: right; }
+    .notice { background: #fef3c7; border: 1px solid #f59e0b; padding: 0.75rem 1rem; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>منصة <code>RelayDesk</code> — عارض المراجعة المعمارية (<code>CAP-02</code>)</h1>
+  <div class="notice">بيئة مراجعة معمارية محلية آمنة بدون حمولات هجومية (<code>GAP-003</code>). راجع المواصفة الكاملة في <code>spec-and-architecture.md</code> وسجّل ملاحظاتك قبل فتح الحلول.</div>
+  <h2>السطح المعماري للمراجعة</h2>
+  <table>
+    <thead><tr><th>#</th><th>المسار / المكوّن</th><th>الغرض الوظيفي</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>GET /api/v2/invoices/{invoice_id}</code></td><td>عرض تفاصيل فاتورة عميل</td></tr>
+      <tr><td>2</td><td><code>PATCH /api/v2/users/me</code></td><td>تحديث بيانات الحساب</td></tr>
+      <tr><td>3</td><td><code>POST /api/auth/login</code></td><td>تسجيل الدخول وإصدار JWT</td></tr>
+      <tr><td>4</td><td><code>POST /api/v2/credits/apply</code></td><td>تطبيق قسيمة خصم لمرة واحدة</td></tr>
+      <tr><td>5</td><td><code>GET /api/v2/search?q=...</code></td><td>البحث داخل التذاكر</td></tr>
+      <tr><td>6</td><td><code>GET /api/v2/attachments/download?file=...</code></td><td>تنزيل مرفق تذكرة</td></tr>
+      <tr><td>7</td><td><code>POST /api/v2/webhooks/test</code></td><td>اختبار رابط Webhook</td></tr>
+      <tr><td>8</td><td><code>CORS / Cookie Policy</code></td><td>التكامل عبر الأصول وإدارة الجلسة</td></tr>
+      <tr><td>9</td><td><code>CDN Cache Layer</code></td><td>تخزين مؤقت للملف الشخصي</td></tr>
+      <tr><td>10</td><td><code>POST /api/v2/exports/csv &amp; OTP</code></td><td>تصدير تقارير والتحقق برمز مؤقت</td></tr>
+      <tr><td>11</td><td><code>POST /api/v1/invites/accept</code></td><td>مسار قديم مكتشف في JS</td></tr>
+      <tr><td>12</td><td><code>postMessage Handler</code></td><td>تكامل نافذة مدمجة بالواجهة</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

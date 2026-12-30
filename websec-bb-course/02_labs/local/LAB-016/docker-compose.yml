@@ -1,0 +1,14 @@
+# LAB-016 - OWASP crAPI Local Microservices Lab
+# Status: blocked (Docker Desktop engine stopped - see 09_qa/gap-register.md GAP-001).
+# Pin actual digest after running:
+#   docker pull crapi/crapi-web
+#   docker image inspect --format='{{index .RepoDigests 0}}' crapi/crapi-web
+# Bound strictly to 127.0.0.1 for local-only authorized training.
+
+services:
+  lab_016:
+    image: crapi/crapi-web # append @sha256:<actual_digest> after docker pull
+    container_name: websec_lab_016
+    ports:
+      - "127.0.0.1:8888:80"
+    restart: "no"

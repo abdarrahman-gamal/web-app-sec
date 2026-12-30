@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "generated": "2026-12-30",
+  "modules": [
+    {"id": "MOD-00", "level": 0, "title": "Foundations", "prereqs": [], "lessons": ["LSN-001","LSN-002","LSN-003","LSN-004","LSN-005","LSN-006","LSN-007","LSN-008","LSN-009","LSN-010","LSN-011","LSN-012"], "gate": "G-L0"},
+    {"id": "MOD-01", "level": 1, "title": "Core Recon, Auth, Sessions & Access Control", "prereqs": ["MOD-00"], "lessons": ["LSN-013","LSN-014","LSN-015","LSN-016"], "gate": "G-L1"},
+    {"id": "MOD-02", "level": 1, "title": "Core Injection & File Handling", "prereqs": ["MOD-00"], "lessons": ["LSN-017","LSN-018","LSN-019","LSN-020","LSN-021","LSN-022","LSN-023"], "gate": "G-L1"},
+    {"id": "MOD-03", "level": 1, "title": "Browser & Request Security", "prereqs": ["MOD-00"], "lessons": ["LSN-024","LSN-025","LSN-026","LSN-027","LSN-028"], "gate": "G-L1"},
+    {"id": "MOD-04", "level": 2, "title": "Advanced Web Vulnerabilities", "prereqs": ["MOD-01","MOD-02","MOD-03"], "lessons": ["LSN-029","LSN-030","LSN-031","LSN-032","LSN-033","LSN-034","LSN-035","LSN-036","LSN-037","LSN-038","LSN-039","LSN-040","LSN-041","LSN-042","LSN-043","LSN-044","LSN-045","LSN-046","LSN-047","LSN-048"], "gate": "G-L2"},
+    {"id": "MOD-05", "level": 3, "title": "API Security", "prereqs": ["MOD-01","MOD-04"], "lessons": ["LSN-049","LSN-050","LSN-051","LSN-052","LSN-053","LSN-054","LSN-055"], "gate": "G-L3"},
+    {"id": "MOD-06", "level": 4, "title": "Advanced Research & Recon", "prereqs": ["MOD-04","MOD-05"], "lessons": ["LSN-056","LSN-057","LSN-058","LSN-059","LSN-060","LSN-061","LSN-062","LSN-063"], "gate": "G-L4"},
+    {"id": "MOD-07", "level": 5, "title": "Bug Bounty Operations", "prereqs": ["MOD-06"], "lessons": ["LSN-064","LSN-065","LSN-066","LSN-067","LSN-068","LSN-069","LSN-070","LSN-071","LSN-072","LSN-073","LSN-074","LSN-075"], "gate": "G-L5"},
+    {"id": "MOD-08", "level": 6, "title": "Graduation Capstones", "prereqs": ["MOD-07"], "lessons": ["LSN-076","LSN-077","LSN-078"], "gate": "G-GRAD"}
+  ],
+  "gates": ["G-L0","G-L1","G-L2","G-L3","G-L4","G-L5","G-GRAD"]
+}

@@ -1,0 +1,14 @@
+# LAB-003 - OWASP Juice Shop Local Lab
+# Status: blocked (Docker Desktop engine stopped - see 09_qa/gap-register.md GAP-001).
+# Pin actual digest after running:
+#   docker pull bkimminich/juice-shop
+#   docker image inspect --format='{{index .RepoDigests 0}}' bkimminich/juice-shop
+# Bound strictly to 127.0.0.1 for local-only authorized training.
+
+services:
+  lab_003:
+    image: bkimminich/juice-shop # append @sha256:<actual_digest> after docker pull
+    container_name: websec_lab_003
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: "no"

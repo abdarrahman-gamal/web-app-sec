@@ -1,0 +1,43 @@
+{
+  "spec_id": "SYS-SPEC-WEBSEC-BB-1.0",
+  "course_root": "websec-bb-course",
+  "last_updated": "2026-12-30",
+  "current_phase": "P9_delivered_with_documented_gaps",
+  "gates": {
+    "G0_scope_freeze": "pass",
+    "G1_sources_verified": "pass_with_gap_005",
+    "G2_structure_and_links": "pass",
+    "G3_depth_completeness": "pass_78_of_78_lessons",
+    "G4_labs_operational": "partial_3_verified_5_blocked_unpulled_images_13_remote_ready",
+    "G5_alignment_obj_eval_sol": "pass_all_modules_gates_capstones_aligned",
+    "G6_anti_memorization": "pass_over_50_pct_transfer_questions",
+    "G7_fresh_learner_review": "pass_documented_in_09_qa_learner_review",
+    "G8_delivery": "complete_with_gap_001_002_003_005_006"
+  },
+  "totals": {
+    "planned_lessons": 78,
+    "completed_lessons": 78,
+    "verified_sources": 80,
+    "completed_templates": 6,
+    "completed_bb_guides": 6,
+    "completed_cheatsheets": 3,
+    "completed_module_tests": 9,
+    "completed_gates": ["G-L0 (ASM-001)", "G-L1 (ASM-002)", "G-L2 (ASM-003)", "G-L3 (ASM-004)", "G-L4 (ASM-005)", "G-L5 (ASM-006)"],
+    "completed_capstone_assessments": ["ASM-007 (CAP-01 & CAP-02)", "ASM-008 (CAP-03)"],
+    "planned_labs": 20,
+    "verified_local_docker_setups": ["LAB-001", "LAB-002", "CAP-02_viewer"],
+    "blocked_local_docker_unpulled": ["LAB-003", "LAB-013", "LAB-016", "LAB-017", "LAB-019"],
+    "remote_lab_briefs": 13,
+    "total_markdown_files_verified": 407,
+    "total_files_at_delivery": 434
+  },
+  "levels": {
+    "L0": {"planned": 12, "completed": 12, "status": "complete"},
+    "L1": {"planned": 16, "completed": 16, "status": "complete"},
+    "L2": {"planned": 20, "completed": 20, "status": "complete"},
+    "L3": {"planned": 7, "completed": 7, "status": "complete"},
+    "L4": {"planned": 8, "completed": 8, "status": "complete"},
+    "L5": {"planned": 12, "completed": 12, "status": "complete"},
+    "L6": {"planned": 3, "completed": 3, "status": "complete"}
+  }
+}

@@ -1,0 +1,14 @@
+# LAB-017 - VAmPI Local REST API Lab
+# Status: blocked (Docker Desktop engine stopped - see 09_qa/gap-register.md GAP-001).
+# Pin actual digest after running:
+#   docker pull erev0s/vampi
+#   docker image inspect --format='{{index .RepoDigests 0}}' erev0s/vampi
+# Bound strictly to 127.0.0.1 for local-only authorized training.
+
+services:
+  lab_017:
+    image: erev0s/vampi # append @sha256:<actual_digest> after docker pull
+    container_name: websec_lab_017
+    ports:
+      - "127.0.0.1:5000:5000"
+    restart: "no"
