@@ -8,13 +8,14 @@ concepts: [juice-shop, proxy, access-control, source-review]
 labs: [LAB-003]
 assessment: ASM-002
 sources: [SRC-0026, SRC-0065]
-status: blocked
-verified: 2026-12-30
+status: manual_pull_required
+verified: 2026-12-31
 ---
 
 # دليل تشغيل المختبر المحلي `LAB-003` — OWASP Juice Shop Local Lab
 
-> **الحالة الحالية (`blocked` — `GAP-001`):** تعذّر تشغيل `docker compose up -d` آليًا لأن محرك `Docker Desktop` متوقف في بيئة البناء (`EV-003`). لم تُختلَق أي `image digests`. شغّل `Docker Desktop` واتبع الخطوات أدناه.
+> **الحالة الحالية (`manual_pull_required` — `GAP-001`):** محرك `Docker Desktop` يعمل (`Server 28.4.0`) وإعدادات `docker-compose.yml` والسكربتات اجتازت فحص الصياغة (`EV-014`). لم تُسحب الصورة تلقائيًا لتجنّب تنزيل عدة جيجابايت — **نفّذ أوامر السحب والتشغيل التالية بنفسك**.
+> **تنبيه `verify.sh`:** السكربت يفحص جهوزية المنفذ فقط (`HTTP 200..399`) ولا يثبت عمل الثغرات أو `API` — استخدم الفحص الوظيفي في الخطوة 3 أدناه.
 
 ## المهارة المستهدفة
 استطلاع تطبيق ويب حديث محليًا عبر Burp/Caido ومراجعة التدفقات والأدوار.
@@ -31,8 +32,9 @@ verified: 2026-12-30
    أضف `@sha256:...` الفعلي إلى `image:` داخل [docker-compose.yml](docker-compose.yml).
 2. **التحقق من التكوين والتشغيل:**
    `docker compose config && docker compose up -d`
-3. **التحقق من الجهوزية:**
-   `bash verify.sh` (يجب أن يستجيب `http://127.0.0.1:3000`).
+3. **التحقق من الجهوزية + الفحص الوظيفي (يثبت عمل التطبيق لا المنفذ فقط):**
+   - `bash verify.sh` (يتحقق من استجابة المنفذ `127.0.0.1:3000` فقط).
+   - فحص وظيفي فعلي لـ `API` المنتجات: `curl -s http://127.0.0.1:3000/rest/products/search?q=apple | head -c 300` (يجب أن يعيد `JSON` يحتوي `"status":"success"` ومصفوفة `"data"`).
 4. **الإيقاف وإعادة الضبط:**
    `bash reset.sh` أو `docker compose down -v`.
 

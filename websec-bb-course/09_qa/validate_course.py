@@ -29,10 +29,11 @@ REQUIRED_FM_KEYS = {
     "id", "title", "level", "module", "prereqs",
     "concepts", "labs", "assessment", "sources", "status", "verified"
 }
-VALID_STATUSES = {"draft", "complete", "verified", "blocked"}
+VALID_STATUSES = {"draft", "complete", "verified", "blocked", "manual_pull_required"}
 LINK_RE = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
 FENCE_RE = re.compile(r'```.*?```', re.DOTALL)
 FORBIDDEN_WORDS_RE = re.compile(r'\b(TODO|FIXME|TBD|lorem ipsum)\b', re.IGNORECASE)
+ANTI_HUNTING_RE = re.compile(r'(دون كتابة حمولات هجومية|وليس الاكتفاء باجتياز شارة المختبر|لا يولّد الكورس حمولات هجومية)')
 SOLUTION_MARKER_RE = re.compile(r'(##\s*الحل|##\s*الإجابة النموذجية|###\s*الحل)', re.IGNORECASE)
 
 
@@ -86,6 +87,8 @@ def main():
             if sid in source_ids:
                 errors.append(f"Duplicate source ID in SOURCES.json: {sid}")
             source_ids.add(sid)
+            if str(src.get("url", "")).startswith("http://"):
+                errors.append(f"Insecure http:// URL in SOURCES.json ({sid}): {src.get('url')}")
     else:
         errors.append("Missing 07_reference/SOURCES.json")
 
@@ -128,6 +131,9 @@ def main():
             m_forb = FORBIDDEN_WORDS_RE.search(body_no_code)
             if m_forb:
                 errors.append(f"[{rel}] Forbidden placeholder found: '{m_forb.group(0)}'")
+            m_ah = ANTI_HUNTING_RE.search(body_no_code)
+            if m_ah:
+                errors.append(f"[{rel}] Outdated anti-hunting constraint found: '{m_ah.group(0)}'")
 
         # Check relative links
         for target in LINK_RE.findall(body_no_code):
@@ -163,6 +169,20 @@ def main():
                 errors.append(f"[{rel}] Possible solution heading inside exercises.md!")
 
     print(f"Scanned {len(md_files)} markdown files, {len(source_ids)} sources, {len(seen_ids)} unique IDs.")
+    # Hunting-first coverage telemetry
+    hunt_terms = ["Turbo Intruder", "Param Miner", "Collaborator", "Autorize", "subfinder", "Hacktivity", "Discord"]
+    hunt_hits = {t: 0 for t in hunt_terms}
+    for md in md_files:
+        txt = md.read_text(encoding="utf-8")
+        for t in hunt_terms:
+            if t.lower() in txt.lower():
+                hunt_hits[t] += 1
+    print("Hunting-first coverage (files mentioning):", hunt_hits)
+    l0_wcs = [wc for rel, fid, wc, dt, min_wc in lesson_stats if "L0_foundations" in rel]
+    l2_wcs = [wc for rel, fid, wc, dt, min_wc in lesson_stats if "L2_advanced-web" in rel]
+    l3_wcs = [wc for rel, fid, wc, dt, min_wc in lesson_stats if "L3_api-security" in rel]
+    if l0_wcs and l2_wcs and l3_wcs:
+        print(f"Depth ratio: L0 avg={sum(l0_wcs)//len(l0_wcs)}w, L2 avg={sum(l2_wcs)//len(l2_wcs)}w, L3 avg={sum(l3_wcs)//len(l3_wcs)}w")
     for rel, fid, wc, dt, min_wc in lesson_stats:
         print(f"  LESSON {fid} ({rel}): {wc} words (min {min_wc}), {dt} mermaid/tables")
 

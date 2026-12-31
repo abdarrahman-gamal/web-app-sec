@@ -1386,3 +1386,256 @@
     min-width: 620px;
   }
 }
+
+/* ================= Soft Guards, Modals, Rubric, Log Controls ================= */
+
+.ux-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.ux-modal.is-open {
+  display: flex;
+}
+
+.ux-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.ux-modal-panel {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.32);
+  direction: rtl;
+}
+
+.ux-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.ux-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.ux-field {
+  display: block;
+  margin: 0.55rem 0;
+  font-size: 0.82rem;
+}
+
+.ux-field > span {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.ux-field input,
+.ux-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.6rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-family: inherit;
+  font-size: 0.83rem;
+}
+
+.ux-guard-ok,
+.ux-guard-warn,
+.ux-opsec-alert,
+.ux-live-warn,
+.ux-draft-note,
+.ux-retrieval-due {
+  border-radius: 0.48rem;
+  padding: 0.5rem 0.72rem;
+  font-size: 0.8rem;
+  margin: 0.45rem 0;
+  line-height: 1.5;
+}
+
+.ux-guard-ok {
+  background: rgba(5, 150, 105, 0.14);
+  border: 1px solid rgba(5, 150, 105, 0.4);
+  color: #065f46;
+}
+
+.ux-guard-warn,
+.ux-live-warn,
+.ux-draft-note {
+  background: rgba(217, 119, 6, 0.14);
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  color: #92400e;
+}
+
+.ux-opsec-alert {
+  background: rgba(220, 38, 38, 0.13);
+  border: 1px solid rgba(220, 38, 38, 0.48);
+  color: #991b1b;
+}
+
+.ux-retrieval-due {
+  background: rgba(15, 118, 110, 0.11);
+  border: 1px solid rgba(15, 118, 110, 0.4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-md-color-scheme="slate"] .ux-guard-ok { color: #6ee7b7; }
+[data-md-color-scheme="slate"] .ux-guard-warn,
+[data-md-color-scheme="slate"] .ux-live-warn,
+[data-md-color-scheme="slate"] .ux-draft-note { color: #fcd34d; }
+[data-md-color-scheme="slate"] .ux-opsec-alert { color: #fca5a5; }
+
+/* Compact 1-line hypothesis banner for exercises/self-check */
+.ux-hyp-banner.ux-hyp-mini {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.ux-hyp-mini-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+/* Interactive Rubric 0-18 widget on Gate pages */
+.ux-rubric-widget {
+  border: 1.5px solid rgba(15, 118, 110, 0.45);
+  border-radius: 0.7rem;
+  padding: 0.95rem 1.05rem;
+}
+
+.ux-rubric-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ux-rubric-score {
+  font-family: var(--md-code-font);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f766e;
+  direction: ltr;
+}
+
+.ux-rubric-sub {
+  font-size: 0.8rem;
+  margin: 0.35rem 0 0.7rem;
+  opacity: 0.88;
+}
+
+.ux-rubric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.55rem 0.8rem;
+}
+
+.ux-rubric-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+}
+
+.ux-rubric-grid select {
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-family: var(--md-code-font);
+  direction: ltr;
+}
+
+.ux-rubric-status {
+  margin: 0.7rem 0 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ux-rubric-status.is-pass {
+  background: rgba(5, 150, 105, 0.14);
+  color: #047857;
+}
+
+.ux-rubric-status.is-fail {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+
+[data-md-color-scheme="slate"] .ux-rubric-status.is-pass { color: #6ee7b7; }
+[data-md-color-scheme="slate"] .ux-rubric-status.is-fail { color: #fcd34d; }
+
+/* Failure log inline controls */
+.rt-log-toolbar {
+  margin-bottom: 0.75rem;
+}
+
+.rt-log-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.rt-log-item.is-archived {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.bm-btn.is-active-ret {
+  background: rgba(5, 150, 105, 0.16);
+  border-color: #059669;
+  color: #047857;
+}
+
+.spec-quote-banner {
+  border-inline-start: 4px solid #b45309;
+  background: rgba(217, 119, 6, 0.1);
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  margin: 0.9rem 0 1.2rem;
+  line-height: 1.7;
+}
+

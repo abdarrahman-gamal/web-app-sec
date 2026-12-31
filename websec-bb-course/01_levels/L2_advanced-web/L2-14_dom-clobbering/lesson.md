@@ -81,10 +81,41 @@ flowchart LR
 - **في مراجعة الكود (`CAP-01`):** ابحث عن قراءات مثل `window.<name> ||` و`document.<name>`، وتحقق مما إذا كان هناك أي `HTML` منقّى يسمح بسمات `id` أو `name` في نفس الصفحة.
 - راجع إعدادات `DOMPurify` للتأكد من تفعيل `SANITIZE_NAMED_PROPS` (أو إزالة `id`/`name` غير الضرورية).
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية والحمولات القياسية (`LAB-014` — `PortSwigger`)
 
-1. راجع ورقة `OWASP DOM Clobbering Prevention` (`SRC-0032`).
-2. اختبر محليًا في `Console` متصفحك المعزول كيف يتحول عنصر `<div id="demoProbe"></div>` إلى متغير `window.demoProbe` داخل صفحة `HTML` محلية فارغة، ثم قارن ذلك بتعريف `const demoProbe = { safe: true }` محليًا.
+1. **أنماط `DOM Clobbering` العملية لاختبارها داخل المختبر (`Exploiting DOM clobbering to enable XSS`):**
+
+```html
+<!-- 1) طغيان خاصية متداخلة (defaultAvatar.avatar) باستخدام وسمَي <a> متطابقَين في id (HTMLCollection) + name! -->
+<a id="defaultAvatar"></a>
+<a id="defaultAvatar" name="avatar" href="cid:&quot;onerror=alert(1)//"></a>
+
+<!-- النتيجة في المتصفح: -->
+<!-- window.defaultAvatar -> HTMLCollection(2) -->
+<!-- window.defaultAvatar.avatar -> عنصر <a> الثاني -->
+<!-- عند استدعاء .avatar كـ string -> تُفعَّل دالة toString() فترجع قيمة href كاملة! -->
+```
+
+لاحظ الحيلة المعمارية: `cid:` بروتوكول مسموح في كثير من فلاتر `DOMPurify` القديمة لأنه لا يُشبه `javascript:`، لكن المتصفح لا يرمّز علامة `"` في `href` عند التحويل النصي باستخدام `toString()` (بينما `https:` أو `http:` قد يرمّزها `URL parser` فيُفسد الحيلة!).
+
+2. **تجاوز فلتر السمات في مختبر `Clobbering DOM attributes to bypass HTML filters`:**
+
+```html
+<!-- استبدال خاصية form.attributes لإرباك حلقة حذف السمات في منقّي HTML بدائي: -->
+<form id="x" tabindex="0" onfocus="print()"><input id="attributes"></form>
+```
+
+لأن `for (let i = 0; i < node.attributes.length; i++)` تقرأ `<input id="attributes">` بدل `NamedNodeMap`، فتنهار الحلقة (`attributes.length` = `undefined`) وتنجو سمة `onfocus` من الحذف!
+
+3. **سير عمل الاكتشاف باستخدام `DOM Invader` في متصفح `Burp`:**
+   - افتح **`Burp Browser → DevTools → DOM Invader`** وفعّل خيار **DOM Clobbering** أو **`Canary`** + تتبع `Sources/Sinks`.
+   - ابحث في ملفات `JS` (`Sources` أو `Search` بالـ `DevTools`) عن الأنماط: `window.something ||`، `document.getElementById(...)` غير المسبوق بتحقق النوع، و`config.url` / `attributes.length` / `src = ...`.
+   - اختبر إذا كان محرر المقالات أو التعليقات يُبقي سمات `id` أو `name` في الـ `HTML` الناتج دون بادئة (`user-content-`).
+4. **تقرير `HackerOne` حقيقي لدراسة النمط:** [Slack #1077136](https://hackerone.com/reports/1077136) (استغلال `DOM Clobbering` في سلسلة حقيقية لإثبات أثر `XSS`/تعديل سلوك!). راجع كيف يربط الصيّاد عنصر `HTML` غير التنفيذي بـ `Sink` حقيقي في كود الصفحة دون الاكتفاء بالقول «أستطيع إدراج `id="foo"`».
+5. **قائمة الصيّاد السريعة (`60-Second Checklist`) في التطبيقات الحديثة:**
+   - **أين ينجح `DOM Clobbering` فعلًا في `2026`؟** في محررات `Markdown` أو `Rich Text` أو `Email/Ticket Viewers` التي تمنع `<script>` و`on*` لكنها تبقي `id`/`name`، مع وجود **حزمة `Webpack/Vite` تُحمّل `chunks` ديناميكيًا** (`document.currentScript` أو `window.webpackJsonp`) أو مكتبات تحليلات/إعدادات تعتمد `window.cfg`.
+   - **قاعدة `iframe` للوصول لعمق ثلاثي:** إذا احتجت طغيان خاصية من 3 مستويات (`a.b.c`)، استعمل `<iframe name="a" srcdoc="<a id=b><a id=b name=c href=cid:...>" ></iframe>` مع تأخير زمني طفيف حتى يُحمّل `srcdoc`.
+   - **تجنّب الفحص السلبي الفارغ:** ابحث أولًا عن `Gadget` حقيقي في ملفات `JS` (`window.<name>`, `document.<name>`) ثم اختبر إمكانية إدراج `id` مطابق؛ هذا يختصر ساعات من المحاولة العمياء!
 
 ## المختبر ورابطه وطريقة تشغيله
 
@@ -113,4 +144,4 @@ flowchart LR
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) شرح `Named Access on Window` بمثال محلي آمن، (2) رصد نمط `window.cfg ||` المعرض للإرباك، (3) سرد 3 ضوابط دفاعية من `SRC-0032`، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) حلّ مختبري **`Exploiting DOM clobbering to enable XSS`** و**`Clobbering DOM attributes to bypass HTML filters`** في [LAB-014](../../../02_labs/remote/LAB-014/brief.md) (`Solved`) وحفظ الـ `HTML` الخام والـ `Sink` المتأثر، (2) تفسير خدعة `HTMLCollection + cid: + toString()` ولماذا تغلب `href="cid:"` على `https:`، (3) كتابة تقرير موجز يتجنب مصيدة «أدرجت `id` بلا `Sink`» *(ضوابط `SRC-0032` إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

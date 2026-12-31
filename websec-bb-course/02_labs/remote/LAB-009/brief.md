@@ -1,38 +1,28 @@
 ---
 id: LAB-009
 title: PortSwigger SSRF and Business Logic Labs
-level: 2
-module: MOD-04
+level: 1
+module: MOD-03
 prereqs: [LSN-028, LSN-029]
-concepts: [ssrf, business-logic]
+concepts: [ssrf, business-logic, collaborator, repeater]
 labs: [LAB-009]
-assessment: ASM-003
+assessment: ASM-002
 sources: [SRC-0033, SRC-0063, SRC-0076]
 status: complete
-verified: 2026-12-30
+verified: 2026-12-31
 ---
 
-# موجز المختبر البعيد `LAB-009` — PortSwigger SSRF and Business Logic Labs
+# مختبر `LAB-009` — `SSRF` ومنطق الأعمال `Business Logic`
 
-## المنصة والوصول والتكلفة
-- **المنصة:** PortSwigger Web Security Academy (مجاني بحساب).
-- **الرابط الرسمي:** [https://portswigger.net/web-security/logic-flaws](https://portswigger.net/web-security/logic-flaws).
-- **البديل الداخلي عند تعطل المنصة:** الشرح المعماري المستقل والتمارين التطبيقية في الدروس `LSN-028, LSN-029`.
+## الأدوات المطلوبة
+`Burp Repeater` · **`Burp Collaborator`** (أو `Interactsh` لاختبارات `Blind SSRF`).
 
-## المهارة المستهدفة
-تحليل افتراضات منطق الأعمال وتقييد الطلبات الخلفية بقوائم سماح.
+## المختبرات الإلزامية المحددة
+1. **[Basic SSRF against the local server](https://portswigger.net/web-security/ssrf/lab-basic-ssrf-against-localhost)** — جلب `http://localhost/admin` عبر معلمة `stockApi`.
+2. **[Basic SSRF against another back-end system](https://portswigger.net/web-security/ssrf/lab-basic-ssrf-against-backend-system)** — مسح نطاق داخلي داخل المختبر باستخدام `Intruder`.
+3. **[SSRF with blacklist-based input filter](https://portswigger.net/web-security/ssrf/lab-ssrf-with-blacklist-filter)** — تجاوز `localhost`/`admin` عبر `127.1` والترميز المزدوج.
+4. **[Low-level logic flaw](https://portswigger.net/web-security/logic-flaws/examples/lab-logic-flaws-low-level)** — تجربة `Integer Overflow` / قيم غير متوقعة في سلة الشراء.
+5. **[Inconsistent handling of requests](https://portswigger.net/web-security/logic-flaws)** (فهرس `Business Logic` الكامل لاختيار 2 إضافيين بلا عنوان عبر `Mystery Labs`).
 
-## المتطلبات
-- حساب مجاني على المنصة عند اللزوم (لا يتطلب بطاقة بنكية للمحتوى المجاني).
-- متصفح بحث معزول (`LSN-009`) وأداة `Proxy` محلية (`Burp Suite` أو `Caido`).
-- **ضابط السلامة:** اختبر فقط داخل بيئة المختبر المولّدة لك في المنصة؛ يُمنع توجيه أي تجربة نحو أنظمة خارجية.
-
-## المهام
-1. راجع الدرس المرتبط وأكمل الشرح النظري والمخططات قبل فتح المختبر.
-2. أنشئ جلسة مختبر معزولة وسجّل `Baseline` لكل طلب رئيسي قبل التعديل.
-3. طبّق التحقق الآمن وحدّد السبب الجذري (`Root Cause`) والشروط المسبقة والإصلاح المعماري.
-4. وثّق ملاحظة موجزة داخل [finding-note.md](../../../08_templates/finding-note.md) أو حل التقييم المرتبط `ASM-003`.
-
-## المخرجات المطلوبة وشرط النجاح
-- **المخرجات:** ملاحظة `Root Cause` + خطوات إعادة إنتاج آمنة ومنقحة + توصية `Remediation`.
-- **شرط النجاح:** شرح **لماذا** ظهر الخلل و**كيف** يمنعه الإصلاح الجذري، وليس الاكتفاء باجتياز شارة المختبر.
+## شرط النجاح (`Hunting-First`)
+- **حل المختبرات المحددة فعليًا** (`Solved`) + حفظ طلب/استجابة `HTTP` الخام لكل منها + صياغة تقرير موجز لثغرة `SSRF` (ميّز `Blind` عن `In-Band` بصدق).

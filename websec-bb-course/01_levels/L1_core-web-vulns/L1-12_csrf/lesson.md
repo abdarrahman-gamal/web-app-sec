@@ -110,7 +110,7 @@ sequenceDiagram
 
 ## مصادر مرجعية محققة
 
-- `SRC-0023`: [OWASP Top 10:2025](http://owasp.org/Top10/2025).
+- `SRC-0023`: [OWASP Top 10:2025](https://owasp.org/Top10/2025).
 - `SRC-0025`: [OWASP ASVS 5.0.0](https://asvs.owasp.org/).
 - `SRC-0034`: [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 - `SRC-0063`: [PortSwigger Web Security Academy](https://portswigger.net/web-security/all-materials).

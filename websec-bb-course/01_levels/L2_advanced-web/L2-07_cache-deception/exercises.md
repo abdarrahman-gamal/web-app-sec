@@ -33,5 +33,5 @@ verified: 2026-12-30
 ## المستوى 4 — تمرين مركّب وتطبيق على هدف غير مألوف (`Composite & Unfamiliar Target`)
 
 بوابة عملاء تقدم لوحة فواتير على `/billing/summary`، وتستخدم `Reverse Proxy` يطبع المسار بقواعد مختلفة عن `Backend` عند وجود فواصل `;` أو بادئة `/static/`.
-1. ما أنماط التباين المعمارية الممكنة بين الطبقتين؟
-2. ضع سياسة تخزين مؤقت وتوجيه من 4 بنود تحمي جميع مسارات `/billing/*` من `Cache Deception` و`Cache Poisoning` معًا.
+1. اكتب 3 طلبات `HTTP` خام تختبر تباين `Path Mapping` و`Delimiter` (`%23`, `%3b`, `..%2f`) باستخدام `Cache Buster` على حسابك التجريبي فقط.
+2. **المهمة العملية (`Hunting-First`):** حلّ مختبر **`Exploiting path mapping for web cache deception`** (`LAB-011`) واحفظ طلبَي `MISS` (بحساب `A`) و`HIT` (بلا كوكيز!) مع ملخص `Triage` موجز *(تشديد `CDN`/`Origin` إضافة اختيارية +1)*.

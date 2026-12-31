@@ -36,5 +36,5 @@ verified: 2026-12-30
 ## المستوى 4 — تمرين مركّب وتطبيق على هدف غير مألوف (`Composite & Unfamiliar Target`)
 
 أمامك تطبيق يعلن عن `v2` موثقة بـ `OpenAPI` تتضمن `POST /api/v2/invoices` بمصادقة كاملة وتحديد معدل. عند مراجعة `JS` الواجهة وجدت إشارة لمسار `/api/v1/invoices/export` غير مذكور في ملف `OpenAPI`.
-1. سمّ الخطر المعماري المرتبط بوجود المسار غير الموثق وفق `OWASP API Top 10 (2023)`.
-2. اكتب خطة تحقق آمنة (بحسابيك التجريبيين فقط) وخطة معالجة مؤسسية لمنع تكرار `Schema Drift` في `CI/CD`.
+1. سمّ الخطر المعماري (`API9:2023`) واكتب طلبات الفحص الخام (`GET/POST/PATCH` + `X-HTTP-Method-Override` + تبديل `Content-Type`) بين حسابيك التجريبيين.
+2. **المهمة العملية (`Hunting-First`):** حلّ مختبر **`Exploiting an API endpoint using documentation`** أو **`unused API endpoint`** في `PortSwigger API Testing` (`SRC-0070`) والتقط الطلبات الخام + ملخص `Triage` *(خطة منع `Schema Drift` إضافة اختيارية +1)*.

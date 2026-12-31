@@ -1,38 +1,28 @@
 ---
 id: LAB-015
-title: Authorized Recon and JavaScript Analysis Lab Brief
+title: Asset Discovery, JS Analysis, Parameter Mining, and Content Discovery Lab
 level: 4
 module: MOD-06
 prereqs: [LSN-047, LSN-056, LSN-057, LSN-058, LSN-059]
-concepts: [recon, js-analysis, content-discovery]
+concepts: [recon, subfinder, httpx, nuclei, ffuf, param-miner, js-diffing]
 labs: [LAB-015]
 assessment: ASM-005
-sources: [SRC-0026, SRC-0064, SRC-0065]
+sources: [SRC-0026, SRC-0061, SRC-0064]
 status: complete
-verified: 2026-12-30
+verified: 2026-12-31
 ---
 
-# موجز المختبر البعيد `LAB-015` — Authorized Recon and JavaScript Analysis Lab Brief
+# مختبر `LAB-015` — الاستطلاع الهادئ، تحليل `JS`، تعدين المعاملات، واكتشاف المحتوى
 
-## المنصة والوصول والتكلفة
-- **المنصة:** TryHackMe / مختبر محلي (بعض الغرف تتطلب اشتراكًا مدفوعًا).
-- **الرابط الرسمي:** [https://tryhackme.com/paths](https://tryhackme.com/paths).
-- **البديل الداخلي عند تعطل المنصة:** الشرح المعماري المستقل والتمارين التطبيقية في الدروس `LSN-047, LSN-056, LSN-057, LSN-058, LSN-059`.
+## الأدوات المطلوبة
+**`subfinder` → `httpx` → `nuclei` (بقوالب مخصصة)** · **`ffuf`** · **`Param Miner`** · `grep` / `jq` · سكربتات [quiet-automation-and-delta-recon.md](../../../06_recon-and-bb/quiet-automation-and-delta-recon.md).
 
-## المهارة المستهدفة
-ممارسة اكتشاف الأصول وتحليل JS ومعايرة Soft-404 في بيئة تدريبية مصرح بها فقط.
+## المهام العملية (`localhost` / `PortSwigger` / `VDP` مصرح به فقط)
+1. **سلسلة `CLI` الهادئة:** طبّق `subfinder → httpx -rl 5` على نطاق برنامج `VDP` يسمح بالاستطلاع السلبي/الهادئ، مع ترويسة `X-Bug-Bounty`.
+2. **تحليل `JS Bundle` محلي:** نزّل ملف `main.js` من `Juice Shop` (`LAB-003`) واستخرج كل `/api/` و`/rest/` ومواضع `innerHTML`/`localStorage`/`postMessage`.
+3. **تعدين المعاملات (`Param Miner` + `ffuf`):** اكتشف معاملًا مخفيًا واحدًا على `localhost` أو مختبر `PortSwigger` ولاحظ تغيّر `Content-Length`/`Status`.
+4. **مقارنة `Delta Diff`:** استخدم القالب `ج` في `quiet-automation-and-delta-recon.md` لاستخراج الفرق بين نسختين من ملف `JS`.
+5. *(اختياري مدفوع/مجاني جزئيًا):* غرف `Web Recon` في [TryHackMe](https://tryhackme.com/paths) لمن يريد تدريبًا إضافيًا.
 
-## المتطلبات
-- حساب مجاني على المنصة عند اللزوم (لا يتطلب بطاقة بنكية للمحتوى المجاني).
-- متصفح بحث معزول (`LSN-009`) وأداة `Proxy` محلية (`Burp Suite` أو `Caido`).
-- **ضابط السلامة:** اختبر فقط داخل بيئة المختبر المولّدة لك في المنصة؛ يُمنع توجيه أي تجربة نحو أنظمة خارجية.
-
-## المهام
-1. راجع الدرس المرتبط وأكمل الشرح النظري والمخططات قبل فتح المختبر.
-2. أنشئ جلسة مختبر معزولة وسجّل `Baseline` لكل طلب رئيسي قبل التعديل.
-3. طبّق التحقق الآمن وحدّد السبب الجذري (`Root Cause`) والشروط المسبقة والإصلاح المعماري.
-4. وثّق ملاحظة موجزة داخل [finding-note.md](../../../08_templates/finding-note.md) أو حل التقييم المرتبط `ASM-005`.
-
-## المخرجات المطلوبة وشرط النجاح
-- **المخرجات:** ملاحظة `Root Cause` + خطوات إعادة إنتاج آمنة ومنقحة + توصية `Remediation`.
-- **شرط النجاح:** شرح **لماذا** ظهر الخلل و**كيف** يمنعه الإصلاح الجذري، وليس الاكتفاء باجتياز شارة المختبر.
+## شرط النجاح (`Hunting-First`)
+- تسليم مخرجات `JS` + معامل/مسار حقيقي مكتشف بـ `ffuf`/`Param Miner` + قالب `nuclei` مخصّص واحد لنمط تحققت منه يدويًا على `localhost`.

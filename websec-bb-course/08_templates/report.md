@@ -59,6 +59,26 @@ verified: 2026-12-30
 [أؤكد الاقتصار على حساباتي التجريبية وعدم لمس بيانات طرف ثالث وإزالة أي تغييرات مؤقتة.]
 ```
 
+---
+
+## أمثلة ردود `Triage` واقعية (محاكاة تعليمية لمطابقة معايير الفرز)
+
+*(ملاحظة شفافية: هذه الردود **أمثلة محاكاة تعليمية** مبنية على ممارسات `HackerOne`/`Intigriti` الموثقة (`SRC-0059`, `SRC-0060`) حتى ترى شكل الحوار الحقيقي قبل إرسال أول تقرير.)*
+
+| الحالة | نص رد `Triager` النموذجي | التصرف الصحيح منك |
+|---|---|---|
+| **`Triaged`** | "Thanks for the clear report! We reproduced the cross-tenant invoice leak using our two test orgs and escalated this to engineering. Reward eligibility will be determined once severity is finalized." | شكر مقتضب + جاهزية لأي سؤال أو `Retest`. لا تُلحّ على موعد المكافأة. |
+| **`Needs More Info`** | "We tried swapping `invoice_id` between two accounts and received `403`. Could you share the exact raw HTTP request (redacted) and confirm which role was used?" | رد سريع خلال 24 ساعة بالطلبين الخامين (`Before/After`) ونوع الدور فقط. |
+| **`Duplicate`** | "Thank you, this shares the same root cause as an earlier report (`#...`) where missing `org_id` filtering affected the billing controller." | لا تجادل بانفعال. اسأل بلطف فقط إن كان لديك **دليل مختلف** يثبت أن المسار يستخدم متحكّمًا/جذرًا آخر مستقلًا. |
+| **`Informative`** | "We confirmed `X-Request-Id` and error wording differ between `OWNER_MISMATCH` and `NOT_FOUND`, but no private data is exposed. Closing as Informative." | لا تكرّر الإرسال. اسأل نفسك: هل يوجد مسار ثانٍ يربطه بأثر فعلي؟ إن لا، سجّله في `failure-log` وامضِ قدمًا. |
+| **`Not Applicable (N/A)`** | "Missing `Content-Security-Policy` headers without a working XSS PoC are listed under Core Ineligible Findings. Closing as N/A." | اعتذر باختصار وحدّث قائمة الاستثناءات قبل تقريرك القادم لأن `N/A` يضر `Signal`! |
+
+### 3 تقارير حقيقية مفصح عنها للمراجعة السطرية
+قبل إرسال تقريرك الأول، افتح واقرأ كاملةً (داخل [disclosed-reports-library.md](../07_reference/disclosed-reports-library.md)):
+1. **[Shopify #2207248](https://hackerone.com/reports/2207248)** — مثال ذهبي لـ `Cross-Tenant BOLA` في `GraphQL` الفواتير.
+2. **[Expedia #1760213](https://hackerone.com/reports/1760213)** — مثال `Web Cache Poisoning` غير تقليدي عبر `Cookie` غير مفهرسة.
+3. **[GitLab #632101](https://hackerone.com/reports/632101)** — مثال `SSRF` حقيقي بتجاوز الحماية عبر `DNS Rebinding`.
+
 ## مثال مكتمل (تقرير تدريبي على بيئة محلية)
 
 ```markdown

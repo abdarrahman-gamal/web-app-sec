@@ -34,4 +34,6 @@ verified: 2026-12-30
 
 ## المستوى 4 — تمرين مركّب وتطبيق على هدف غير مألوف (`Composite & Unfamiliar Target`)
 
-أمامك تطبيق يضم نقطة `GET /api/v1/orgs/me/members` (ترجع قائمة أعضاء المنظمة بكامل أعمدة جدول `users`) ونقطة `PATCH /api/v1/orgs/me/members/{id}` لتعديل `job_title` فقط. صمّم `Request DTO` و`Response DTO` مناسبين مع التفويض الكامل على مستوى الكائن والوظيفة والخاصية (`BOLA` + `BFLA` + `BOPLA`).
+أمامك تطبيق يضم نقطة `GET /api/v1/orgs/me/members` (ترجع قائمة أعضاء المنظمة بكامل أعمدة جدول `users`) ونقطة `PATCH /api/v1/orgs/me/members/{id}` لتعديل `job_title` فقط.
+1. اكتب طلبَي `PATCH` خامين (`snake_case`/`camelCase` + كائن متداخل `org: {plan: "pro"}`) مع طلب `GET` لاحق للتحقق الدائم (`Persistent Read-Back`).
+2. **المهمة العملية (`Hunting-First`):** حلّ مختبر **`Exploiting a mass assignment vulnerability`** في `PortSwigger API Testing` (`SRC-0070`) واحفظ الطلب قبل/بعد التعديل مع ملخص `Triage` موجز *(تصميم `Request/Response DTO` إضافة اختيارية +1)*.

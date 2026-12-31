@@ -88,15 +88,55 @@ flowchart LR
 - في مختبر محلي مثل **`OWASP crAPI`** (`LAB-016`) أو **`PortSwigger API Testing`** (`SRC-0070`)، استورد ملف `OpenAPI` إن توفر وقارن كل مسار بثلاث حالات: بلا مصادقة، بحساب `A`، وبحساب `B`.
 - تحقق من الطرق البديلة الموثقة وغير الموثقة على حسابك التجريبي فقط دون إغراق الخادم بقواميس صاخبة.
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وطلبات `HTTP` الخام (`LAB-016` / `PortSwigger API Testing`)
 
-1. أنجز الدروس التمهيدية لقسم **`API Testing`** في `PortSwigger Academy` (`SRC-0070`) واستعرض دورات `APIsec University` المجانية (`SRC-0069`).
-2. خذ مقتطف `OpenAPI` مصغّرًا واستخدم `jq '.paths | keys'` (`LSN-005`) لاستخراج جميع المسارات والطرق وتصنيفها حسب مستوى الحساسية.
-3. طبّق قائمة فحص `API9:2023` (الإصدارات، البيئات، `Content-Type`, الحقول `readOnly`).
+1. **استخراج خريطة `API` من `OpenAPI` وملفات `JS` (سلسلة الاستطلاع الهادئة):**
+
+```bash
+# 1) سحب مسارات OpenAPI إذا توفرت علنًا واستخراج الطرق والحساسة:
+jq -r '.paths | to_entries[] | .key as $p | .value | keys[] | "\(ascii_upcase) \($p)"' openapi.json | sort -u
+
+# 2) فحص مسارات API مخفية بهدوء بمعدل منخفض (داخل Scope فقط!):
+ffuf -u https://target.invalid/api/FUZZ -w api-endpoints-small.txt -rate 5 -mc 200,201,400,401,403,405 -fc 404
+
+# 3) استخراج مسارات مخفية من ملفات JS الحديثة (v1/v2/internal/graphql):
+# ابحث في حزم JS عن: /api/v1/, /api/v2/, /internal/, /admin/, /graphql, /openapi
+```
+
+2. **حيل التبديل السريعة على أي نقطة `REST` في `Burp Repeater`:**
+
+```http
+# 1) تجربة إصدار قديم (v1) أو مسار mobile يغفل ضوابط v2:
+GET /api/v1/users/1002/invoice HTTP/1.1
+Host: target.invalid
+Authorization: Bearer <USER_A_REDACTED>
+
+# 2) Method Override (تجاوز فلتر يمنع DELETE أو PUT على البوابة!):
+POST /api/v2/users/1002 HTTP/1.1
+Host: target.invalid
+X-HTTP-Method-Override: DELETE
+Content-Type: application/json
+
+{}
+
+# 3) تبديل Content-Type (إيقاظ محلل XML أو Form/JSON متفاوت التحقق):
+POST /api/v2/profile HTTP/1.1
+Host: target.invalid
+Content-Type: application/x-www-form-urlencoded
+
+display_name=test&role=admin
+```
+
+*(لا تنسَ فحص `405 Method Not Allowed` في `OPTIONS` أو الاستجابة: أحيانًا يعيد `Allow: GET, POST, PATCH, DELETE` فيكشف طرقًا غير مذكورة في `OpenAPI`!)*
+
+3. **سير عمل `PortSwigger API Testing` (`SRC-0070`) + `crAPI` (`LAB-016`):**
+   - حلّ مختبر **`Exploiting an API endpoint using documentation`** (التقط `/api` من حذف مسار في `Repeater`: `/api/user/wiener` → `/api/user` → `/api` لكشف `Swagger UI`!) ومختبر **`Finding and exploiting an unused API endpoint`** (`PATCH` بدل `GET` على `/api/products/1/price`!).
+   - **تقييم `JS Diffing`:** راجع ملفات `JS` دوريًا (`BB-008`) لاكتشاف مسار `beta` أو `internal` جديد أُضيف قبل تحديث التوثيق؛ هذا من أعلى مصادر الثغرات غير المكررة في `Bug Bounty`.
+4. **مزلقة `Triage`:** إرسال لقطة لـ `/swagger.json` أو `/openapi.json` عام في برنامج يعرض `Public Developer API` يُغلق `N/A` فورًا؛ اربطه دومًا بمسار فعلي غير محمي (`BOLA`/`BFLA`/`API2`), أو `staging` مكشوف بأسرار/بيانات حقيقية.
 
 ## المختبر ورابطه وطريقة تشغيله
 
-- **المختبر المرتبط:** `LAB-016` (`OWASP crAPI`, `SRC-0066` — محلي عبر `Docker`، حالته `blocked` مؤقتًا لتوقف المحرك وفق `GAP-001`) بالإضافة إلى `PortSwigger API Testing` (`SRC-0070` — متاح مجانًا عن بُعد).
+- **المختبر المرتبط:** `LAB-016` (`OWASP crAPI`, `SRC-0066` — محلي عبر `Docker`، حالته `manual_pull_required` وفق `GAP-001` — راجع خطوات السحب اليدوي في `runbook.md`؛ ولا تعتمد على `verify.sh` وحده لأنه يفحص المنفذ فقط) بالإضافة إلى `PortSwigger API Testing` (`SRC-0070` — متاح مجانًا عن بُعد).
 
 ## التمارين
 
@@ -125,4 +165,4 @@ flowchart LR
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) استخراج `paths`, `security`, و`readOnly` من مواصفة `OpenAPI`، (2) تشخيص مثال `API9:2023` (`Shadow/Legacy API`)، (3) تقييم نشر `Swagger` علنًا بصدق دون تضخيم، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) حلّ مختبري **`Exploiting an API endpoint using documentation`** و**`unused API endpoint`** في `PortSwigger API Testing` (`SRC-0070`) وحفظ طلبات `HTTP` الخام، (2) استخراج المسارات بـ `jq` واختبار `v1/v2` و`X-HTTP-Method-Override` و`Content-Type Swap`، (3) كتابة تقرير موجز يتجنب التبليغ عن `Swagger UI` عام وحده *(حوكمة `Lifecycle Sunset` إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

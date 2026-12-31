@@ -20,6 +20,19 @@ title: سجل الفشل والفرضيات (failure-log.md)
 
 ## محاولاتك المحفوظة حيًا
 
+<div id="rt-retrieval-due" class="ux-retrieval-due" hidden></div>
+
+<div class="bm-toolbar rt-log-toolbar">
+  <div class="bm-controls">
+    <input type="search" id="rt-log-search" class="bm-search" placeholder="ابحث في المحاولات بالكود أو الفرضية أو رد الفعل...">
+    <div class="bm-filters" role="group" aria-label="تصفية السجل">
+      <button type="button" class="bm-filter is-active" data-log-filter="active">النشطة</button>
+      <button type="button" class="bm-filter" data-log-filter="due">تحتاج إعادة اشتقاق</button>
+      <button type="button" class="bm-filter" data-log-filter="archived">المؤرشفة</button>
+    </div>
+  </div>
+</div>
+
 <div id="rt-log-entries-app" class="rt-card">
   <p class="rt-muted">لا توجد محاولات محفوظة بعد. اضغط «أضف محاولة جديدة» أو زر «سجّل» بجانب أي صف في المصفوفة العمياء.</p>
 </div>

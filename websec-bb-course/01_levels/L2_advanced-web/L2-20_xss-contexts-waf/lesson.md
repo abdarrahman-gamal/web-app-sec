@@ -86,10 +86,28 @@ flowchart LR
 - استخدم `Canary` غير تنفيذي لرصد السياق الدقيق (`HTML`, `Attribute`, `JS`, `URL`) داخل استجابة المختبر.
 - إذا واجهت حظر `WAF` أثناء اختبار مصرح به، **لا تحاول إرسال حمولات صاخبة قد تعطل حسابك أو تخالف `ROE`**؛ في مراجعة الكود أو إعادة الاختبار يكفي تقييم وجود الترميز السياقي الصحيح بالخادم لإثبات أن `WAF` وحده ليس إصلاحًا جذريًا.
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وسير عمل الهروب من السياقات (`LAB-014` — `PortSwigger`)
 
-1. راجع قسم `Cross-site scripting contexts` في `PortSwigger Academy` (`LAB-014`).
-2. راجع المقتطفات الخمسة في [exercises.md](exercises.md) وحدد السياق والدفاع الصحيح لكل منها.
+1. **جدول الخروج من السياق القياسي (للمختبرات المصرح بها في `PortSwigger`):**
+
+| السياق المرصود حول الـ `Canary` | مثال حمولة هروب نظيفة داخل المختبر | لماذا تتجاوز الفلتر البسيط؟ |
+|---|---|---|
+| **`HTML Body`** (حظر `<script>`) | `<img src=1 onerror=alert(1)>` أو `<svg/onload=alert(1)>` | لا تستخدم `<script>` وتستبدل المسافة بـ `/` |
+| **`HTML Attribute`** (اقتباس مزدوج) | `" autofocus onfocus=alert(1) x="` | تهرب من `value="..."` وتُنفذ دون نقر عبر `autofocus` |
+| **`JS String`** (مقتطف داخل `<script>`) | `'-alert(1)-'` أو `</script><script>alert(1)</script>` | الأول يظل داخل `JS`؛ الثاني يغلق وسم `<script>` في محلل `HTML` أولًا! |
+| **`JS Template Literal`** (`` `Hello ${x}` ``) | `${alert(1)}` | لا يحتاج `'` أو `"` أو `<` أو `>` إطلاقًا! |
+| **`href` / `URL`** | `javascript:alert(1)` أو `&#106;avascript:alert(1)` | يُفك `HTML entity` داخل `href` قبل تمرير البروتوكول |
+| **`SVG` / `mXSS` (تباين محللات)** | `<svg><animatetransform onbegin=alert(1)>` | وسوم غير تقليدية يغفل عنها فلتر القائمة السوداء |
+
+2. **سير عمل `Intruder` الهادئ داخل مختبر `Reflected XSS into HTML context with most tags and attributes blocked`:**
+   - أدخل `<§tag§>` في `Intruder` بقائمة وسوم `PortSwigger XSS Cheat Sheet` المصغّرة (`body`, `svg`, `img`, `details`, `iframe`, `animatetransform`) ثم افلتر الاستجابات التي تعود بـ **`200`** لا `400` (`Tag is not allowed`).
+   - كرّر نفس الفحص لسمات الأحداث: `<body §attr§=1>` لمعرفة الحدث غير المحظور (مثل `onresize`!).
+   - نفّذ `PoC` عبر **`Exploit Server`** (مثل `<iframe src="https://LAB/?search=<body onresize=print()>" onload="this.style.width='100px'"></iframe>`).
+3. **إضافة `DOM Invader` ووصلة `CSPT`:**
+   - استخدم **`DOM Invader`** (`Burp Browser`) لرصد أي انعكاس داخل **`Sinks`** في الـ `DOM` مع تفعيل **Show canary**.
+   - تذكّر أن كثيرًا من `XSS` الحديثة في `SPAs` (2026) تُحفَظ عبر **`CSPT` (`Client-Side Path Traversal`)** ثم تُستدعى نقطة `API` من نطاقك/تطبيقك فتعود بـ `HTML` أو `SVG` خام — راجع `REF-004` (`Client-Side / DOM` vertical) لربط السلسلة كاملة!
+4. **مزلقة `Triage`:** استخدام `<script>alert(1)</script>` على موقع محمي بـ `WAF` والتبليغ «الـ `WAF` أعاد `403`» ليس دليلًا! وعلى العكس، إذا أثبتَّ `XSS` داخل **`sandboxed iframe`** معزول أو **`Self-XSS`** لا يؤثر على ضحية آخر (دون `CSRF`/`Login CSRF`/سلسلة) فغالبًا يُغلق `Informative` — احرص دومًا على `PoC` يعمل تلقائيًا (`Zero/One-Click`) ضد حسابك التجريبي الآخر ويوضّح **الأثر** (`cookie`/`fetch /api/me`/`account action`).
+5. **تباين `Client-Side` و`WAF` على أهداف `2026`:** تذكّر أن **مكتبات `Markdown`/`Mermaid`/`AI Chat`** في تطبيقات `SaaS` (`REF-004` شريحة `12`) لا تمر غالبًا عبر `WAF` عندما تُعرض من `JSON` أو `WebSocket`؛ ابحث عن **حذف `http:`/`javascript:` عبر `Regex` ضعيفة** (مثل `java\tscript:` أو `&#x6a;avascript:`) أو **ترميز مزدوج (`mXSS`)** عند انتقال النص بين منقٍّ قديم و`innerHTML`، واختبر في **`Burp Repeater`** باستخدام `DOM Invader` قبل إضاعة وقتك في تخمين حمولات عمياء ضد `Cloudflare`!
 
 ## المختبر ورابطه وطريقة تشغيله
 
@@ -120,4 +138,4 @@ flowchart LR
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) تسمية الدفاع الصحيح لكل سياق من السياقات الخمسة، (2) شرح 4 أسباب لمحدودية `WAF`، (3) رفض `Virtual Patch` كإغلاق وحيد في `Retest` مع كتابة البديل الصحيح، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) حلّ مختبرين على الأقل من **`XSS Contexts/WAF`** في [LAB-014](../../../02_labs/remote/LAB-014/brief.md) (`Solved`) — مثل `Template Literal` و`most tags and attributes blocked` عبر `Intruder` — وحفظ الطلب وكود `Exploit Server` الخام، (2) تمييز `HTML`/`Attr`/`JS`/`Template`/`href` و`DOM Invader`، (3) كتابة تقرير موجز يتجنب `Self-XSS` ويثبت أثرًا فعليًا مع رفض `Virtual Patch` في `Retest` *(الترميز السياقي الدقيق إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

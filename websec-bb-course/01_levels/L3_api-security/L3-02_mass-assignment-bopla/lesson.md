@@ -89,14 +89,50 @@ class ProfileResponseDTO(BaseModel):
 - في مراجعة الكود (`CAP-01`): ابحث عن `setattr(`, `**req`, `Object.assign(`, `.update(req.body)`, وغياب `extra="forbid"` أو `fields = [...]`.
 - **ضابط سلامة:** لا تحاول تعديل حقول `balance` أو `role` لحسابات غير مملوكة لك أو إحداث أثر مالي حقيقي في إنتاج؛ التزم بحسابك التجريبي وبيئة الاختبار و`ROE`.
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية (`HTTP` خام — `LAB-016` / `PortSwigger API Testing`)
 
-1. أكمل تمرين `Mass Assignment` في قسم `API Testing` على `PortSwigger Academy` (`SRC-0070`).
-2. راجع المقتطف المعيوب في [exercises.md](exercises.md) وافصله إلى `Request DTO` و`Response DTO`.
+1. حلّ مختبر **`Exploiting a mass assignment vulnerability`** في `PortSwigger API Testing` (`SRC-0070` — انظر [LAB-018](../../../02_labs/remote/LAB-018/brief.md)) (`Solved`).
+2. **مصفوفة حيل `Mass Assignment` المتقدمة في `Burp Repeater` (على حسابك التجريبي فقط!):**
+
+```http
+# 1) نسخ كل حقل من GET /api/me إلى PATCH /api/me (الحقول المتداخلة والأدوار):
+PATCH /api/v2/users/me HTTP/1.1
+Host: 127.0.0.1:8888
+Authorization: Bearer <USER_A_REDACTED>
+Content-Type: application/json
+
+{"display_name":"Test","role":"admin","is_verified":true,"org":{"plan":"pro"}}
+
+# 2) تباين التسمية (camelCase مقابل snake_case) أو حقن كائن عند التسجيل (POST /signup):
+POST /api/v2/auth/signup HTTP/1.1
+Host: 127.0.0.1:8888
+Content-Type: application/json
+
+{"email":"test-a@lab.invalid","password":"StrongLabPassword!1","isAdmin":true,"is_admin":true,"orgId":1}
+
+# 3) JSON Merge Patch / Nested Dot-Notation (مثل frameworks تدعم تسطيح المسارات):
+PATCH /api/v2/settings HTTP/1.1
+Host: 127.0.0.1:8888
+Content-Type: application/merge-patch+json
+
+{"profile":{"bio":"hi"},"subscription":{"status":"active","seats":999}}
+```
+
+3. **قائمة تحقق الحقول الذهبية (`High-Signal Field Mining`):** استخدم **`Param Miner`** أو قارن استجابة `GET /api/users/me` مع طلب `PATCH /api/users/me` وركّز على الحقول الصامتة: `role`, `roles`, `permissions`, `is_staff`, `is_superuser`, `email_verified`, `mfa_enabled`, `org_id`, `tenant_id`, `owner_id`, `plan`, `tier`, `discount_percent`, `price`, `chosen_discount` (كما في مختبر `PortSwigger`!).
+4. **مهمة التحقق المزدوجة (`Persistent Read-Back`):** كثير من خوادم `REST` تعيد `200 OK` عند إرسال حقل إضافي لأنها **تتجاهله بصمت**؛ لذا أعد دائمًا إرسال **`GET /api/me`** (أو حاول دخول مسار محظور) لتأكيد تغيّر الحالة في قاعدة البيانات قبل كتابة التقرير!
+5. **سير عمل `crAPI` (`LAB-016`) و`VAmPI` (`LAB-017`) والتقارير الحقيقية:**
+   - بعد السحب اليدوي لـ `crAPI`/`VAmPI` وفق `runbook.md`، راقب استجابات `GET` للعثور على `BOPLA` (**`Excessive Data Exposure`** مثل كشف رمز/معرّف/إحداثيات مستخدم آخر داخل `JSON` لا تعرضه الواجهة!).
+   - **تقارير `HackerOne` حقيقية للتشريح:** [Uber #99424](https://hackerone.com/reports/99424) (`Mass Assignment`) · [Shopify #709336](https://hackerone.com/reports/709336). لاحظ إثبات التغيير الفعلي عبر `GET` اللاحقة مع عدم المساس بحسابات مستخدمين آخرين!
+6. **مزلقة `Triage`:** إرسال `{"role":"admin"}` وتلقي `200 OK` دون تغيّر `role` في `GET` اللاحق (أو دون تصعيد فعلي) يُغلق `N/A` فورًا. وبالمثل، `Excessive Data Exposure` لحقول غير حساسة (`avatar_url`, `created_at`) ليس ثغرة — ركّز على `email`, `phone`, `token`, `internal_note`, `tenant_secrets`, أو `PII` مستخدم آخر!
+7. **قائمة الصيّاد السريعة (`60-Second Checklist`) لصيد `BOPLA` في `SaaS` حديث:**
+   - **قارن ثلاث نقاط معًا:** `POST /signup` ← `PATCH /me` ← `POST /invites` (غالبًا ينسى المطور تقييد `role` أو `org_id` في **إحدى الثلاث فقط**، خاصة `POST /invites` أو `PATCH /members/{id}`!).
+   - **تباين المحرر/التطبيق:** ابحث في حزم `JS` عن أسماء حقول لا تظهر في واجهتك العادية (مثل `isEnterprise`, `trialEndsAt`, `bypassSso`, `featureFlags`) ثم اختبرها مع **قراءة `GET` لاحقة** وحاول تنفيذ ميزة مدفوعة أو إدارية لإثبات الأثر الكمي!
 
 ## المختبر ورابطه وطريقة تشغيله
 
-- **المختبر المرتبط:** `LAB-016` (`OWASP crAPI`, `SRC-0066` — محلي عبر `Docker`، `blocked` مؤقتًا وفق `GAP-001`) مع `PortSwigger API Testing` (`SRC-0070` — متاح مجانًا عن بُعد).
+## المختبر ورابطه وطريقة تشغيله
+
+- **المختبر المرتبط:** `LAB-016` (`OWASP crAPI`, `SRC-0066` — محلي عبر `Docker`، `manual_pull_required` وفق `GAP-001`) مع `PortSwigger API Testing` (`SRC-0070` — متاح مجانًا عن بُعد).
 
 ## التمارين
 
@@ -124,4 +160,4 @@ class ProfileResponseDTO(BaseModel):
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) شرح وجهي `API3:2023` (`Excessive Data Exposure` و`Mass Assignment`)، (2) تمييز `BOPLA` عن `BOLA`، (3) كتابة `Request DTO` و`Response DTO` مع `extra="forbid"`، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) حلّ مختبر **`Exploiting a mass assignment vulnerability`** (`PortSwigger`) والتقاط طلب `PATCH`/`POST` + دليل `GET` اللاحق (`Persistent Read-Back`)، (2) فحص `camelCase`/`snake_case` و`Nested Objects` و`JSON Merge Patch` و`POST /signup` على حسابك التجريبي، (3) كتابة تقرير موجز يفرق بين التجاهل الصامت (`200 OK`) والتعديل الفعلي *(تصميم `DTO` مع `extra="forbid"` إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

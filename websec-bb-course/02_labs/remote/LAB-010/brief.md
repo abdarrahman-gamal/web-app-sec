@@ -4,35 +4,24 @@ title: PortSwigger Race Conditions, Deserialization, and XXE Labs
 level: 2
 module: MOD-04
 prereqs: [LSN-030, LSN-031, LSN-032]
-concepts: [race-conditions, deserialization, xxe]
+concepts: [race-conditions, turbo-intruder, single-packet, deserialization, xxe, collaborator]
 labs: [LAB-010]
 assessment: ASM-003
 sources: [SRC-0044, SRC-0045, SRC-0063, SRC-0072]
 status: complete
-verified: 2026-12-30
+verified: 2026-12-31
 ---
 
-# موجز المختبر البعيد `LAB-010` — PortSwigger Race Conditions, Deserialization, and XXE Labs
+# مختبر `LAB-010` — حالات التسابق `Race Conditions` و`Deserialization` و`XXE`
 
-## المنصة والوصول والتكلفة
-- **المنصة:** PortSwigger Web Security Academy (مجاني بحساب).
-- **الرابط الرسمي:** [https://portswigger.net/web-security/race-conditions](https://portswigger.net/web-security/race-conditions).
-- **البديل الداخلي عند تعطل المنصة:** الشرح المعماري المستقل والتمارين التطبيقية في الدروس `LSN-030, LSN-031, LSN-032`.
+## الأدوات المطلوبة
+**`Turbo Intruder`** أو **`Burp Repeater -> Send group in parallel (single-packet attack)`** · **`Burp Collaborator`**.
 
-## المهارة المستهدفة
-دراسة أخطاء التزامن ومعالجة البيانات المعقدة ومحللات XML.
+## المختبرات الإلزامية المحددة
+1. **[Limit overrun race conditions](https://portswigger.net/web-security/race-conditions/lab-race-conditions-limit-overrun)** — إرسال 20 طلب تطبيق قسيمة في حزمة واحدة (`HTTP/2 Single-Packet`).
+2. **[Bypassing rate limits via race conditions](https://portswigger.net/web-security/race-conditions)** (افتح مختبر `Rate limits` و`Multi-endpoint` من الفهرس الرسمي).
+3. **[Exploiting XXE using external entities to retrieve files](https://portswigger.net/web-security/xxe)** — فهرس `XXE` (طبّق أول مختبرين + مختبر `Blind XXE` بـ `Collaborator`).
+4. **[Modifying serialized objects](https://portswigger.net/web-security/deserialization)** — فهرس `Insecure Deserialization` (طبّق أول مختبرين).
 
-## المتطلبات
-- حساب مجاني على المنصة عند اللزوم (لا يتطلب بطاقة بنكية للمحتوى المجاني).
-- متصفح بحث معزول (`LSN-009`) وأداة `Proxy` محلية (`Burp Suite` أو `Caido`).
-- **ضابط السلامة:** اختبر فقط داخل بيئة المختبر المولّدة لك في المنصة؛ يُمنع توجيه أي تجربة نحو أنظمة خارجية.
-
-## المهام
-1. راجع الدرس المرتبط وأكمل الشرح النظري والمخططات قبل فتح المختبر.
-2. أنشئ جلسة مختبر معزولة وسجّل `Baseline` لكل طلب رئيسي قبل التعديل.
-3. طبّق التحقق الآمن وحدّد السبب الجذري (`Root Cause`) والشروط المسبقة والإصلاح المعماري.
-4. وثّق ملاحظة موجزة داخل [finding-note.md](../../../08_templates/finding-note.md) أو حل التقييم المرتبط `ASM-003`.
-
-## المخرجات المطلوبة وشرط النجاح
-- **المخرجات:** ملاحظة `Root Cause` + خطوات إعادة إنتاج آمنة ومنقحة + توصية `Remediation`.
-- **شرط النجاح:** شرح **لماذا** ظهر الخلل و**كيف** يمنعه الإصلاح الجذري، وليس الاكتفاء باجتياز شارة المختبر.
+## شرط النجاح (`Hunting-First`)
+- **حل المختبرين الأول والثاني باستخدام `Single-Packet Attack` فعليًا** (`Solved`) + لقطة `HTTP` خام للطلبات المتزامنة وتوقيتها بـ `ms`.

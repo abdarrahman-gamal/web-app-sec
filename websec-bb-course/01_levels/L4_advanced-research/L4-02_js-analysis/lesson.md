@@ -108,7 +108,7 @@ flowchart LR
 
 ## مصادر مرجعية محققة
 
-- `SRC-0022`: [MDN — Window.postMessage()](http://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage).
+- `SRC-0022`: [MDN — Window.postMessage()](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage).
 - `SRC-0026`: [OWASP WSTG](https://owasp.org/projects/web-security-testing-guide).
 - `SRC-0031`: [OWASP DOM based XSS Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet).
 - `SRC-0061`: [Burp Suite Documentation](https://portswigger.net/burp/documentation).

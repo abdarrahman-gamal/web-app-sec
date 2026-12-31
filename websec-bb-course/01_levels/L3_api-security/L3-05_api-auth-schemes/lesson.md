@@ -82,14 +82,39 @@ flowchart TD
 - راجع في مختبر **`VAmPI`** (`LAB-017`) أو مراجعة الكود (`CAP-01`) هل يُمرَّر المفتاح في `Header` أم `URL`، وهل يُتحقق من `scopes` و`exp` و`revocation` لكل مسار.
 - **ضابط سلامة صارم:** إذا عثرت على مفتاح سري حي لبرنامج `Bug Bounty` في ملف عام أو مستودع، **لا تستخدمه لاستخراج بيانات عملاء أو تنفيذ عمليات مكلفة!** توقف فورًا وأبلغ الفريق بمكان وجود المفتاح منقّحًا (`<KEY_REDACTED>`).
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وفرز المفاتيح والـ `HMAC`/`SCIM` (`LAB-017`)
 
-1. راجع ورقة `OWASP Authentication Patterns` (`SRC-0041`) وقارن `Edge` و`Service` و`Node-Level`.
-2. أنشئ مفتاحين تجريبيين بصلاحيتين مختلفتين داخل مختبر محلي أو مثال `exercises.md`، وتحقق من رفض `read-only key` لنقاط الكتابة.
+1. **جدول الفرز السريع لمفاتيح `API` المكتشفة داخل ملفات `JS` أو `Git` (قبل أن تضيع سمعتك بـ `N/A`!):**
+
+| نوع البادئة / المفتاح | التقييم المعتاد | خطوة التحقق الآمنة (دون أي تعديل أو سحب عملاء!) |
+|---|---|---|
+| `NEXT_PUBLIC_*`, `GA_MEASUREMENT_ID`, `pk_live_*` (Stripe Publishable), `Sentry DSN` عام | **`Informative / N/A` غالبًا** | صُمّمت لتظهر للمتصفح؛ لا تقترح التبليغ عنها وحدها |
+| **`sk_live_*`**, `AKIA...` (AWS), `ghp_...` / `github_pat_...`, `SUPABASE_SERVICE_ROLE_KEY`, مفتاح `OpenAI/Anthropic` | **حقيقي — قد يصل `High/Critical`** | **توقف!** لا تستخرج بيانات أو تستنزف رصيدًا؛ راجع `ROE` وأبلغ بالموقع منقّحًا (`<KEY_REDACTED>`) |
+| `AIza...` (Google Maps / Firebase API Key) | يعتمد على القيود (`API/Referrer`) | اختبر **بملاحظة غير مكلفة** إن كانت قواعد `Firestore`/`RTDB` مفتوحة أو `Maps` غير مقيّدة بـ `HTTP Referrer`! |
+
+2. **مواطن خلل حقيقية يغفل عنها الفحص السطحي في `2026`:**
+   - **عزل رموز `SCIM` (`System for Cross-domain Identity Management`):** في منتجات `SaaS` (`Okta`/`Entra` provisioning)، يُمنَح كل مستأجر (`Tenant`) رمز `Bearer` لنقطة `/scim/v2/Users`. جرّب (بين مؤسستيك التجريبيتين فقط!) استخدام رمز `SCIM` للمؤسسة `A` لتعديل/قراءة مستخدم في المؤسسة `B`، أو تصعيد دور إلى `admin` عبر `PATCH /scim/v2/Users/{id}`! راجع قسم `SCIM` في [MOD-STACK-2026](../../../06_modern-stack-2026/README.md).
+   - **أخطاء `HMAC` في `Webhooks` و`API Signing`:**
+
+```http
+POST /webhooks/billing HTTP/1.1
+Host: target.invalid
+X-Signature: sha256=<SIGNATURE_REDACTED>
+X-Timestamp: 1735680000
+Content-Type: application/json
+
+{"event":"invoice.paid","id":"inv_123"}
+```
+
+افحص ثلاث نقاط في الكود/المختبر: (1) هل يُقبل **نفس الطلب حرفيًا** بعد أكثر من 5–10 دقائق (`Replay Attack` لغياب فحص `Timestamp`/`Nonce`)؟، (2) هل تتجاهل دالة التوقيع جزءًا من الجسم (`Raw Body` مقابل `Parsed/Re-serialized JSON` `Canonicalization Bug`)؟، (3) هل يؤدي إرسال `X-Signature: ""` أو حذف الرأس إلى تجاوز شرط `if sig:` في الكود؟
+   - **تفاعل `Cookie` مع `Bearer` (`CSRF` غير متوقع!):** أحيانًا تقبل `API` **إما** `Authorization: Bearer` **أو** `Cookie: session=...`؛ إذا جربت إزالة رأس `Authorization` في `Repeater` وبقيت الكوكي تعمل، فالنقطة أصبحت قابلة لفحص **`CSRF`**!
+   - **تصعيد `OAuth Scope`:** ولّد رمزًا تجريبيًا بنطاق `read:profile` فقط، وحاول به استدعاء `DELETE` أو `POST` إداري للتحقق مما إذا كان الـ `Middleware` يفحص وجود الرمز فقط دون عمود `scopes`.
+
+3. **سير عمل المراجعة والتقارير:** استخدم `VAmPI` (`LAB-017`) لاختبار كشف مسارات بلا مصادقة أو رموز طويلة العمر، واستعن بملاحظات **`API Keys` / `Multi-Tenant AuthZ`** في [REF-004](../../../07_reference/specializations-and-edge-cases.md). وتذكّر: الإبلاغ عن «لا يوجد `exp` على مفتاح `API`» وحده يُغلق `Informative` غالبًا ما لم يُقترن بتسريب فعلي أو فشل إلغاء بعد الحذف (`Revocation Bypass`).
 
 ## المختبر ورابطه وطريقة تشغيله
 
-- **المختبر المرتبط:** `LAB-017` (`VAmPI`, `SRC-0067` — محلي عبر `Docker`، `blocked` مؤقتًا وفق `GAP-001`) ومراجعة `APIsec University` (`SRC-0069`).
+- **المختبر المرتبط:** `LAB-017` (`VAmPI`, `SRC-0067` — محلي عبر `Docker`، `manual_pull_required` وفق `GAP-001`) ومراجعة `APIsec University` (`SRC-0069`).
 
 ## التمارين
 
@@ -117,4 +142,4 @@ flowchart TD
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) اختيار مخطط المصادقة الأمثل لـ 4 سيناريوهات مختلفة، (2) تمييز المفتاح العام المقيّد عن السري، (3) تصميم دورة حياة `API Key` آمنة، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) فرز 5 أنواع مفاتيح `API` (`NEXT_PUBLIC_`/`pk_live_` مقابل `sk_live_`/`service_role`/`AIza`) بدقة دون تضخيم أو استغلال ضار، (2) اختبار فجوات `OAuth Scope` و`Cookie vs Bearer CSRF` و`HMAC Replay/Canonicalization` و`SCIM` بين حسابيك/مؤسستيك التجريبيتين، (3) كتابة تقرير موجز يتضمن تنقيح المفاتيح (`<KEY_REDACTED>`) *(دورة حياة المفاتيح إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

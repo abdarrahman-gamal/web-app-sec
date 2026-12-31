@@ -8,13 +8,14 @@ concepts: [diffing, chaining, safe-poc, code-assisted]
 labs: [LAB-019]
 assessment: ASM-005
 sources: [SRC-0026, SRC-0061, SRC-0062, SRC-0065]
-status: blocked
-verified: 2026-12-30
+status: manual_pull_required
+verified: 2026-12-31
 ---
 
 # دليل تشغيل المختبر المحلي `LAB-019` — Local Response Diffing and Chaining Analysis Lab
 
-> **الحالة الحالية (`blocked` — `GAP-001`):** تعذّر تشغيل `docker compose up -d` آليًا لأن محرك `Docker Desktop` متوقف في بيئة البناء (`EV-003`). لم تُختلَق أي `image digests`. شغّل `Docker Desktop` واتبع الخطوات أدناه.
+> **الحالة الحالية (`manual_pull_required` — `GAP-001`):** يعمل `Docker Desktop` (`Server 28.4.0`) واجتاز `docker-compose.yml` فحص الصياغة (`EV-014`). لم تُسحب الصورة تلقائيًا — اسحبها يدويًا وفق الخطوات أدناه.
+> **تنبيه `verify.sh`:** يفحص المنفذ `3001` فقط — تحقّق عبر طلب `API` فعلي مثل `curl -s http://127.0.0.1:3001/rest/products/search?q=juice`.
 
 ## المهارة المستهدفة
 تطبيق المقارنة السلوكية (Single-Variable Testing) وبناء سلاسل واقعية وتصميم PoC آمن.

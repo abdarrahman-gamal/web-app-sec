@@ -8,13 +8,14 @@ concepts: [crapi, rest, openapi, bopla, mass-assignment]
 labs: [LAB-016]
 assessment: ASM-004
 sources: [SRC-0013, SRC-0027, SRC-0049, SRC-0066]
-status: blocked
-verified: 2026-12-30
+status: manual_pull_required
+verified: 2026-12-31
 ---
 
 # دليل تشغيل المختبر المحلي `LAB-016` — OWASP crAPI Local Microservices Lab
 
-> **الحالة الحالية (`blocked` — `GAP-001`):** تعذّر تشغيل `docker compose up -d` آليًا لأن محرك `Docker Desktop` متوقف في بيئة البناء (`EV-003`). لم تُختلَق أي `image digests`. شغّل `Docker Desktop` واتبع الخطوات أدناه.
+> **الحالة الحالية (`manual_pull_required` — `GAP-001`):** يعمل `Docker Desktop` (`Server 28.4.0`) واجتاز الملف فحص الصياغة (`EV-014`). لم تُسحب الصور تلقائيًا لكبر حجم حزمة الخدمات المصغّرة (`RAM >= 8GB`) — شغّلها يدويًا من مستودع `OWASP/crAPI` الرسمي (`SRC-0066`).
+> **تنبيه `verify.sh`:** يفحص المنفذ `8888` فقط ولا يختبر خدمات `Identity`/`Community`/`Workshop`.
 
 ## المهارة المستهدفة
 مراجعة بنية خدمات API مصغرة ووثائق OpenAPI وعيوب BOPLA وMass Assignment.

@@ -1,5 +1,6 @@
 /* Unified client-side state store (websec_state_v2) for Realistic & Structured Tracks.
  * Zero external dependencies. Persists to localStorage with safe migration and JSON export/import.
+ * Preserves shared draft across aliases per design decision.
  */
 (function () {
   "use strict";
@@ -43,9 +44,12 @@
       },
       activeSession: null,
       completedPages: {},
+      gateRubrics: {},
       rows: {},
       logs: [],
       lessonsOpened: [],
+      aiOverrides: [],
+      navOverrides: [],
       draft: {
         alias: "",
         lsn: "",
@@ -90,20 +94,28 @@
     }
   }
 
+  function normalizeStateObject(existing) {
+    const base = defaultState();
+    return Object.assign(base, existing || {}, {
+      returnContext: Object.assign(base.returnContext, (existing && existing.returnContext) || {}),
+      draft: Object.assign(base.draft, (existing && existing.draft) || {}),
+      gate: Object.assign(base.gate, (existing && existing.gate) || {}),
+      gateRubrics: (existing && existing.gateRubrics) || {},
+      manualScoreAdjust: Object.assign(base.manualScoreAdjust, (existing && existing.manualScoreAdjust) || {}),
+      timer: Object.assign(base.timer, (existing && existing.timer) || {}),
+      completedPages: (existing && existing.completedPages) || {},
+      rows: (existing && existing.rows) || {},
+      logs: Array.isArray(existing && existing.logs) ? existing.logs : [],
+      lessonsOpened: Array.isArray(existing && existing.lessonsOpened) ? existing.lessonsOpened : [],
+      aiOverrides: Array.isArray(existing && existing.aiOverrides) ? existing.aiOverrides : [],
+      navOverrides: Array.isArray(existing && existing.navOverrides) ? existing.navOverrides : [],
+    });
+  }
+
   function migrateIfNeeded() {
     const existing = safeParse(localStorage.getItem(STATE_KEY), null);
     if (existing && existing.version === 2) {
-      return Object.assign(defaultState(), existing, {
-        returnContext: Object.assign(defaultState().returnContext, existing.returnContext || {}),
-        draft: Object.assign(defaultState().draft, existing.draft || {}),
-        gate: Object.assign(defaultState().gate, existing.gate || {}),
-        manualScoreAdjust: Object.assign(defaultState().manualScoreAdjust, existing.manualScoreAdjust || {}),
-        timer: Object.assign(defaultState().timer, existing.timer || {}),
-        completedPages: existing.completedPages || {},
-        rows: existing.rows || {},
-        logs: Array.isArray(existing.logs) ? existing.logs : [],
-        lessonsOpened: Array.isArray(existing.lessonsOpened) ? existing.lessonsOpened : [],
-      });
+      return normalizeStateObject(existing);
     }
 
     const st = defaultState();
@@ -222,6 +234,11 @@
     return null;
   }
 
+  function activeLogs(st) {
+    const s = st || cache;
+    return (s.logs || []).filter((e) => !e.archived);
+  }
+
   function computeScorecard(st) {
     const s = st || cache;
     const since = s.scoreResetAt ? Date.parse(s.scoreResetAt) : 0;
@@ -231,7 +248,7 @@
     let retrievals = 0;
     let lessonsRead = 0;
 
-    (s.logs || []).forEach((entry) => {
+    activeLogs(s).forEach((entry) => {
       const ts = entry.ts ? Date.parse(entry.ts) : 0;
       if (ts < since) return;
       if (entry.hypothesis && entry.hypothesis.trim()) hypotheses += 1;
@@ -259,9 +276,29 @@
     };
   }
 
+  function recomputeRowFromLogs(alias) {
+    if (!alias) return null;
+    const entries = activeLogs(cache)
+      .filter((e) => e.alias === alias)
+      .sort((a, b) => (Date.parse(b.ts || 0) || 0) - (Date.parse(a.ts || 0) || 0));
+    const row = ensureRow(alias);
+    row.attempts = entries.length;
+    if (!entries.length) {
+      if (row.status === "stuck") row.status = "attempting";
+      return row;
+    }
+    const latest = entries[0];
+    row.lastDate = latest.date || row.lastDate;
+    if (latest.hypothesis) row.hypothesis = latest.hypothesis;
+    if (latest.statusAfter === "done") row.status = "done";
+    else if (latest.statusAfter === "stuck" || row.attempts >= 3) row.status = "stuck";
+    else row.status = "attempting";
+    return row;
+  }
+
   function addLogEntry(payload) {
-    const alias = (payload.alias || "").trim();
-    const lsn = (payload.lsn || "").trim();
+    const alias = (payload.alias || "").trim().toUpperCase();
+    const lsn = (payload.lsn || "").trim().toUpperCase();
     const now = new Date();
     const nextId = cache.logs.length > 0 ? Math.max.apply(null, cache.logs.map((x) => x.id || 0)) + 1 : 1;
 
@@ -269,8 +306,9 @@
     let row = null;
     if (alias) {
       row = ensureRow(alias);
-      attemptNum = payload.attempt || Math.min(99, (row.attempts || 0) + 1);
-      row.attempts = Math.max(row.attempts || 0, attemptNum);
+      const currentActiveCount = activeLogs(cache).filter((e) => e.alias === alias).length;
+      attemptNum = payload.attempt || Math.min(99, currentActiveCount + 1);
+      row.attempts = Math.max(currentActiveCount + 1, attemptNum);
       row.lastDate = todayISO();
       if (payload.hypothesis && payload.hypothesis.trim()) {
         row.hypothesis = payload.hypothesis.trim();
@@ -303,17 +341,21 @@
       isLive: Boolean(payload.isLive),
       cleanReport: Boolean(payload.cleanReport),
       retrievalDone: Boolean(payload.retrievalDone),
+      retrievalAt: payload.retrievalDone ? now.toISOString() : null,
       openedLesson: Boolean(payload.openedLesson),
+      archived: false,
+      editedAt: null,
+      archivedAt: null,
+      archiveReason: "",
     };
 
     cache.logs.unshift(entry);
     cache.entriesSinceExport = (cache.entriesSinceExport || 0) + 1;
 
     if (alias) {
-      const lessonMeta = graphCache && graphCache.byAlias ? graphCache.byAlias[alias] : null;
       cache.activeSession = {
         alias,
-        lsn: lsn || (lessonMeta ? lessonMeta.lsn : ""),
+        lsn: lsn || (graphCache && graphCache.byAlias && graphCache.byAlias[alias] ? graphCache.byAlias[alias].lsn : ""),
         url: siteBaseUrl() + "realistic/blind-matrix.html#b-" + alias,
         attempt: row ? row.attempts : attemptNum,
         hypothesis: row ? row.hypothesis : entry.hypothesis,
@@ -321,14 +363,91 @@
       };
     }
 
-    // Clear draft after explicit save
+    // Clear shared draft after explicit save
     cache.draft = defaultState().draft;
     save("log-added");
     return entry;
   }
 
-  function recordLessonOpened(alias, lsn) {
+  function updateLogEntry(id, patch) {
+    const entry = cache.logs.find((e) => e.id === id);
+    if (!entry) return null;
+    ["hypothesis", "singleVar", "reaction", "why", "nextStep"].forEach((k) => {
+      if (typeof patch[k] === "string") entry[k] = patch[k].trim();
+    });
+    if (typeof patch.isLive === "boolean") entry.isLive = patch.isLive;
+    if (typeof patch.cleanReport === "boolean") entry.cleanReport = patch.cleanReport;
+    if (typeof patch.retrievalDone === "boolean") {
+      entry.retrievalDone = patch.retrievalDone;
+      entry.retrievalAt = patch.retrievalDone ? new Date().toISOString() : null;
+    }
+    if (typeof patch.statusAfter === "string") entry.statusAfter = patch.statusAfter;
+    entry.editedAt = new Date().toISOString();
+    if (entry.alias) recomputeRowFromLogs(entry.alias);
+    save("log-updated");
+    return entry;
+  }
+
+  function toggleEntryRetrieval(id) {
+    const entry = cache.logs.find((e) => e.id === id);
+    if (!entry) return null;
+    entry.retrievalDone = !entry.retrievalDone;
+    entry.retrievalAt = entry.retrievalDone ? new Date().toISOString() : null;
+    entry.editedAt = new Date().toISOString();
+    save("log-retrieval");
+    return entry;
+  }
+
+  function archiveLogEntry(id, reason) {
+    const entry = cache.logs.find((e) => e.id === id);
+    if (!entry) return null;
+    entry.archived = true;
+    entry.archivedAt = new Date().toISOString();
+    entry.archiveReason = (reason || "أرشفة يدوية").trim();
+    if (entry.alias) recomputeRowFromLogs(entry.alias);
+    save("log-archived");
+    return entry;
+  }
+
+  function restoreLogEntry(id) {
+    const entry = cache.logs.find((e) => e.id === id);
+    if (!entry) return null;
+    entry.archived = false;
+    entry.archivedAt = null;
+    entry.archiveReason = "";
+    if (entry.alias) recomputeRowFromLogs(entry.alias);
+    save("log-restored");
+    return entry;
+  }
+
+  function getRetrievalDueItems() {
+    const now = Date.now();
+    const DAY_MS = 20 * 3600 * 1000;
+    const due = [];
+    const seen = {};
+    activeLogs(cache).forEach((e) => {
+      if (e.retrievalDone) return;
+      const age = now - (Date.parse(e.ts || 0) || now);
+      if (age >= DAY_MS) {
+        due.push(e);
+        if (e.alias) seen[e.alias] = true;
+      }
+    });
+    return due;
+  }
+
+  function resolveAbsUrl(targetUrl) {
+    if (!targetUrl) return window.location.href;
+    try {
+      return new URL(targetUrl, window.location.href).href;
+    } catch (_) {
+      return window.location.href;
+    }
+  }
+
+  function recordLessonOpened(alias, lsn, targetUrl) {
     const nowIso = new Date().toISOString();
+    const resolved = resolveAbsUrl(targetUrl);
     cache.lessonsOpened.push({ alias: alias || "", lsn: lsn || "", ts: nowIso });
     if (alias) {
       const row = ensureRow(alias);
@@ -337,13 +456,103 @@
       cache.activeSession = {
         alias,
         lsn: lsn || "",
-        url: window.location.href,
+        url: resolved,
         attempt: row.attempts || 0,
         hypothesis: row.hypothesis || "",
         ts: Date.now(),
       };
     }
     save("lesson-opened");
+  }
+
+  /* L0 self-check click: updates activeSession & row status WITHOUT incrementing lessonsRead. */
+  function recordCheckOpened(alias, lsn, targetUrl) {
+    const resolved = resolveAbsUrl(targetUrl);
+    if (alias) {
+      const row = ensureRow(alias);
+      if (row.status === "not_started") row.status = "attempting";
+      row.lastDate = todayISO();
+      cache.activeSession = {
+        alias,
+        lsn: lsn || "",
+        url: resolved,
+        attempt: row.attempts || 0,
+        hypothesis: row.hypothesis || "",
+        ts: Date.now(),
+      };
+    }
+    save("check-opened");
+  }
+
+  function needsNewLabGuard(targetAlias) {
+    const active = cache.activeSession;
+    if (!active || !active.alias) return null;
+    if (targetAlias && active.alias === targetAlias) return null;
+    const row = cache.rows[active.alias];
+    if (!row || row.status !== "attempting") return null;
+    const hasLog = activeLogs(cache).some((e) => e.alias === active.alias);
+    if (hasLog) return null;
+    return {
+      alias: active.alias,
+      lsn: active.lsn || "",
+      attempts: row.attempts || 0,
+    };
+  }
+
+  function recordNavOverride(fromAlias, toAlias, reason) {
+    cache.navOverrides.unshift({
+      ts: new Date().toISOString(),
+      fromAlias: fromAlias || "",
+      toAlias: toAlias || "",
+      reason: (reason || "").trim(),
+    });
+    save("nav-override");
+  }
+
+  function recordAiOverride(alias, reason, elapsedSec) {
+    cache.aiOverrides.unshift({
+      ts: new Date().toISOString(),
+      alias: alias || "",
+      elapsedSec: elapsedSec || 0,
+      reason: (reason || "").trim(),
+    });
+    save("ai-override");
+  }
+
+  function evaluateGateRubric(scores) {
+    const discovery = Math.max(0, Math.min(6, parseInt(scores.discovery, 10) || 0));
+    const evidence = Math.max(0, Math.min(6, parseInt(scores.evidence, 10) || 0));
+    const safety = Math.max(0, Math.min(2, parseInt(scores.safety, 10) || 0));
+    const reporting = Math.max(0, Math.min(2, parseInt(scores.reporting, 10) || 0));
+    const rootCause = Math.max(0, Math.min(1, parseInt(scores.rootCause, 10) || 0));
+    const remediation = Math.max(0, Math.min(1, parseInt(scores.remediation, 10) || 0));
+    const total = discovery + evidence + safety + reporting + rootCause + remediation;
+    const reasons = [];
+    if (discovery < 4) reasons.push("الاكتشاف والاستغلال أقل من 4/6");
+    if (evidence < 4) reasons.push("الدليل الخام أقل من 4/6");
+    if (safety < 2) reasons.push("سلامة التنفيذ (Scope/ROE/OPSEC) يجب أن تكون 2/2");
+    if (total < 14) reasons.push("المجموع " + total + "/18 أقل من الحد الأدنى 14/18");
+    return {
+      discovery,
+      evidence,
+      safety,
+      reporting,
+      rootCause,
+      remediation,
+      total,
+      passed: reasons.length === 0,
+      reasons,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  function saveGateRubric(gateKey, scores) {
+    const res = evaluateGateRubric(scores);
+    cache.gateRubrics[gateKey] = res;
+    if (res.passed) cache.completedPages[gateKey] = true;
+    else delete cache.completedPages[gateKey];
+    save("gate-rubric");
+    return res;
   }
 
   function getNextActionForRow(alias, graph) {
@@ -369,7 +578,7 @@
       }
       return {
         kind: "complete",
-        label: "أكملت المصفوفة — انتقل للمشاريع",
+        label: "أكملت المصفوفة — انتقل لـ CAP-03",
         url: base + "websec-bb-course/05_capstones/CAP-03_live-program/README.html",
       };
     }
@@ -398,6 +607,12 @@
     const t = cache.timer;
     if (!t.running || !t.endsAt) return Math.max(0, t.remainingSec || 0);
     return Math.max(0, Math.floor((t.endsAt - Date.now()) / 1000));
+  }
+
+  function getTimerElapsedInPhase() {
+    const t = cache.timer;
+    const total = PHASE_SECS[t.phase] || PHASE_SECS[0];
+    return Math.max(0, total - getTimerRemaining());
   }
 
   function startTimer(phaseIdx, boundAlias, boundLsn) {
@@ -432,13 +647,25 @@
     save("timer-reset");
   }
 
+  function checkOpsecText(text) {
+    const s = String(text || "");
+    const hits = [];
+    if (/(?:^|\n|\s)(?:cookie|set-cookie)\s*:/i.test(s)) hits.push("ترويسة Cookie");
+    if (/(?:authorization\s*:|\bbearer\s+[A-Za-z0-9._\-]{10,})/i.test(s)) hits.push("رمز Authorization / Bearer");
+    if (/\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\./.test(s)) hits.push("رمز JWT كامل");
+    if (/\b(?:sk_live_|ghp_|AKIA[0-9A-Z]{16}|xox[baprs]-)/i.test(s)) hits.push("مفتاح API / سر حي محتمل");
+    if (/[\w.+-]+@(?!example\.invalid|test\.local|localhost)[\w-]+\.[\w.-]+/i.test(s)) hits.push("بريد إلكتروني قد يكون حقيقيًا");
+    return hits;
+  }
+
   function formatLogsMarkdown() {
-    if (!cache.logs.length) {
-      return "# سجل الفشل والفرضيات (failure-log.md)\n\n> لا توجد محاولات محفوظة بعد.\n";
+    const list = activeLogs(cache);
+    if (!list.length) {
+      return "# سجل الفشل والفرضيات (failure-log.md)\n\n> لا توجد محاولات نشطة محفوظة بعد.\n";
     }
     const out = ["# سجل الفشل والفرضيات (failure-log.md)", ""];
-    cache.logs.forEach((e) => {
-      out.push("## محاولة رقم: " + e.id + " — التاريخ: " + e.date);
+    list.forEach((e) => {
+      out.push("## محاولة رقم: " + e.id + " — التاريخ: " + e.date + (e.editedAt ? " (مُعدَّلة)" : ""));
       out.push("- **الهدف / الكود:** " + (e.alias || "عام") + (e.lsn ? " (" + e.lsn + ")" : ""));
       out.push("- **رقم المحاولة على السطح:** " + e.attempt + " — **الحالة:** " + e.statusAfter);
       out.push("- **الفرضية قبل التجربة:** " + (e.hypothesis || "—"));
@@ -476,17 +703,7 @@
     if (!parsed || typeof parsed !== "object" || parsed.version !== 2) {
       throw new Error("صيغة الملف غير متوافقة (المطلوب websec_state_v2).");
     }
-    cache = Object.assign(defaultState(), parsed, {
-      returnContext: Object.assign(defaultState().returnContext, parsed.returnContext || {}),
-      draft: Object.assign(defaultState().draft, parsed.draft || {}),
-      gate: Object.assign(defaultState().gate, parsed.gate || {}),
-      manualScoreAdjust: Object.assign(defaultState().manualScoreAdjust, parsed.manualScoreAdjust || {}),
-      timer: Object.assign(defaultState().timer, parsed.timer || {}),
-      completedPages: parsed.completedPages || {},
-      rows: parsed.rows || {},
-      logs: Array.isArray(parsed.logs) ? parsed.logs : [],
-      lessonsOpened: Array.isArray(parsed.lessonsOpened) ? parsed.lessonsOpened : [],
-    });
+    cache = normalizeStateObject(parsed);
     save("import");
     return cache;
   }
@@ -500,10 +717,10 @@
   }
 
   function needsBackupNotice() {
-    if ((cache.logs.length === 0) && Object.keys(cache.completedPages).length < 2) return false;
+    if (activeLogs(cache).length === 0 && Object.keys(cache.completedPages).length < 2) return false;
     if (cache.lastBackupDismissedAt && Date.now() - cache.lastBackupDismissedAt < 3 * 86400000) return false;
     if ((cache.entriesSinceExport || 0) >= 5) return true;
-    if (!cache.lastExportAt && cache.logs.length >= 2) return true;
+    if (!cache.lastExportAt && activeLogs(cache).length >= 2) return true;
     if (cache.lastExportAt && Date.now() - Date.parse(cache.lastExportAt) > 7 * 86400000) return true;
     return false;
   }
@@ -525,14 +742,28 @@
     loadCourseGraph,
     getGraphSync,
     findLessonByPath,
+    activeLogs,
     computeScorecard,
     addLogEntry,
+    updateLogEntry,
+    toggleEntryRetrieval,
+    archiveLogEntry,
+    restoreLogEntry,
+    getRetrievalDueItems,
     recordLessonOpened,
+    recordCheckOpened,
+    needsNewLabGuard,
+    recordNavOverride,
+    recordAiOverride,
+    evaluateGateRubric,
+    saveGateRubric,
     getNextActionForRow,
     getTimerRemaining,
+    getTimerElapsedInPhase,
     startTimer,
     pauseTimer,
     resetTimer,
+    checkOpsecText,
     formatLogsMarkdown,
     downloadFile,
     exportStateJSON,

@@ -4,35 +4,29 @@ title: PortSwigger Authentication and JWT Labs
 level: 1
 module: MOD-01
 prereqs: [LSN-014, LSN-015]
-concepts: [auth, jwt, sessions]
+concepts: [auth, jwt, sessions, intruder, jwt-tool]
 labs: [LAB-004]
 assessment: ASM-002
 sources: [SRC-0063, SRC-0078]
 status: complete
-verified: 2026-12-30
+verified: 2026-12-31
 ---
 
-# موجز المختبر البعيد `LAB-004` — PortSwigger Authentication and JWT Labs
+# مختبر `LAB-004` — مصادقة الويب و`JWT` (مختبرات `PortSwigger` محددة)
 
-## المنصة والوصول والتكلفة
-- **المنصة:** PortSwigger Web Security Academy (مجاني بحساب).
-- **الرابط الرسمي:** [https://portswigger.net/web-security/all-materials](https://portswigger.net/web-security/all-materials).
-- **البديل الداخلي عند تعطل المنصة:** الشرح المعماري المستقل والتمارين التطبيقية في الدروس `LSN-014, LSN-015`.
+## الأدوات المطلوبة
+`Burp Repeater` · `Burp Intruder` (أو `ffuf` / `Caido Automate`) · إضافة `JWT Editor`.
 
-## المهارة المستهدفة
-تدريب عملي على ضعف المصادقة وبنية الجلسات والتحقق من JWT داخل مختبرات مصرح بها.
+## المختبرات الإلزامية المحددة (مجانية على `PortSwigger Academy`)
+1. **[Username enumeration via different responses](https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-different-responses)** — التقط فرق الاستجابة عبر `Intruder` / `Comparer`.
+2. **[Username enumeration via subtly different responses](https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-subtly-different-responses)** — لاحظ الفروق الطفيفة في النص (`Oracle`).
+3. **[JWT authentication bypass via unverified signature](https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-unverified-signature)** — عدّل المطالبة (`sub`) وتحقق من غياب فحص التوقيع.
+4. **[JWT authentication bypass via flawed signature verification / jwk](https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-flawed-signature-verification)** و**[jwk header injection](https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-jwk-header-injection)** — إضافةً إلى مختبرات `algorithm confusion` داخل [فهرس JWT](https://portswigger.net/web-security/jwt).
 
-## المتطلبات
-- حساب مجاني على المنصة عند اللزوم (لا يتطلب بطاقة بنكية للمحتوى المجاني).
-- متصفح بحث معزول (`LSN-009`) وأداة `Proxy` محلية (`Burp Suite` أو `Caido`).
-- **ضابط السلامة:** اختبر فقط داخل بيئة المختبر المولّدة لك في المنصة؛ يُمنع توجيه أي تجربة نحو أنظمة خارجية.
+*(فهرس إضافي: [Authentication](https://portswigger.net/web-security/authentication) · [JWT](https://portswigger.net/web-security/jwt))*
 
-## المهام
-1. راجع الدرس المرتبط وأكمل الشرح النظري والمخططات قبل فتح المختبر.
-2. أنشئ جلسة مختبر معزولة وسجّل `Baseline` لكل طلب رئيسي قبل التعديل.
-3. طبّق التحقق الآمن وحدّد السبب الجذري (`Root Cause`) والشروط المسبقة والإصلاح المعماري.
-4. وثّق ملاحظة موجزة داخل [finding-note.md](../../../08_templates/finding-note.md) أو حل التقييم المرتبط `ASM-002`.
-
-## المخرجات المطلوبة وشرط النجاح
-- **المخرجات:** ملاحظة `Root Cause` + خطوات إعادة إنتاج آمنة ومنقحة + توصية `Remediation`.
-- **شرط النجاح:** شرح **لماذا** ظهر الخلل و**كيف** يمنعه الإصلاح الجذري، وليس الاكتفاء باجتياز شارة المختبر.
+## المهام وشرط النجاح (`Hunting-First`)
+1. **حل المختبرات الأربعة فعليًا** حتى تظهر شارة `Solved` داخل المنصة.
+2. **التقط زوج الطلب/الاستجابة الخام (`Before/After`)** من `Repeater` لكل خلل، مع تنقيح رموز الجلسة.
+3. اكتب ملخص تقرير قصير (`report.md`) لأحد مختبرات `JWT` يوضّح الشروط المسبقة والأثر الواقعي (الإصلاح اختياري بونص).
+- **شرط النجاح:** **اجتياز المختبرات المحددة فعليًا + دليل `HTTP` خام يعيد الإنتاج في دقائق.**

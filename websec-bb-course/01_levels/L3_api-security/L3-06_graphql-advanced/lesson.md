@@ -77,14 +77,59 @@ flowchart LR
 - في مختبر **`DVGA`** (`LAB-013`) أو **`PortSwigger GraphQL`** (`SRC-0071`): راجع إعدادات `Introspection` و`Field Suggestions` و`Batching` و`Subscriptions` بأسلوب غير مُدمّر.
 - **ضابط سلامة:** يُحظر إرسال استعلامات عميقة أو مجمّعة ضخمة ضد خادم إنتاج حي لاختبار `DoS`؛ يكفي فحص قبول `Batching`/حجم صغير جدًا (`2` عملية) عند سماح `ROE` أو المراجعة المعمارية.
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية والاستعلامات الخام (`InQL` + `Batching` + `Federation` + `WebSocket`)
 
-1. أنجز المختبرات المتقدمة في قسم `GraphQL` على `PortSwigger Academy` (`SRC-0071`).
-2. راجع المخطط المعطى في [exercises.md](exercises.md) واصنع سياسة `Query Cost` و`Persisted Queries` كاملة.
+1. حلّ مختبرات **`PortSwigger GraphQL`** المحددة في `SRC-0071`: *Finding a hidden GraphQL endpoint* ← *Accidental exposure of private GraphQL fields* ← *Bypassing GraphQL brute force protections*.
+2. **أربعة طلبات `GraphQL` خام للفحص العملي في `Burp Repeater` (تستخدم `InQL` لتوليد القوالب تلقائيًا):**
+
+```http
+# 1) Array Batching (إرسال عدة استعلامات/عمليات داخل مصفوفة JSON واحدة!):
+POST /graphql HTTP/1.1
+Host: LAB_HOST.web-security-academy.net
+Content-Type: application/json
+
+[
+  {"query":"mutation{login(input:{username:\"carlos\",password:\"p1\"}){success token}}"},
+  {"query":"mutation{login(input:{username:\"carlos\",password:\"p2\"}){success token}}"}
+]
+```
+
+```graphql
+# 2) Alias Batching (يعمل حتى عند تعطيل Array Batching!):
+mutation {
+  a1: login(input:{username:"carlos", password:"p1"}) { success }
+  a2: login(input:{username:"carlos", password:"p2"}) { success }
+}
+
+# 3) استكشاف Field Suggestions (عند تعطيل Introspection):
+query {
+  user(id: 1) {
+    passwor
+    secret_toke
+  }
+}
+```
+
+```json
+// 4) فحص Subscription فوق WebSocket (في Burp WebSockets history/Repeater — graphql-transport-ws):
+{"id":"1","type":"subscribe","payload":{"query":"subscription { messageAdded(roomId: \"ROOM_OF_B\") { body sender } }"}}
+```
+
+3. **سطحان حديثان عاليا العائد (`2026`):**
+   - **`GraphQL Federation` / `Subgraphs`:** عند دمج عدة خدمات خلف `Apollo Router`/`Gateway`، جرّب الوصول إلى عنوان `Subgraph` داخلي أو استعلام حقول `@key`/`_entities` غير المقصودة للعامة ([06_modern-stack-2026](../../../06_modern-stack-2026/README.md)).
+   - **`Persisted Queries` (`APQ`):** إذا كان الخادم يقبل **`sha256Hash`** فقط من العميل الرسمي، اختبر هل يقبل **استعلامًا حرًا** عند إرسال الحقلين معًا أو عند حذف `extensions.persistedQuery`! كثير من عمليات النشر تفعّل `APQ` للتسريع فقط دون إغلاق الاستعلامات الحرة (`Allowlist`).
+   - **استخراج الحقول بالـ `Clairvoyance`:** عند تعطيل `Introspection` وبقاء `Did you mean ...?`، يمكن لأداة `Clairvoyance` (داخل `Scope` المصرح به فقط!) إعادة بناء جزء كبير من المخطط بهدوء.
+4. **تقارير `HackerOne` حقيقية:** [Nuri #862835](https://hackerone.com/reports/862835) (`Introspection` مفتوحة عبر `WebSocket`) · [HackerOne #489146](https://hackerone.com/reports/489146) · [HackerOne #1618347](https://hackerone.com/reports/1618347). لاحظ أن **`Array/Alias Batching` وحده** على استعلام قراءة عام قد يُغلق `Informative`؛ القيمة الحقيقية تظهر عند كسر حد `OTP`/`Login`/`Coupon` أو تسريب حقل خاص عبر `Resolver` متداخل!
+5. **قائمة الصيّاد السريعة (`60-Second Checklist`) لـ `GraphQL` المتقدم:**
+   - **تحويل `REST` إلى `GraphQL` بالذاكرة:** إذا أُغلق `BOLA` في `REST /api/v2/invoices/{id}`، ابحث في `/graphql` عن `node(id)` أو `invoice(id)` أو `invoices(filter: ...)` لأن كثيرًا من الأخطاء تنجو في طبقة `Resolver` الموازية!
+   - **فحص `APQ` و`Batching` بلطف:** أرسل عمليتين فقط (`a1` و`a2`) لا `500`! إن قَبِل الخادم `a1` و`a2` ونفّذهما معًا رغم وجود `429` على طلبين منفصلين، فالثغرة مثبتة بأقل ضجيج!
+   - **فحص `Multipart Upload` داخل `Mutation`:** إذا أُتيح رفع صور/مستندات عبر `GraphQL`، اختبر نفس حيل `LSN-023` (`SVG` / امتداد مزدوج / `Content-Type`) لأن فلاتر الحافة لا تفحص دائمًا حقل `operations` + `map` في طلب `multipart`!
 
 ## المختبر ورابطه وطريقة تشغيله
 
-- **المختبر المرتبط:** `LAB-013` (`DVGA`, `SRC-0068` — محلي عبر `Docker`، `blocked` مؤقتًا وفق `GAP-001`) مع `PortSwigger GraphQL` (`SRC-0071` — متاح مجانًا عن بُعد).
+## المختبر ورابطه وطريقة تشغيله
+
+- **المختبر المرتبط:** `LAB-013` (`DVGA`, `SRC-0068` — محلي عبر `Docker`، `manual_pull_required` وفق `GAP-001`) مع `PortSwigger GraphQL` (`SRC-0071` — متاح مجانًا عن بُعد).
 
 ## التمارين
 
@@ -112,4 +157,4 @@ flowchart LR
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) التمييز بين `Depth Limit` و`Query Cost`، (2) تحديد 3 مخاطر في `Subscriptions` و`Aliases`/`Batching`، (3) شرح دور `Persisted Queries`، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) حلّ مختبر **`Bypassing GraphQL brute force protections`** و**`private GraphQL fields`** في `PortSwigger GraphQL` (`SRC-0071`) (`Solved`) وحفظ طلبات `Batching`/`Aliases` الخام، (2) فحص `Field Suggestions` و`Subscriptions` (`graphql-transport-ws`) و`Persisted Queries` (`APQ` bypass) و`Federation`, (3) كتابة تقرير موجز يتجنب تضخيم `Introspection`/`Batching` وحدها بلا أثر *(نموذج `Query Cost` إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

@@ -121,7 +121,7 @@ def convert_safe(file_id: str, fmt: str):
 
 ## مصادر مرجعية محققة
 
-- `SRC-0023`: [OWASP Top 10:2025](http://owasp.org/Top10/2025).
+- `SRC-0023`: [OWASP Top 10:2025](https://owasp.org/Top10/2025).
 - `SRC-0025`: [OWASP ASVS 5.0.0](https://asvs.owasp.org/).
 - `SRC-0043`: [OWASP OS Command Injection Defense Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html).
 - `SRC-0063`: [PortSwigger Web Security Academy](https://portswigger.net/web-security/all-materials).

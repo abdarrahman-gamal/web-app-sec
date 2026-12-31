@@ -1,38 +1,27 @@
 ---
 id: LAB-012
-title: PortSwigger WebSockets, OAuth/OIDC, SAML, and JWT Labs
+title: PortSwigger WebSockets, OAuth, SAML, and JWT Labs
 level: 2
 module: MOD-04
 prereqs: [LSN-037, LSN-039, LSN-040, LSN-041]
-concepts: [websockets, oauth, saml, jwt]
+concepts: [websockets, cswsh, oauth, oidc, saml, jwt, jwt-editor]
 labs: [LAB-012]
 assessment: ASM-003
-sources: [SRC-0046, SRC-0047, SRC-0053, SRC-0063, SRC-0077, SRC-0078]
+sources: [SRC-0007, SRC-0009, SRC-0011, SRC-0063, SRC-0077, SRC-0078]
 status: complete
-verified: 2026-12-30
+verified: 2026-12-31
 ---
 
-# موجز المختبر البعيد `LAB-012` — PortSwigger WebSockets, OAuth/OIDC, SAML, and JWT Labs
+# مختبر `LAB-012` — `WebSockets` و`OAuth/OIDC` و`SAML` و`JWT` المتقدم
 
-## المنصة والوصول والتكلفة
-- **المنصة:** PortSwigger Web Security Academy (مجاني بحساب).
-- **الرابط الرسمي:** [https://portswigger.net/web-security/oauth](https://portswigger.net/web-security/oauth).
-- **البديل الداخلي عند تعطل المنصة:** الشرح المعماري المستقل والتمارين التطبيقية في الدروس `LSN-037, LSN-039, LSN-040, LSN-041`.
+## الأدوات المطلوبة
+`Burp Repeater (WebSockets)` · `Exploit Server` · **`JWT Editor`** · **`SAML Raider`**.
 
-## المهارة المستهدفة
-تحليل تدفقات الهوية الموحدة والاتصالات ثنائية الاتجاه وضوابط التحقق من الأصل والتوقيع.
+## المختبرات الإلزامية المحددة
+1. **[WebSockets](https://portswigger.net/web-security/websockets)** — حل: *Manipulating the WebSocket handshake* و*Cross-site WebSocket hijacking (CSWSH)*.
+2. **[OAuth 2.0 Authentication](https://portswigger.net/web-security/oauth)** — حل: *Authentication bypass via OAuth implicit flow*، *Forced OAuth profile linking*، *OAuth account hijacking via redirect_uri*، و*Stealing OAuth access tokens via an open redirect*.
+3. **[JWT Attacks (متقدم)](https://portswigger.net/web-security/jwt)** — حل: *jwk header injection*، *jku header injection*، *kid path traversal*، و*algorithm confusion with no exposed key*.
+4. **`SAML`:** طبّق عبر مختبرات `SAML` في [TryHackMe](https://tryhackme.com/paths) أو مراجعة نمط [HackerOne #888930](https://hackerone.com/reports/888930) (`SAML Response Reuse`) بإضافة `SAML Raider`.
 
-## المتطلبات
-- حساب مجاني على المنصة عند اللزوم (لا يتطلب بطاقة بنكية للمحتوى المجاني).
-- متصفح بحث معزول (`LSN-009`) وأداة `Proxy` محلية (`Burp Suite` أو `Caido`).
-- **ضابط السلامة:** اختبر فقط داخل بيئة المختبر المولّدة لك في المنصة؛ يُمنع توجيه أي تجربة نحو أنظمة خارجية.
-
-## المهام
-1. راجع الدرس المرتبط وأكمل الشرح النظري والمخططات قبل فتح المختبر.
-2. أنشئ جلسة مختبر معزولة وسجّل `Baseline` لكل طلب رئيسي قبل التعديل.
-3. طبّق التحقق الآمن وحدّد السبب الجذري (`Root Cause`) والشروط المسبقة والإصلاح المعماري.
-4. وثّق ملاحظة موجزة داخل [finding-note.md](../../../08_templates/finding-note.md) أو حل التقييم المرتبط `ASM-003`.
-
-## المخرجات المطلوبة وشرط النجاح
-- **المخرجات:** ملاحظة `Root Cause` + خطوات إعادة إنتاج آمنة ومنقحة + توصية `Remediation`.
-- **شرط النجاح:** شرح **لماذا** ظهر الخلل و**كيف** يمنعه الإصلاح الجذري، وليس الاكتفاء باجتياز شارة المختبر.
+## شرط النجاح (`Hunting-First`)
+- **حل المختبرات المحددة فعليًا** (`Solved`) + حفظ طلب/استجابة `HTTP` خام يوضح تجاوز `redirect_uri`/`state`/`jku`/`Origin`.

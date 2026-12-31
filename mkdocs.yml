@@ -223,7 +223,7 @@ nav:
         - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-01_business-logic/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-01_business-logic/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-01_business-logic/self-check.md"
-      - "LSN-030: حالات التسابق (Race Conditions / TOCTOU)":
+      - "LSN-030: حالات التسابق (Race Conditions / TOCTOU) — هجوم الحزمة الواحدة":
         - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-02_race-conditions/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-02_race-conditions/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-02_race-conditions/self-check.md"
@@ -349,7 +349,7 @@ nav:
         - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-04_content-discovery/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-04_content-discovery/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-04_content-discovery/self-check.md"
-      - "LSN-060 — المقارنة السلوكية (Response Diffing)":
+      - "LSN-060: المقارنة السلوكية (Response Diffing) بأزواج HTTP/JSON خام":
         - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-05_response-diffing/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-05_response-diffing/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-05_response-diffing/self-check.md"
@@ -432,8 +432,15 @@ nav:
         - "التمارين": "websec-bb-course/01_levels/L6_capstones/L6-03_cap-03-live-program-guide/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L6_capstones/L6-03_cap-03-live-program-guide/self-check.md"
       - "البوابة: تقييم التخرج النهائي (CAP-03)": "websec-bb-course/03_assessments/practical/ASM-008_cap-03-graduation.md"
+  - "التخصصات وStack 2026":
+    - "التخصصات الـ 12 وحالات الحافة": "websec-bb-course/07_reference/specializations-and-edge-cases.md"
+    - "وحدة Stack 2026 (RSC/Federation/SCIM/AI)": "websec-bb-course/06_modern-stack-2026/README.md"
+    - "دليل أدوات الصيد (Playbook)": "websec-bb-course/07_reference/cheatsheets/hunting-toolkit-playbook.md"
+    - "مكتبة 54 تقريرًا مفصحًا عنه": "websec-bb-course/07_reference/disclosed-reports-library.md"
+    - "المجتمعات والتغذية الراجعة البشرية": "websec-bb-course/06_recon-and-bb/communities-and-peer-review.md"
   - "المختبرات":
     - "سجل المختبرات": "websec-bb-course/02_labs/registry.md"
+    - "مختبرات عقلية الباني (4 مشاريع)": "websec-bb-course/02_labs/builder-labs/README.md"
     - "المختبرات المحلية (Docker)":
       - "LAB-001 — Local HTTP, TLS, and curl Lab": "websec-bb-course/02_labs/local/LAB-001/runbook.md"
       - "LAB-002 — Local Browser, DOM, Cookies, and Encoding Lab": "websec-bb-course/02_labs/local/LAB-002/runbook.md"
@@ -443,24 +450,24 @@ nav:
       - "LAB-017 — VAmPI Local REST API Lab": "websec-bb-course/02_labs/local/LAB-017/runbook.md"
       - "LAB-019 — Local Response Diffing and Chaining Analysis Lab": "websec-bb-course/02_labs/local/LAB-019/runbook.md"
     - "المختبرات البعيدة والمكتبية":
-      - "LAB-004 — PortSwigger Authentication and JWT Labs": "websec-bb-course/02_labs/remote/LAB-004/brief.md"
-      - "LAB-005 — PortSwigger SQLi and XSS Labs": "websec-bb-course/02_labs/remote/LAB-005/brief.md"
-      - "LAB-006 — PortSwigger SSTI and OS Command Injection Labs": "websec-bb-course/02_labs/remote/LAB-006/brief.md"
-      - "LAB-007 — PortSwigger NoSQL, Path Traversal, and File Upload Labs": "websec-bb-course/02_labs/remote/LAB-007/brief.md"
-      - "LAB-008 — PortSwigger CSRF, CORS, Clickjacking, and Open Redirect Labs": "websec-bb-course/02_labs/remote/LAB-008/brief.md"
-      - "LAB-009 — PortSwigger SSRF and Business Logic Labs": "websec-bb-course/02_labs/remote/LAB-009/brief.md"
-      - "LAB-010 — PortSwigger Race Conditions, Deserialization, and XXE Labs": "websec-bb-course/02_labs/remote/LAB-010/brief.md"
-      - "LAB-011 — PortSwigger Smuggling, Cache, and Host Header Labs": "websec-bb-course/02_labs/remote/LAB-011/brief.md"
-      - "LAB-012 — PortSwigger WebSockets, OAuth/OIDC, SAML, and JWT Labs": "websec-bb-course/02_labs/remote/LAB-012/brief.md"
-      - "LAB-014 — PortSwigger Client-Side: DOM Clobbering, Prototype Pollution, postMessage, CSP": "websec-bb-course/02_labs/remote/LAB-014/brief.md"
-      - "LAB-015 — Authorized Recon and JavaScript Analysis Lab Brief": "websec-bb-course/02_labs/remote/LAB-015/brief.md"
-      - "LAB-018 — gRPC and Protocol Buffers Security Review Brief": "websec-bb-course/02_labs/remote/LAB-018/brief.md"
-      - "LAB-020 — Bug Bounty Operations Tabletop Simulation Brief": "websec-bb-course/02_labs/remote/LAB-020/brief.md"
+      - "مختبر LAB-004 — مصادقة الويب وJWT (مختبرات PortSwigger محددة)": "websec-bb-course/02_labs/remote/LAB-004/brief.md"
+      - "مختبر LAB-005 — حقن SQLi وXSS (مختبرات PortSwigger محددة)": "websec-bb-course/02_labs/remote/LAB-005/brief.md"
+      - "مختبر LAB-006 — SSTI وحقن أوامر النظام OS Command Injection": "websec-bb-course/02_labs/remote/LAB-006/brief.md"
+      - "مختبر LAB-007 — NoSQLi وتجاوز المسار Path Traversal ورفع الملفات File Upload": "websec-bb-course/02_labs/remote/LAB-007/brief.md"
+      - "مختبر LAB-008 — CSRF وCORS وClickjacking": "websec-bb-course/02_labs/remote/LAB-008/brief.md"
+      - "مختبر LAB-009 — SSRF ومنطق الأعمال Business Logic": "websec-bb-course/02_labs/remote/LAB-009/brief.md"
+      - "مختبر LAB-010 — حالات التسابق Race Conditions وDeserialization وXXE": "websec-bb-course/02_labs/remote/LAB-010/brief.md"
+      - "مختبر LAB-011 — Request Smuggling وCache Poisoning/Deception وHost Header": "websec-bb-course/02_labs/remote/LAB-011/brief.md"
+      - "مختبر LAB-012 — WebSockets وOAuth/OIDC وSAML وJWT المتقدم": "websec-bb-course/02_labs/remote/LAB-012/brief.md"
+      - "مختبر LAB-014 — DOM Clobbering وPrototype Pollution وpostMessage وCSP": "websec-bb-course/02_labs/remote/LAB-014/brief.md"
+      - "مختبر LAB-015 — الاستطلاع الهادئ، تحليل JS، تعدين المعاملات، واكتشاف المحتوى": "websec-bb-course/02_labs/remote/LAB-015/brief.md"
+      - "مختبر LAB-018 — اختبارات gRPC / Protobuf ومسار API Testing": "websec-bb-course/02_labs/remote/LAB-018/brief.md"
+      - "مختبر LAB-020 — محاكاة عمليات Bug Bounty الحقيقية وHacktivity والمراجعة البشرية": "websec-bb-course/02_labs/remote/LAB-020/brief.md"
   - "التقييمات والبوابات":
     - "التقييم التشخيصي":
       - "التقييم التشخيصي الأولي (DIAG-01 — ASM-000)": "websec-bb-course/03_assessments/diagnostic/DIAG-01.md"
     - "معايير التصحيح (Rubrics)":
-      - "معيار التصحيح العملي الموحّد (RUBRIC-PRACTICAL-01)": "websec-bb-course/03_assessments/rubrics/RUBRIC-PRACTICAL-01.md"
+      - "معيار التصحيح العملي الموحّد للصيد (RUBRIC-PRACTICAL-01)": "websec-bb-course/03_assessments/rubrics/RUBRIC-PRACTICAL-01.md"
     - "اختبارات الوحدات (MOD-00..08)":
       - "اختبار الوحدة MOD-00: الأساسيات (ASM-M00)": "websec-bb-course/03_assessments/module-tests/MOD-00_test.md"
       - "اختبار الوحدة MOD-01: المصادقة والجلسات والتحكم بالوصول (ASM-M01)": "websec-bb-course/03_assessments/module-tests/MOD-01_test.md"
@@ -481,16 +488,20 @@ nav:
     - "تقييمات مشاريع التخرج":
       - "تقييم المشاريع العملية ASM-007 (CAP-01 وCAP-02)": "websec-bb-course/03_assessments/practical/ASM-007_capstones-1-and-2.md"
       - "التقييم الختامي للتخرج ASM-008 (CAP-03)": "websec-bb-course/03_assessments/practical/ASM-008_cap-03-graduation.md"
+      - "التحدي الأعمى المشوّش: TeamDesk-Noisy (بعد TeamDesk التأسيسي)": "websec-bb-course/03_assessments/practical/G-L1_NOISY_TeamDesk.md"
   - "مشاريع التخرج":
     - "مشروع التخرج CAP-01: مراجعة كود مصدري لتطبيق مفتوح المصدر": "websec-bb-course/05_capstones/CAP-01_source-review/README.md"
     - "مشروع التخرج CAP-02: الهدف المحلي المبني خصيصًا (RelayDesk)": "websec-bb-course/05_capstones/CAP-02_bespoke-target/README.md"
     - "مواصفة RelayDesk المعمارية (CAP-02)": "websec-bb-course/05_capstones/CAP-02_bespoke-target/spec-and-architecture.md"
-    - "مشروع التخرج CAP-03: دورة عمل كاملة على برنامج مصرح به (VDP أو Bug Bounty)": "websec-bb-course/05_capstones/CAP-03_live-program/README.md"
+    - "مشروع التخرج CAP-03: برنامج واحد، ميزتان عميقتان، 30+ ساعة، وقبول خلل واحد حي": "websec-bb-course/05_capstones/CAP-03_live-program/README.md"
   - "العمل الواقعي والقوالب":
     - "أدلة Bug Bounty":
+      - "حلقة التغذية الراجعة البشرية: مجتمعات Bug Bounty الموثوقة": "websec-bb-course/06_recon-and-bb/communities-and-peer-review.md"
       - "اقتصاديات Bug Bounty الواقعية ومسار الجسر (06_recon-and-bb/economics-and-bridge-path.md)": "websec-bb-course/06_recon-and-bb/economics-and-bridge-path.md"
+      - "حسابات السوق والتنافس و«الأدوات الآلية / الـ AI» وخارطة الدعوات الخاصة": "websec-bb-course/06_recon-and-bb/market-math-ai-and-private-programs.md"
       - "OPSEC الباحث وحلقة تحسين المنهجية (06_recon-and-bb/opsec-and-methodology-loop.md)": "websec-bb-course/06_recon-and-bb/opsec-and-methodology-loop.md"
       - "مصفوفة اختيار برامج Bug Bounty (06_recon-and-bb/program-selection-matrix.md)": "websec-bb-course/06_recon-and-bb/program-selection-matrix.md"
+      - "الأتمتة الهادئة المخصّصة والسبق الزمني (Delta Recon وJS Diffing)": "websec-bb-course/06_recon-and-bb/quiet-automation-and-delta-recon.md"
       - "انضباط Recon وإدارة الأصول وحدود الأتمتة (06_recon-and-bb/recon-discipline-and-automation.md)": "websec-bb-course/06_recon-and-bb/recon-discipline-and-automation.md"
       - "قراءة Scope وROE وضوابط السلامة (06_recon-and-bb/scope-roe-and-safety.md)": "websec-bb-course/06_recon-and-bb/scope-roe-and-safety.md"
       - "بروتوكول Triage والتكرار والرفض وكتابة التقارير (06_recon-and-bb/triage-duplicate-reporting.md)": "websec-bb-course/06_recon-and-bb/triage-duplicate-reporting.md"
@@ -505,10 +516,13 @@ nav:
     - "المراجع والخرائط":
       - "مصفوفة التغطية الكاملة (07_reference/coverage-matrix.md)": "websec-bb-course/07_reference/coverage-matrix.md"
       - "مخطط الاعتماديات (07_reference/dependency-graph.md)": "websec-bb-course/07_reference/dependency-graph.md"
+      - "مكتبة أنماط التقارير المفصح عنها (54 تقريرًا حقيقيًا على HackerOne)": "websec-bb-course/07_reference/disclosed-reports-library.md"
       - "فهرس المصادر الرسمية المحققة (07_reference/sources-index.md)": "websec-bb-course/07_reference/sources-index.md"
+      - "دليل التخصصات العميقة وحالات الحافة (12 شريحة كاملة)": "websec-bb-course/07_reference/specializations-and-edge-cases.md"
     - "أوراق الغش (Cheatsheets)":
-      - "ورقة مرجعية سريعة: أوامر Linux الأساسية وBurp Suite / Caido": "websec-bb-course/07_reference/cheatsheets/burp-caido-and-linux-cheatsheet.md"
+      - "ورقة مرجعية سريعة: Burp Suite / Caido وأدوات الصيد الطرفية": "websec-bb-course/07_reference/cheatsheets/burp-caido-and-linux-cheatsheet.md"
       - "ورقة مرجعية سريعة: HTTP والرؤوس الأمنية": "websec-bb-course/07_reference/cheatsheets/http-and-headers-cheatsheet.md"
+      - "دليل أدوات الصيد العملي (Hunting Toolkit Playbook)": "websec-bb-course/07_reference/cheatsheets/hunting-toolkit-playbook.md"
       - "ورقة مرجعية سريعة: ربط مخاطر OWASP للويب وAPI بالإصلاح الجذري": "websec-bb-course/07_reference/cheatsheets/owasp-web-and-api-cheatsheet.md"
     - "ضمان الجودة والأدلة":
       - "سجل الفجوات والانحرافات الموثق (09_qa/gap-register.md)": "websec-bb-course/09_qa/gap-register.md"
@@ -612,3 +626,4 @@ nav:
     - "حلول التمارين والفحص الذاتي للدرس LSN-076": "websec-bb-course/04_solutions/SOL-L6-01.md"
     - "حلول التمارين والفحص الذاتي للدرس LSN-077": "websec-bb-course/04_solutions/SOL-L6-02.md"
     - "حلول التمارين والفحص الذاتي للدرس LSN-078": "websec-bb-course/04_solutions/SOL-L6-03.md"
+    - "الحل المرجعي لتحدي TeamDesk-Noisy": "websec-bb-course/04_solutions/SOL-NOISY-TeamDesk.md"

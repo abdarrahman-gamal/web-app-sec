@@ -394,8 +394,8 @@ def generate_blind_matrix(graph: dict) -> None:
 
     target_hints = {
         "L0_foundations": (
-            "ابدأ بـ `self-check` أولًا (أيام 4–10)؛ إن نجحت ≥ 4/5 علّم الصف `أُنجز` وتجاوز الدرس.",
-            lambda item: f'<a class="bm-start-link" href="../{item["selfCheckUrl"]}">افتح الفحص الذاتي</a>',
+            "ابدأ بـ `self-check` أولًا (أيام 4–10)؛ إن نجحت ≥ 4/5 علّم الصف `أُنجز` وتجاوز الدرس (النقر هنا يحدث بطاقة الاستئناف دون زيادة عدّاد دروس الاصطدام).",
+            lambda item: f'<a class="bm-start-link" data-bm-open-check="{item["alias"]}" href="../{item["selfCheckUrl"]}">افتح الفحص الذاتي</a>',
         ),
         "L1_core-web-vulns": (
             "افتح [Mystery Labs](https://portswigger.net/web-security/) أو `Juice Shop` (`LAB-003`) **صندوقًا أسود** بلا عنوان. اضغط `سجّل` بعد كل محاولة.",
@@ -600,8 +600,17 @@ def build_nav() -> str:
             gate_md = gate_html.replace(".html", ".md")
             lines.append(nav_entry(f"البوابة: {gate_title}", gate_md, 3))
 
+    lines.append("  - \"التخصصات وStack 2026\":")
+    lines.append(nav_entry("التخصصات الـ 12 وحالات الحافة", "websec-bb-course/07_reference/specializations-and-edge-cases.md", 2))
+    lines.append(nav_entry("وحدة Stack 2026 (RSC/Federation/SCIM/AI)", "websec-bb-course/06_modern-stack-2026/README.md", 2))
+    lines.append(nav_entry("دليل أدوات الصيد (Playbook)", "websec-bb-course/07_reference/cheatsheets/hunting-toolkit-playbook.md", 2))
+    lines.append(nav_entry("مكتبة 54 تقريرًا مفصحًا عنه", "websec-bb-course/07_reference/disclosed-reports-library.md", 2))
+    lines.append(nav_entry("المجتمعات والتغذية الراجعة البشرية", "websec-bb-course/06_recon-and-bb/communities-and-peer-review.md", 2))
+
     lines.append("  - \"المختبرات\":")
     lines.append(nav_entry("سجل المختبرات", "websec-bb-course/02_labs/registry.md", 2))
+    if (COURSE_SRC / "02_labs" / "builder-labs" / "README.md").exists():
+        lines.append(nav_entry("مختبرات عقلية الباني (4 مشاريع)", "websec-bb-course/02_labs/builder-labs/README.md", 2))
     local_dir = COURSE_SRC / "02_labs" / "local"
     if local_dir.exists():
         lines.append("    - \"المختبرات المحلية (Docker)\":")

@@ -1,38 +1,27 @@
 ---
 id: LAB-018
-title: gRPC and Protocol Buffers Security Review Brief
+title: gRPC, Protobuf, and API Testing Practical Lab
 level: 3
 module: MOD-05
 prereqs: [LSN-055]
-concepts: [grpc, protobuf, interceptors, mtls]
+concepts: [grpc, protobuf, reflection, api-testing, grpcurl]
 labs: [LAB-018]
 assessment: ASM-004
-sources: [SRC-0015, SRC-0052]
+sources: [SRC-0015, SRC-0052, SRC-0063, SRC-0070]
 status: complete
-verified: 2026-12-30
+verified: 2026-12-31
 ---
 
-# موجز المختبر البعيد `LAB-018` — gRPC and Protocol Buffers Security Review Brief
+# مختبر `LAB-018` — اختبارات `gRPC` / `Protobuf` ومسار `API Testing`
 
-## المنصة والوصول والتكلفة
-- **المنصة:** وثائق رسمية وتمارين تصميم معماري محلية (مجاني).
-- **الرابط الرسمي:** [https://grpc.io/docs/index.html](https://grpc.io/docs/index.html).
-- **البديل الداخلي عند تعطل المنصة:** الشرح المعماري المستقل والتمارين التطبيقية في الدروس `LSN-055`.
+## الأدوات المطلوبة
+`grpcurl` · `Burp Repeater` · `Postman` (يدعم `gRPC Reflection`).
 
-## المهارة المستهدفة
-مراجعة عقود .proto وضوابط TLS/mTLS والـ Unary/Stream Interceptors والـ Deadlines.
+## المختبرات والمهام العملية
+1. **[PortSwigger API Testing](https://portswigger.net/web-security/api-testing)** — حلّ مختبرات: *Exploiting an API endpoint using documentation*، *Finding and exploiting an unused API endpoint*، و*Exploiting a mass assignment vulnerability*.
+2. **تجربة `gRPC Reflection` محلية:** شغّل خادم `gRPC` تجريبيًا محليًا، ثم اختبر:
+   - `grpcurl -plaintext 127.0.0.1:50051 list` (استخراج الخدمات دون ملف `.proto`!).
+   - التحقق من فرض `metadata` token داخل كل `Interceptor` و`Streaming RPC`.
 
-## المتطلبات
-- حساب مجاني على المنصة عند اللزوم (لا يتطلب بطاقة بنكية للمحتوى المجاني).
-- متصفح بحث معزول (`LSN-009`) وأداة `Proxy` محلية (`Burp Suite` أو `Caido`).
-- **ضابط السلامة:** اختبر فقط داخل بيئة المختبر المولّدة لك في المنصة؛ يُمنع توجيه أي تجربة نحو أنظمة خارجية.
-
-## المهام
-1. راجع الدرس المرتبط وأكمل الشرح النظري والمخططات قبل فتح المختبر.
-2. أنشئ جلسة مختبر معزولة وسجّل `Baseline` لكل طلب رئيسي قبل التعديل.
-3. طبّق التحقق الآمن وحدّد السبب الجذري (`Root Cause`) والشروط المسبقة والإصلاح المعماري.
-4. وثّق ملاحظة موجزة داخل [finding-note.md](../../../08_templates/finding-note.md) أو حل التقييم المرتبط `ASM-004`.
-
-## المخرجات المطلوبة وشرط النجاح
-- **المخرجات:** ملاحظة `Root Cause` + خطوات إعادة إنتاج آمنة ومنقحة + توصية `Remediation`.
-- **شرط النجاح:** شرح **لماذا** ظهر الخلل و**كيف** يمنعه الإصلاح الجذري، وليس الاكتفاء باجتياز شارة المختبر.
+## شرط النجاح (`Hunting-First`)
+- **حل مختبرات `API Testing` الثلاثة فعليًا** (`Solved`) + حفظ مخرج `HTTP` خام يوضح `Mass Assignment` أو نقطة `API` غير موثقة.

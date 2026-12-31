@@ -94,10 +94,37 @@ def load_verified_state(raw_json: bytes, sig: str, secret: bytes) -> dict:
 - **في مراجعة الكود (`CAP-01`):** ابحث بـ `grep` عن `pickle.loads`, `yaml.load(`, `unserialize(`, `ObjectInputStream`, `readObject`, `BinaryFormatter`, `node-serialize`.
 - **في الفحص الأسود (`Black-Box`):** لاحظ مؤشرات البايتات المرمزة في الكوكيز أو المعاملات (مع تجنب إرسال حمولات تنفيذ أوامر ضد خوادم الإنتاج!).
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وبصمات الكشف (`LAB-010` — `PortSwigger`)
 
-1. أكمل الدروس المفاهيمية والتمهيدية في قسم `Insecure Deserialization` بـ `PortSwigger Academy` (`LAB-010`).
-2. راجع كود `Python` محلي وابحث عن `yaml.load` للتأكد من استبدالها بـ `yaml.safe_load`.
+1. **بصمات الكشف السريعة في `Burp HTTP History` و`Cookies`:** عند فحص أي كوكي أو حقل مخفي أو `ViewState`، ابحث عن هذه البادئات المميزة (سواء خامًا أو بعد `URL-decode` و`Base64-decode`):
+
+| التقنية | البصمة النصية / `Base64` | البادئة السداسية عشرية (`Hex`) | أدوات البناء (داخل المختبرات فقط) |
+|---|---|---|---|
+| `Java Serialized` | **`rO0AB`** (أو `H4sI` مضغوط `GZIP`) | `AC ED 00 05` | `ysoserial` (بمراجعة سلسلة `Gadgets`) |
+| `PHP Serialize` | **`O:4:"User":2:{s:8:"username";...}`** | نص واضح أو `Base64` | `phpggc` |
+| `Python pickle` | **`gASV...`** (Protocol 4/5) أو `cos\nsystem` | `80 04 95` | مختبر محلي بـ `Python` فقط |
+| `.NET ViewState / BinaryFormatter` | `AAEAAAD/////` أو `/wEP...` | `00 01 00 00 00 FF FF` | `ysoserial.net` |
+| `Ruby Marshal` | `BAh...` | `04 08` | مختبر محلي |
+
+2. **مثال كشف وتعديل عملي على كوكي `PHP` في مختبر `PortSwigger` (`Modifying serialized objects`):**
+
+```text
+# القيمة الأصلية بعد فك URL + Base64:
+O:4:"User":2:{s:8:"username";s:6:"wiener";s:5:"admin";b:0;}
+
+# الفرضية في Repeater (تعديل قيمة admin من b:0 إلى b:1 ثم إعادة Base64 + URL encode):
+O:4:"User":2:{s:8:"username";s:6:"wiener";s:5:"admin";b:1;}
+```
+
+لاحظ ضرورة مطابقة طول السلسلة النصية (`s:6:"wiener"`) وإلّا فشل `unserialize()` وظهر خطأ محلّل يكشف بدوره نوع اللغة (`PHP`) وإصدارها!
+3. **سير العمل في `Burp Suite` مع `LAB-010`:**
+   - فعّل **إضافة `Java Deserialization Scanner`** أو راجع الكوكيز بالـ `Inspector` في `Burp` (بفك `Base64` تلقائيًا).
+   - حلّ مختبرات `PortSwigger` المتدرجة: `Modifying serialized objects` ← `Modifying serialized data types` (`s:32:"...";` إلى `b:1;` أو `i:0;` بسبب مقارنة `==` غير الصارمة في `PHP`!) ← `Using application functionality to exploit insecure deserialization`.
+   - **الخلط الشائع مع `JWT`/كوكي موقعة:** لا تكتفِ برؤية `Base64` وتفترض أنه `pickle` أو `JWT`؛ افحص أول 3 بايتات خام (`rO0`, `O:`, `eyJ`, `gAS`) وتأكد هل يوجد توقيع `HMAC` مرافق أم لا. جرّب إزالة التوقيع أو تغيير بايت واحد لمعرفة هل يرفض الخادم قبل التحليل (`401/403`) أم يعرض خطأ محلّل (`500` `unserialize/ClassNotFound`).
+4. **حالات حافة ومزالق `Triage`:**
+   - وجود `rO0AB` أو `ViewState` **لا يُعد ثغرة بذاته** إذا كان محميًا بـ `HMAC`/`MAC` قوي غير مكشوف المفتاح (`ViewState` في `ASP.NET 4.5+` محمي غالبًا ما لم يُسرّب `machineKey`).
+   - استخدام `JSON.parse()` مع `JWT` غير `Deserialization RCE`؛ وجِّه فحصك حينئذٍ نحو `Prototype Pollution` (`LSN-043`) أو أخطاء `Type Confusion`.
+   - في برامج الإنتاج الحية: يُمنع تشغيل حمولات `RCE` تدميرية أو قراءة أسرار؛ عند الاشتباه بـ `Java`/`PHP` في بيئة `BBP`، اقتصر على فحص آمن مع `Burp Collaborator` (`URLDNS` فقط داخل النطاق المصرح به، بلا `Exec`) ثم أوقف التصعيد وأبلغ `Triage`.
 
 ## المختبر ورابطه وطريقة تشغيله
 
@@ -121,11 +148,11 @@ def load_verified_state(raw_json: bytes, sig: str, secret: bytes) -> dict:
 
 ## مصادر مرجعية محققة
 
-- `SRC-0023`: [OWASP Top 10:2025](http://owasp.org/Top10/2025).
+- `SRC-0023`: [OWASP Top 10:2025](https://owasp.org/Top10/2025).
 - `SRC-0025`: [OWASP ASVS 5.0.0](https://asvs.owasp.org/).
 - `SRC-0044`: [OWASP Deserialization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html).
 - `SRC-0063`: [PortSwigger Web Security Academy](https://portswigger.net/web-security/all-materials).
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) التمييز بين صيغ البيانات البحتة والتسلسل الأصلي للكائنات، (2) شرح فشل `isinstance` بعد `pickle.loads`، (3) استبدال `yaml.load`/`pickle` بتصميم آمن، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) حلّ مختبرين على الأقل من قسم `Insecure Deserialization` في [LAB-010](../../../02_labs/remote/LAB-010/brief.md) (`Solved`) وحفظ الكوكي/الطلب الخام قبل وبعد التعديل، (2) تمييز بصمات `Java`/`PHP`/`Python`/`.NET` فورًا في `Burp Inspector`، (3) توثيق تقرير موجز يشرح لماذا يفشل `isinstance` بعد `loads` مع دليل `PoC` *(الإصلاح بـ `JSON + Schema/HMAC` إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

@@ -136,10 +136,10 @@ sequenceDiagram
 
 ## مصادر مرجعية محققة
 
-- `SRC-0001`: [RFC 9110 — HTTP Semantics](http://datatracker.ietf.org/doc/rfc9110).
+- `SRC-0001`: [RFC 9110 — HTTP Semantics](https://datatracker.ietf.org/doc/rfc9110).
 - `SRC-0004`: [RFC 9114 — HTTP/3 over QUIC](https://www.rfc-editor.org/rfc/rfc9114.html).
 - `SRC-0005`: [RFC 9846 — TLS 1.3](https://www.rfc-editor.org/rfc/rfc9846.html).
-- `SRC-0033`: [OWASP SSRF Prevention Cheat Sheet](http://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
+- `SRC-0033`: [OWASP SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
 
 ## شرط الإتقان القابل للقياس
 

@@ -186,12 +186,12 @@ curl -sI http://127.0.0.1:8000/
 
 ## مصادر مرجعية محققة
 
-- `SRC-0001`: [RFC 9110 — HTTP Semantics](http://datatracker.ietf.org/doc/rfc9110) (معيار `STD 97` الرسمي).
+- `SRC-0001`: [RFC 9110 — HTTP Semantics](https://datatracker.ietf.org/doc/rfc9110) (معيار `STD 97` الرسمي).
 - `SRC-0002`: [RFC 9112 — HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112) (بنية الرسائل والاتصال).
 - `SRC-0003`: [RFC 9113 — HTTP/2](https://www.rfc-editor.org/rfc/rfc9113) (الإطارات الثنائية و`HPACK`).
 - `SRC-0004`: [RFC 9114 — HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html) (النقل عبر `QUIC`).
 - `SRC-0005`: [RFC 9846 — TLS 1.3](https://www.rfc-editor.org/rfc/rfc9846.html) (تحديث يوليو 2026 لـ `TLS 1.3`).
-- `SRC-0016`: [MDN — HTTP Overview](http://developer.mozilla.org/en-US/docs/Web/HTTP) (مرجع عملي للتصفح والرؤوس).
+- `SRC-0016`: [MDN — HTTP Overview](https://developer.mozilla.org/en-US/docs/Web/HTTP) (مرجع عملي للتصفح والرؤوس).
 
 ## شرط الإتقان القابل للقياس
 

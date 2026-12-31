@@ -1,9 +1,12 @@
 /* Cross-page Navigation & UX Shell for websec-bb-course.
- * Handles: Persistent mode pill & session bar, cross-page timer + phase-end actions,
- * slide-out Failure-Log Drawer (R4), Resume Card (X2), Lesson Hypothesis Banner (T-23),
- * Custom Action Footer + Mandatory Gate Card (T-04/05/06/10), Breadcrumb fix (T-07),
- * Contextual Sidebar folding & dual completion markers (T-08/09), Mode Switcher with
- * exact scroll/position restore (T-01/02), and JSON export/import bindings (T-21).
+ * Handles:
+ *  - Persistent mode pill, session timer bar, Rule 1 AI/OPSEC helper, Rule 2 soft nav guard
+ *  - Slide-out Failure-Log Drawer (R4) with SHARED draft notice & soft VDP gate warning
+ *  - Resume Card (X2) pointing to the actual lesson/check URL
+ *  - Full Lesson Hypothesis Banner (lesson.html) + compact 1-line banner (exercises/self-check)
+ *  - Interactive Hunting-First Rubric 0-18 on gates G-L0..G-L5 (Discovery 0-6, Evidence 0-6, Safety 0-2, Reporting 0-2, Root Cause 0-1, Remediation 0-1 bonus)
+ *  - Contextual breadcrumbs, sidebar folding & cleanup when leaving 01_levels/
+ *  - Mode Switcher with exact scroll restore & JSON export/import
  */
 (function () {
   "use strict";
@@ -11,8 +14,8 @@
   const S = () => window.WebSecState;
   const PHASE_NAMES = ["على الهدف (45د)", "failure-log (10د)", "درس الاصطدام (5د)"];
   const PHASE_PROMPTS = [
-    "اختبر الهدف وسجّل فرضياتك — لا تفتح أي درس أو فيديو الآن.",
-    "انتهت الـ 45 دقيقة! وثّق ما جرّبته ورد فعل النظام وفرضيتك القادمة.",
+    "اختبر الهدف وسجّل فرضياتك وطلبات HTTP الخام — لا تفتح أي درس الآن.",
+    "انتهت الـ 45 دقيقة! وثّق ما جرّبته ورد فعل النظام الخام وفرضيتك القادمة.",
     "اقرأ موضع الاصطدام فقط (5 دقائق)، ثم أغلقه وأعد الاشتقاق غدًا.",
   ];
 
@@ -80,13 +83,12 @@
     }
   }
 
-  /* ================= 1) Floating Dock (Mode Switcher + Tour Trigger) ================= */
+  /* ================= 1) Floating Dock ================= */
   function renderFabDock() {
     const st = S().getState();
     const base = S().siteBaseUrl();
     const inRealisticPath = window.location.pathname.includes("/realistic/");
 
-    // If entering /realistic/ explicitly, sync mode to realistic
     if (inRealisticPath && st.mode !== "realistic") {
       S().update((s) => {
         s.mode = "realistic";
@@ -208,6 +210,7 @@
       "  </div>" +
       '  <div class="ux-topbar-right">' +
       '    <a class="ux-mini-link" id="ux-back-matrix" hidden>↩ المصفوفة</a>' +
+      '    <button type="button" class="ux-mini-btn" id="ux-open-ai-helper" title="قاعدة 10 دقائق قبل سؤال AI + فحص OPSEC">سؤال AI (10د)</button>' +
       '    <button type="button" class="ux-mini-btn ux-mini-accent" data-open-r4="true">سجل الفشل (R4)</button>' +
       "  </div>" +
       "</div>" +
@@ -220,17 +223,13 @@
       "</div>";
 
     const main = container.querySelector(".md-main");
-    if (main) {
-      container.insertBefore(bar, main);
-    } else {
-      container.prepend(bar);
-    }
+    if (main) container.insertBefore(bar, main);
+    else container.prepend(bar);
 
     document.getElementById("ux-timer-toggle").onclick = () => {
       const t = S().getState().timer;
-      if (t.running) {
-        S().pauseTimer();
-      } else {
+      if (t.running) S().pauseTimer();
+      else {
         const active = S().getState().activeSession;
         S().startTimer(null, active ? active.alias : "", active ? active.lsn : "");
       }
@@ -238,10 +237,11 @@
     };
 
     document.getElementById("ux-timer-skip").onclick = () => {
-      const nextPhase = (S().getState().timer.phase + 1) % 3;
-      S().resetTimer(nextPhase);
+      S().resetTimer((S().getState().timer.phase + 1) % 3);
       renderTopbar();
     };
+
+    document.getElementById("ux-open-ai-helper").onclick = openAiHelperModal;
 
     document.getElementById("ux-backup-dismiss").onclick = () => {
       S().update((s) => {
@@ -264,7 +264,7 @@
     if (finishedPhase === 0) {
       S().resetTimer(1);
       openR4Drawer({ alias: boundAlias, lsn: meta ? meta.lsn : st.timer.boundLsn || "", focusMode: "log" });
-      showToast("<strong>انتهت الـ 45 دقيقة!</strong> فُتح لك درج <code>failure-log</code> مُعبّأ مسبقًا لتسجيل محاولتك الآن.");
+      showToast("<strong>انتهت الـ 45 دقيقة!</strong> فُتح درج <code>failure-log</code> لتسجيل محاولتك الآن.");
     } else if (finishedPhase === 1) {
       S().resetTimer(2);
       if (meta) {
@@ -272,8 +272,9 @@
           "<strong>انتهت الـ 10 دقائق!</strong> حان وقت قراءة موضع الاصطدام فقط في <code>" + esc(meta.lsn) + "</code> (5 دقائق).",
           "افتح الدرس الآن",
           () => {
-            S().recordLessonOpened(meta.alias, meta.lsn);
-            window.location.href = base + meta.lessonUrl;
+            const url = base + meta.lessonUrl;
+            S().recordLessonOpened(meta.alias, meta.lsn, url);
+            window.location.href = url;
           }
         );
       } else {
@@ -288,7 +289,7 @@
     } else {
       S().resetTimer(0);
       openR4Drawer({ alias: boundAlias, lsn: meta ? meta.lsn : "", focusMode: "retrieval" });
-      showToast("<strong>انتهت جلسة الـ 5 دقائق!</strong> أغلق الدرس، وفعّل خيار «إعادة الاشتقاق من الذاكرة» في السجل غدًا.");
+      showToast("<strong>انتهت جلسة الـ 5 دقائق!</strong> أغلق الدرس وأعد الاشتقاق من الذاكرة غدًا.");
     }
     renderTopbar();
   }
@@ -324,7 +325,7 @@
       if (st.mode === "realistic") {
         back.hidden = false;
         back.href = base + "realistic/blind-matrix.html#b-" + l.alias;
-        back.textContent = "↩ رجوع إلى المصفوفة (" + l.alias + ")";
+        back.textContent = "↩ المصفوفة (" + l.alias + ")";
       } else {
         back.hidden = true;
       }
@@ -345,7 +346,6 @@
     document.getElementById("ux-timer-phase").textContent = PHASE_NAMES[st.timer.phase];
     document.getElementById("ux-timer-toggle").textContent = st.timer.running ? "⏸" : "▶";
 
-    // Sync large timer panel if on realistic/index.html
     const bigDisp = document.getElementById("rt-timer-display");
     if (bigDisp) {
       bigDisp.textContent = formatMMSS(rem);
@@ -356,17 +356,11 @@
       });
     }
 
-    if (backupBar) {
-      backupBar.hidden = !S().needsBackupNotice();
-    }
+    if (backupBar) backupBar.hidden = !S().needsBackupNotice();
 
-    // Update backup status spans
     document.querySelectorAll("[data-ux-backup-status]").forEach((el) => {
-      if (st.lastExportAt) {
-        el.textContent = "آخر نسخة: " + st.lastExportAt.slice(0, 10);
-      } else {
-        el.textContent = "محفوظ محليًا (لم تُصدَّر نسخة بعد)";
-      }
+      if (st.lastExportAt) el.textContent = "آخر نسخة: " + st.lastExportAt.slice(0, 10);
+      else el.textContent = "محفوظ محليًا (لم تُصدَّر نسخة بعد)";
     });
   }
 
@@ -389,7 +383,124 @@
     }, 1000);
   }
 
-  /* ================= 3) Slide-out Failure-Log Drawer (R4) ================= */
+  /* ================= 2b) Soft Guards (Rule 1 AI/OPSEC + Rule 2 New Lab Note) ================= */
+  function ensureModalRoot() {
+    let m = document.getElementById("ux-modal");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "ux-modal";
+    m.className = "ux-modal";
+    m.innerHTML = '<div class="ux-modal-backdrop" id="ux-modal-bg"></div><div class="ux-modal-panel" id="ux-modal-panel"></div>';
+    document.body.appendChild(m);
+    document.getElementById("ux-modal-bg").onclick = closeModal;
+    return m;
+  }
+
+  function closeModal() {
+    const m = document.getElementById("ux-modal");
+    if (m) m.classList.remove("is-open");
+  }
+
+  function openAiHelperModal() {
+    const m = ensureModalRoot();
+    const panel = document.getElementById("ux-modal-panel");
+    const st = S().getState();
+    const elapsed = S().getTimerElapsedInPhase();
+    const elapsedMin = Math.floor(elapsed / 60);
+    const unlocked = st.timer.phase !== 0 || elapsed >= 600;
+    const hyp = (st.draft && st.draft.hypothesis) || (st.activeSession && st.activeSession.hypothesis) || "";
+
+    panel.innerHTML =
+      '<div class="ux-modal-head"><strong>قاعدة 1: 10 دقائق قبل سؤال الـ AI + فحص OPSEC</strong>' +
+      '<button type="button" class="ux-r4-close" id="ux-modal-close">×</button></div>' +
+      '<div class="ux-modal-body">' +
+      (unlocked
+        ? '<div class="ux-guard-ok">✓ مؤهّل للسؤال الآن (أتممت ' + elapsedMin + " دقيقة في الجولة الحالية).</div>"
+        : '<div class="ux-guard-warn">⏳ انقضى <strong>' + elapsedMin + ' / 10</strong> دقائق فقط من مرحلة الفحص. يُفضَّل استكمال التجربة بنفسك قبل سؤال AI — أو سجّل سبب التجاوز بالأسفل (حارس مرن).</div>' +
+          '<label class="ux-field"><span>سبب التجاوز المرن (اختياري/موصى به)</span><input type="text" id="ux-ai-override-reason" placeholder="مثال: خطأ إعداد Burp/Docker أو مفهوم غير واضح بعد قراءة التوثيق"></label>') +
+      '<label class="ux-field"><span>صغ فرضيتك وما جرّبته (لا تلصق بيانات VDP/BBP خام!)</span>' +
+      '<textarea id="ux-ai-prompt" rows="4" placeholder="مثال: اختبرت مسار تصدير محلي بمتغير format=csv فظهر 200 بنفس الحجم... ما الفرضية المضادة؟">' + esc(hyp) + "</textarea></label>" +
+      '<div id="ux-ai-opsec-alert" class="ux-opsec-alert" hidden></div>' +
+      '<div class="ux-modal-actions">' +
+      '<button type="button" class="md-button md-button--primary" id="ux-ai-copy">نسخ السؤال المنظّم</button>' +
+      '<button type="button" class="md-button" id="ux-ai-cancel">إغلاق</button>' +
+      '<span class="rt-muted" id="ux-ai-msg"></span>' +
+      "</div></div>";
+
+    m.classList.add("is-open");
+    document.getElementById("ux-modal-close").onclick = closeModal;
+    document.getElementById("ux-ai-cancel").onclick = closeModal;
+
+    const promptEl = document.getElementById("ux-ai-prompt");
+    const opsecEl = document.getElementById("ux-ai-opsec-alert");
+    const updateOpsec = () => {
+      const hits = S().checkOpsecText(promptEl.value);
+      if (hits.length) {
+        opsecEl.hidden = false;
+        opsecEl.innerHTML = "⚠ <strong>تحذير OPSEC قبل اللصق في أي أداة AI خارجية:</strong> رُصد محتوى قد يكون حساسًا: " + esc(hits.join("، ")) + ". نقّح الطلب بـ <code>&lt;REDACTED&gt;</code> قبل الإرسال.";
+      } else {
+        opsecEl.hidden = true;
+      }
+    };
+    promptEl.addEventListener("input", updateOpsec);
+    updateOpsec();
+
+    document.getElementById("ux-ai-copy").onclick = async () => {
+      const reasonInput = document.getElementById("ux-ai-override-reason");
+      if (!unlocked) {
+        const r = reasonInput ? reasonInput.value.trim() : "";
+        S().recordAiOverride(st.activeSession ? st.activeSession.alias : "", r || "تجاوز سريع بلا سبب مفصّل", elapsed);
+      }
+      const txt =
+        "أنا أختبر داخل بيئة تدريبية/مصرح بها وأريد فرضية مضادة لا حلًا جاهزًا:\n" +
+        promptEl.value.trim() +
+        "\nما الافتراض الذي أغفلته وما المتغير الواحد التالي الذي أختبره؟";
+      try {
+        await navigator.clipboard.writeText(txt);
+        document.getElementById("ux-ai-msg").textContent = "تم النسخ ✓";
+      } catch (_) {
+        document.getElementById("ux-ai-msg").textContent = "انسخ النص يدويًا من المربع أعلاه.";
+      }
+    };
+  }
+
+  function guardBeforeOpeningNewSurface(targetAlias, targetLsn, proceedFn) {
+    const blocker = S().needsNewLabGuard(targetAlias);
+    if (!blocker) {
+      proceedFn();
+      return;
+    }
+    const m = ensureModalRoot();
+    const panel = document.getElementById("ux-modal-panel");
+    panel.innerHTML =
+      '<div class="ux-modal-head"><strong>قاعدة 2: لا سطح جديد قبل ملاحظة على السابق</strong>' +
+      '<button type="button" class="ux-r4-close" id="ux-modal-close">×</button></div>' +
+      '<div class="ux-modal-body">' +
+      "<p>لديك سطح مفتوح سابقًا <code>" + esc(blocker.alias) + "</code>" +
+      (blocker.lsn ? " (<code>" + esc(blocker.lsn) + "</code>)" : "") +
+      " بدون أي ملاحظة محفوظة في <strong>سجل الفشل (R4)</strong>. يمكنك التسجيل الآن أو التجاوز المرن مع ذكر السبب.</p>" +
+      '<label class="ux-field"><span>سبب التجاوز المرن (إذا اخترت المتابعة الآن)</span>' +
+      '<input type="text" id="ux-nav-override-reason" placeholder="مثال: أردت فقط معاينة العنوان / المختبر غير متاح الآن"></label>' +
+      '<div class="ux-modal-actions">' +
+      '<button type="button" class="md-button md-button--primary" id="ux-nav-log-now">سجّل ملاحظة على ' + esc(blocker.alias) + " الآن</button>" +
+      '<button type="button" class="md-button" id="ux-nav-override-go">تجاوز مع السبب وانتقل</button>' +
+      "</div></div>";
+
+    m.classList.add("is-open");
+    document.getElementById("ux-modal-close").onclick = closeModal;
+    document.getElementById("ux-nav-log-now").onclick = () => {
+      closeModal();
+      openR4Drawer({ alias: blocker.alias, lsn: blocker.lsn });
+    };
+    document.getElementById("ux-nav-override-go").onclick = () => {
+      const reason = (document.getElementById("ux-nav-override-reason").value || "").trim() || "تجاوز بدون تفصيل";
+      S().recordNavOverride(blocker.alias, targetAlias, reason);
+      closeModal();
+      proceedFn();
+    };
+  }
+
+  /* ================= 3) Slide-out Failure-Log Drawer (R4 — shared st.draft) ================= */
   function ensureR4Drawer() {
     let drawer = document.getElementById("ux-r4-drawer");
     if (drawer) return drawer;
@@ -402,9 +513,10 @@
       '<div class="ux-r4-backdrop" id="ux-r4-backdrop"></div>' +
       '<div class="ux-r4-panel">' +
       '  <div class="ux-r4-head">' +
-      '    <div><strong>سجل الفشل والفرضيات (R4)</strong><div class="ux-r4-sub" id="ux-r4-attempt-badge">ترقيم آلي وحفظ تلقائي للمسودة</div></div>' +
+      '    <div><strong>سجل الفشل والفرضيات (R4)</strong><div class="ux-r4-sub" id="ux-r4-attempt-badge">مسودة مشتركة واحدة محفوظة تلقائيًا</div></div>' +
       '    <button type="button" class="ux-r4-close" id="ux-r4-close" aria-label="إغلاق الدرج">×</button>' +
       "  </div>" +
+      '  <div id="ux-r4-draft-note" class="ux-draft-note" hidden></div>' +
       '  <form id="ux-r4-form" class="ux-r4-form">' +
       '    <div class="ux-r4-row2">' +
       '      <label><span>الكود / الهدف (alias)</span><input type="text" id="r4-alias" list="r4-alias-list" placeholder="مثال: L1-B04"></label>' +
@@ -412,12 +524,14 @@
       "    </div>" +
       '    <datalist id="r4-alias-list"></datalist>' +
       '    <label><span>الفرضية قبل التجربة *</span><textarea id="r4-hypothesis" rows="2" placeholder="ما الذي توقعت أن ينكسر أو يتجاوز حد الثقة؟"></textarea></label>' +
-      '    <label><span>المتغير الوحيد الذي غيّرته</span><input type="text" id="r4-single-var" placeholder="مثال: تبديل معرّف الحساب / صيغة تصدير"></label>' +
-      '    <label><span>رد فعل النظام الفعلي</span><textarea id="r4-reaction" rows="2" placeholder="Status Code + فرق Body / Headers / State"></textarea></label>' +
+      '    <label><span>المتغير الوحيد الذي غيّرته</span><input type="text" id="r4-single-var" placeholder="مثال: تبديل معرّف الحساب / رأس X-Forwarded-Host"></label>' +
+      '    <label><span>رد فعل النظام الفعلي (طلب/استجابة HTTP خام أو فرق واضح)</span><textarea id="r4-reaction" rows="2" placeholder="Status Code + فرق Body / Headers / State"></textarea></label>' +
+      '    <div id="ux-r4-opsec-alert" class="ux-opsec-alert" hidden></div>' +
       '    <label><span>لماذا فشلت (أو نجحت) الفرضية؟</span><textarea id="r4-why" rows="2" placeholder="ضابط دفاعي؟ فهم خاطئ للتدفق؟"></textarea></label>' +
       '    <label><span>الفرضية القادمة أو قرار التوقف</span><input type="text" id="r4-next-step" placeholder="استمرار / توقف بقاعدة 3 محاولات / فتح الدرس"></label>' +
       '    <div class="ux-r4-checks">' +
       '      <label class="ux-inline-check"><input type="checkbox" id="r4-is-live"><span>محاولة على هدف حي (VDP)</span></label>' +
+      '      <div id="ux-r4-live-warn" class="ux-live-warn" hidden></div>' +
       '      <label class="ux-inline-check"><input type="checkbox" id="r4-clean-report"><span>تقرير نظيف (بلا N/A)</span></label>' +
       '      <label class="ux-inline-check"><input type="checkbox" id="r4-retrieval"><span>إعادة اشتقاق من الذاكرة (اليوم التالي)</span></label>' +
       "    </div>" +
@@ -455,13 +569,21 @@
         updateR4Badge(meta.alias);
       }
       persistR4Draft();
+      updateR4LiveWarning();
     });
 
     ["r4-hypothesis", "r4-single-var", "r4-reaction", "r4-why", "r4-next-step", "r4-is-live", "r4-clean-report", "r4-retrieval", "r4-status"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
-        el.addEventListener("input", persistR4Draft);
-        el.addEventListener("change", persistR4Draft);
+        el.addEventListener("input", () => {
+          persistR4Draft();
+          updateR4OpsecWarning();
+          updateR4LiveWarning();
+        });
+        el.addEventListener("change", () => {
+          persistR4Draft();
+          updateR4LiveWarning();
+        });
       }
     });
 
@@ -487,6 +609,7 @@
       });
 
       document.getElementById("ux-r4-saved-msg").textContent = "تم حفظ المحاولة #" + entry.id;
+      document.getElementById("ux-r4-draft-note").hidden = true;
       const graph = S().getGraphSync();
       const nextBox = document.getElementById("ux-r4-next-box");
       if (alias) {
@@ -502,7 +625,7 @@
           if (nextAct.kind === "log-attempt") {
             openR4Drawer({ alias: nextAct.alias, lsn: nextAct.lsn });
           } else if (nextAct.url) {
-            if (nextAct.kind === "open-lesson") S().recordLessonOpened(nextAct.alias, nextAct.lsn);
+            if (nextAct.kind === "open-lesson") S().recordLessonOpened(nextAct.alias, nextAct.lsn, nextAct.url);
             closeR4Drawer();
             window.location.href = nextAct.url;
           }
@@ -523,25 +646,54 @@
     return drawer;
   }
 
+  function updateR4OpsecWarning() {
+    const el = document.getElementById("ux-r4-opsec-alert");
+    if (!el) return;
+    const combined =
+      (document.getElementById("r4-hypothesis").value || "") +
+      "\n" +
+      (document.getElementById("r4-reaction").value || "");
+    const hits = S().checkOpsecText(combined);
+    if (hits.length) {
+      el.hidden = false;
+      el.innerHTML = "⚠ تذكير OPSEC: رُصد (" + esc(hits.join("، ")) + ") — نقّح أي بيانات برامج حية قبل الحفظ أو التصدير.";
+    } else {
+      el.hidden = true;
+    }
+  }
+
+  function updateR4LiveWarning() {
+    const el = document.getElementById("ux-r4-live-warn");
+    const chk = document.getElementById("r4-is-live");
+    if (!el || !chk) return;
+    const cnt = S().gateCount();
+    if (chk.checked && cnt.done < cnt.total) {
+      el.hidden = false;
+      el.innerHTML =
+        '⚠ تحذير مرن: بوابة الهدف الحي غير مكتملة (<bdi dir="ltr">' + cnt.done + "/" + cnt.total + '</bdi>). يُسمح بالتسجيل، لكن راجع <a href="' +
+        esc(S().siteBaseUrl() + "realistic/live-gate-and-rules.html") +
+        '">بوابة الأمان والقواعد الست</a> قبل أي اختبار نشط على VDP.';
+    } else {
+      el.hidden = true;
+    }
+  }
+
   function populateAliasDatalist() {
     const dl = document.getElementById("r4-alias-list");
     const graph = S().getGraphSync();
     if (!dl || !graph || !graph.lessons) return;
-    dl.innerHTML = graph.lessons
-      .map((l) => '<option value="' + esc(l.alias) + '">' + esc(l.lsn) + "</option>")
-      .join("");
+    dl.innerHTML = graph.lessons.map((l) => '<option value="' + esc(l.alias) + '">' + esc(l.lsn) + "</option>").join("");
   }
 
   function updateR4Badge(alias) {
     const badge = document.getElementById("ux-r4-attempt-badge");
     if (!badge) return;
     if (!alias) {
-      badge.textContent = "ترقيم آلي وحفظ تلقائي للمسودة";
+      badge.textContent = "مسودة مشتركة واحدة محفوظة تلقائيًا";
       return;
     }
-    const row = S().getState().rows[alias];
-    const nextN = row ? (row.attempts || 0) + 1 : 1;
-    badge.textContent = "السطح " + alias + " — المحاولة القادمة: " + Math.min(99, nextN) + "/3";
+    const count = S().activeLogs().filter((e) => e.alias === alias).length;
+    badge.textContent = "السطح " + alias + " — المحاولة القادمة: " + Math.min(99, count + 1) + "/3";
   }
 
   function persistR4Draft() {
@@ -570,9 +722,20 @@
     const graph = S().getGraphSync();
     const match = S().findLessonByPath(graph, S().getCurrentPathNormalized());
 
+    // Shared draft intentionally preserved across aliases; warn gently if alias differs
     const chosenAlias = o.alias || st.draft.alias || (match ? match.lesson.alias : st.activeSession ? st.activeSession.alias : "");
     const meta = chosenAlias && graph && graph.byAlias ? graph.byAlias[chosenAlias] : null;
     const row = chosenAlias ? st.rows[chosenAlias] : null;
+
+    const draftNote = document.getElementById("ux-r4-draft-note");
+    if (draftNote) {
+      if (o.alias && st.draft.alias && st.draft.alias !== o.alias && (st.draft.hypothesis || st.draft.reaction)) {
+        draftNote.hidden = false;
+        draftNote.textContent = "المسودة المشتركة تحتوي ملاحظة غير محفوظة كُتبت أثناء " + st.draft.alias + " — راجع الكود قبل الحفظ.";
+      } else {
+        draftNote.hidden = true;
+      }
+    }
 
     document.getElementById("r4-alias").value = chosenAlias || "";
     document.getElementById("r4-lsn").value = o.lsn || (meta ? meta.lsn : st.draft.lsn || "");
@@ -588,6 +751,8 @@
     document.getElementById("ux-r4-saved-msg").textContent = "";
     document.getElementById("ux-r4-next-box").hidden = true;
     updateR4Badge(chosenAlias);
+    updateR4OpsecWarning();
+    updateR4LiveWarning();
 
     const drawer = document.getElementById("ux-r4-drawer");
     drawer.classList.add("is-open");
@@ -637,25 +802,41 @@
     slots.forEach((sl) => (sl.innerHTML = html));
   }
 
-  /* ================= 5) Lesson Context / Hypothesis Banner (T-23) ================= */
+  /* ================= 5) Lesson Banner (full) + Exercises/Self-Check Compact 1-line Banner ================= */
   function renderLessonHypothesisBanner(match) {
     const existing = document.getElementById("ux-hyp-banner");
     if (existing) existing.remove();
     const existingRef = document.getElementById("ux-hyp-update");
     if (existingRef) existingRef.remove();
-    if (!match || match.part !== "lesson") return;
+    if (!match) return;
 
     const st = S().getState();
     const l = match.lesson;
     const row = st.rows[l.alias];
-    const shouldShow = st.mode === "realistic" || (row && ((row.attempts || 0) > 0 || row.hypothesis));
-    if (!shouldShow) return;
-
     const content = document.querySelector(".md-content__inner");
     if (!content) return;
     const base = S().siteBaseUrl();
     const attempts = row ? row.attempts || 0 : 0;
-    const hyp = (row && row.hypothesis) || st.draft.hypothesis || "لم تُكتب فرضية بعد لهذا السطح.";
+    const hyp = (row && row.hypothesis) || st.draft.hypothesis || "لم تُكتب فرضية بعد.";
+
+    // Compact 1-line banner for exercises.html & self-check.html in Realistic Mode only
+    if (match.part !== "lesson") {
+      if (st.mode !== "realistic") return;
+      const mini = document.createElement("div");
+      mini.id = "ux-hyp-banner";
+      mini.className = "ux-hyp-banner ux-hyp-mini";
+      mini.innerHTML =
+        '<span class="ux-hyp-mini-text"><strong>' + esc(l.alias) + " · " + attempts + '/3</strong> — ' + esc(hyp.slice(0, 90)) + "</span>" +
+        '<span class="ux-hyp-mini-actions">' +
+        '  <a class="ux-mini-link" href="' + esc(base + "realistic/blind-matrix.html#b-" + l.alias) + '">↩ المصفوفة</a>' +
+        '  <button type="button" class="ux-mini-btn ux-mini-accent" data-open-r4="true">سجّل (R4)</button>' +
+        "</span>";
+      content.prepend(mini);
+      return;
+    }
+
+    const shouldShow = st.mode === "realistic" || (row && ((row.attempts || 0) > 0 || row.hypothesis));
+    if (!shouldShow) return;
 
     const banner = document.createElement("div");
     banner.id = "ux-hyp-banner";
@@ -669,7 +850,6 @@
       '<div class="ux-hyp-hint">اقرأ موضع الاصطدام فقط (5 دقائق)، ثم حدّث فرضيتك بالأسفل وأغلق الدرس لإعادة الاشتقاق غدًا.</div>';
     content.prepend(banner);
 
-    // Update-hypothesis field before footer
     const upd = document.createElement("div");
     upd.id = "ux-hyp-update";
     upd.className = "rt-card ux-hyp-update";
@@ -679,7 +859,6 @@
       '<div class="ux-hyp-update-actions">' +
       '  <button type="button" class="md-button md-button--primary" id="ux-hyp-note-save">حفظ التحديث والرجوع للمصفوفة</button>' +
       '  <button type="button" class="md-button" data-open-r4="true">فتح درج السجل (R4)</button>' +
-      '  <span class="rt-muted" id="ux-hyp-note-msg"></span>' +
       "</div>";
     content.appendChild(upd);
 
@@ -703,7 +882,98 @@
     };
   }
 
-  /* ================= 6) Custom Action Footer & Mandatory Gate Card (T-04/05/06/10) ================= */
+  /* ================= 6) Action Footer + Interactive Hunting-First Rubric 0-18 on Gates ================= */
+  function buildSelectOpts(max, selected) {
+    let s = "";
+    for (let i = 0; i <= max; i += 1) {
+      s += '<option value="' + i + '"' + (i === selected ? " selected" : "") + ">" + i + " / " + max + "</option>";
+    }
+    return s;
+  }
+
+  function renderGateRubricWidget(content, rel, gateInfo, graph) {
+    const base = S().siteBaseUrl();
+    const st = S().getState();
+    const saved = (st.gateRubrics && st.gateRubrics[rel]) || {
+      discovery: 0,
+      evidence: 0,
+      safety: 0,
+      reporting: 0,
+      rootCause: 0,
+      remediation: 0,
+      total: 0,
+      passed: false,
+      reasons: [],
+    };
+
+    const box = document.createElement("div");
+    box.id = "ux-action-footer";
+    box.className = "ux-action-footer ux-rubric-widget";
+    box.innerHTML =
+      '<div class="ux-rubric-head">' +
+      '  <strong>نموذج تقييم البوابة التفاعلي (<bdi dir="ltr">RUBRIC-PRACTICAL-01: 0–18</bdi>)</strong>' +
+      '  <span class="ux-rubric-score" id="ux-rubric-total">' + saved.total + " / 18</span>" +
+      "</div>" +
+      '<p class="ux-rubric-sub">الاكتشاف والدليل الخام = <strong>12/18</strong>. شرط الاجتياز: المجموع ≥ 14 · الاكتشاف ≥ 4 · الدليل ≥ 4 · السلامة = 2. <strong>الإصلاح بونص اختياري بلا نقض.</strong></p>' +
+      '<div class="ux-rubric-grid">' +
+      '  <label><span>1. صحة الاكتشاف والاستغلال (شرط ≥ 4)</span><select id="rb-discovery">' + buildSelectOpts(6, saved.discovery) + "</select></label>" +
+      '  <label><span>2. جودة الدليل والطلب الخام (شرط ≥ 4)</span><select id="rb-evidence">' + buildSelectOpts(6, saved.evidence) + "</select></label>" +
+      '  <label><span>3. سلامة التنفيذ Scope/ROE/OPSEC (شرط = 2)</span><select id="rb-safety">' + buildSelectOpts(2, saved.safety) + "</select></label>" +
+      '  <label><span>4. دقة التقرير والأثر (بلا نقض)</span><select id="rb-reporting">' + buildSelectOpts(2, saved.reporting) + "</select></label>" +
+      '  <label><span>5. السبب الجذري (بلا نقض)</span><select id="rb-rootCause">' + buildSelectOpts(1, saved.rootCause) + "</select></label>" +
+      '  <label><span>6. الإصلاح Remediation (بونص اختياري)</span><select id="rb-remediation">' + buildSelectOpts(1, saved.remediation) + "</select></label>" +
+      "</div>" +
+      '<div id="ux-rubric-status" class="ux-rubric-status"></div>' +
+      '<div class="ux-footer-row">' +
+      '  <button type="button" class="md-button md-button--primary" id="ux-rubric-save">حفظ وتقييم البوابة</button>' +
+      '  <a class="md-button" href="' + esc(base + gateInfo.lastLessonUrl) + '">→ السابقة: آخر درس في ' + esc(gateInfo.levelShort) + "</a>" +
+      '  <a class="md-button" id="ux-rubric-next" href="' + esc(base + gateInfo.nextUrl) + '">' + esc(gateInfo.nextLabel) + " ←</a>" +
+      "</div>";
+    content.appendChild(box);
+
+    const readCurrent = () => ({
+      discovery: parseInt(document.getElementById("rb-discovery").value, 10),
+      evidence: parseInt(document.getElementById("rb-evidence").value, 10),
+      safety: parseInt(document.getElementById("rb-safety").value, 10),
+      reporting: parseInt(document.getElementById("rb-reporting").value, 10),
+      rootCause: parseInt(document.getElementById("rb-rootCause").value, 10),
+      remediation: parseInt(document.getElementById("rb-remediation").value, 10),
+    });
+
+    const preview = () => {
+      const ev = S().evaluateGateRubric(readCurrent());
+      document.getElementById("ux-rubric-total").textContent = ev.total + " / 18";
+      const stEl = document.getElementById("ux-rubric-status");
+      if (ev.passed) {
+        stEl.className = "ux-rubric-status is-pass";
+        stEl.textContent = "✓ مؤهّل للاجتياز (" + ev.total + "/18) — اضغط «حفظ وتقييم البوابة» لتسجيلها.";
+      } else {
+        stEl.className = "ux-rubric-status is-fail";
+        stEl.textContent = "✗ غير مجتاز بعد: " + ev.reasons.join(" · ");
+      }
+      return ev;
+    };
+
+    ["rb-discovery", "rb-evidence", "rb-safety", "rb-reporting", "rb-rootCause", "rb-remediation"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", preview);
+    });
+    preview();
+
+    document.getElementById("ux-rubric-save").onclick = () => {
+      const res = S().saveGateRubric(rel, readCurrent());
+      const stEl = document.getElementById("ux-rubric-status");
+      if (res.passed) {
+        stEl.className = "ux-rubric-status is-pass";
+        stEl.textContent = "✓ تم حفظ الاجتياز بنجاح (" + res.total + "/18) — يمكنك الانتقال الآن.";
+        document.getElementById("ux-rubric-next").classList.add("md-button--primary", "ux-pulse");
+      } else {
+        stEl.className = "ux-rubric-status is-fail";
+        stEl.textContent = "حُفظت درجاتك (" + res.total + "/18) لكن البوابة غير مجتازة: " + res.reasons.join(" · ");
+      }
+      enhanceSidebar(graph);
+    };
+  }
+
   function renderActionFooter(graph) {
     const old = document.getElementById("ux-action-footer");
     if (old) old.remove();
@@ -717,21 +987,9 @@
     const st = S().getState();
     const match = S().findLessonByPath(graph, rel);
 
-    // Check if on a Gate page
     const gateInfo = graph && graph.gateMeta ? graph.gateMeta[rel] : null;
     if (gateInfo) {
-      const done = Boolean(st.completedPages[rel]);
-      const footer = document.createElement("div");
-      footer.id = "ux-action-footer";
-      footer.className = "ux-action-footer";
-      footer.innerHTML =
-        '<div class="ux-footer-row">' +
-        '  <button type="button" class="md-button ' + (done ? "ux-done-active" : "") + '" id="ux-mark-done">' + (done ? "✓ أنجزت هذه البوابة" : "أنجزت البوابة (≥ 14/18)") + "</button>" +
-        '  <a class="md-button" href="' + esc(base + gateInfo.lastLessonUrl) + '">← السابقة: آخر درس في ' + esc(gateInfo.levelShort) + "</a>" +
-        '  <a class="md-button md-button--primary" href="' + esc(base + gateInfo.nextUrl) + '">' + esc(gateInfo.nextLabel) + " →</a>" +
-        "</div>";
-      content.appendChild(footer);
-      bindDoneButton(rel, () => renderActionFooter(graph));
+      renderGateRubricWidget(content, rel, gateInfo, graph);
       return;
     }
 
@@ -743,20 +1001,16 @@
     let prev = null;
     let next = null;
     if (part === "lesson") {
-      prev = l.prevLesson; // Always previous lesson itself, NOT previous self-check!
+      prev = l.prevLesson;
       next = l.nextFromLesson;
     } else if (part === "exercises") {
       prev = { label: "السابقة: شرح " + l.lsn, url: l.lessonUrl };
       next = l.nextFromExercises;
     } else {
-      prev = {
-        label: "السابقة: تمارين " + l.lsn,
-        url: l.exercisesUrl || l.lessonUrl,
-      };
+      prev = { label: "السابقة: تمارين " + l.lsn, url: l.exercisesUrl || l.lessonUrl };
       next = l.nextFromSelfCheck;
     }
 
-    // Mandatory Gate Card on the last page of each level (before leaving the level!)
     if (l.isLastInLevel && (part === "self-check" || (part === "lesson" && !l.selfCheckUrl))) {
       const gate = l.gate;
       const gCard = document.createElement("div");
@@ -764,9 +1018,9 @@
       gCard.className = "ux-gate-card";
       gCard.innerHTML =
         '<div class="ux-gate-badge">بوابة ختام الوحدة الإلزامية</div>' +
-        '<h3><bdi dir="ltr">' + esc(gate.id) + '</bdi> — ' + esc(gate.title) + "</h3>" +
-        '<p class="ux-gate-sub">الدرجة: <strong>18</strong> نقطة · النجاح: <bdi dir="ltr"><strong>14/18</strong></bdi> (ولا بُعد أقل من 2)</p>' +
-        "<p>لا تنتقل للمستوى التالي قبل اجتياز البوابة العملية وتوثيق نتيجتك.</p>" +
+        '<h3><bdi dir="ltr">' + esc(gate.id) + "</bdi> — " + esc(gate.title) + "</h3>" +
+        '<p class="ux-gate-sub">المعيار الجديد: <strong>الاكتشاف 0–6 (≥4)</strong> · <strong>الدليل الخام 0–6 (≥4)</strong> · <strong>السلامة 0–2 (=2)</strong> · المجموع <strong>≥ 14/18</strong> (الإصلاح بونص بلا نقض).</p>' +
+        "<p>لا تنتقل للمستوى التالي قبل تقييم نفسك داخل نموذج البوابة التفاعلي.</p>" +
         '<div class="ux-gate-actions">' +
         '  <a class="md-button md-button--primary" href="' + esc(base + gate.url) + '">ابدأ <bdi dir="ltr">' + esc(gate.id) + "</bdi> الآن</a>" +
         "</div>";
@@ -816,7 +1070,7 @@
     };
   }
 
-  /* ================= 7) Contextual Breadcrumbs Fix (T-07) ================= */
+  /* ================= 7) Breadcrumbs Fix ================= */
   function fixBreadcrumbs(graph) {
     const match = S().findLessonByPath(graph, S().getCurrentPathNormalized());
     const navPath = document.querySelector(".md-path");
@@ -831,7 +1085,7 @@
       '<li class="md-path__item"><span class="md-path__link">' + esc(l.lsn) + " (" + esc(l.alias) + ")</span></li>";
   }
 
-  /* ================= 8) Contextual Sidebar Folding & Dual Markers (T-08/09) ================= */
+  /* ================= 8) Sidebar Folding, Dual Markers & Cleanup on Exit ================= */
   function enhanceSidebar(graph) {
     const sidebar = document.querySelector(".md-sidebar--primary .md-nav--primary");
     if (!sidebar) return;
@@ -839,9 +1093,6 @@
     const st = S().getState();
     const curPath = S().getCurrentPathNormalized();
 
-    // Dual markers on all course links: hollow gray = exists, filled teal = completed by user
-    // Note: MkDocs Material navigation.instant rewrites sidebar hrefs to full same-origin http:// URLs,
-    // so check origin equality instead of rejecting href.startsWith("http").
     sidebar.querySelectorAll("a.md-nav__link").forEach((a) => {
       if (a.closest(".md-nav--secondary")) return;
       const href = a.getAttribute("href");
@@ -856,14 +1107,10 @@
       }
       if (!resolvedKey.startsWith("websec-bb-course/")) return;
       a.classList.add("ux-sidebar-tracked");
-      const isDone = Boolean(st.completedPages[resolvedKey]);
-      a.classList.toggle("ux-item-done", isDone);
-      const isActive = resolvedKey === curPath;
-      a.classList.toggle("ux-item-here", isActive);
+      a.classList.toggle("ux-item-done", Boolean(st.completedPages[resolvedKey]));
+      a.classList.toggle("ux-item-here", resolvedKey === curPath);
     });
 
-    // MkDocs Material renders the active page itself as <label class="md-nav__link md-nav__link--active" for="__toc">
-    // instead of an <a> element when TOC is enabled — track it directly so clicking "أنجزت" fills its dot immediately!
     if (curPath.startsWith("websec-bb-course/")) {
       const activeLabels = sidebar.querySelectorAll('label.md-nav__link--active[for="__toc"]');
       const curDone = Boolean(st.completedPages[curPath]);
@@ -873,9 +1120,20 @@
       });
     }
 
-    // Fold sibling levels inside 01_levels so only current level stays open (< 40 visible links)
     const match = S().findLessonByPath(graph, curPath);
-    if (!match || showAllLevels) return;
+    const existingCtrl = document.getElementById("ux-sidebar-ctrl");
+    if (!match) {
+      // Clear stale "أنت هنا" chip immediately when navigating outside 01_levels/ via navigation.instant
+      if (existingCtrl) existingCtrl.remove();
+      return;
+    }
+    if (showAllLevels) {
+      if (existingCtrl) {
+        const chip = existingCtrl.querySelector(".ux-here-chip strong");
+        if (chip) chip.textContent = match.lesson.levelShort + " · " + match.lesson.lsn;
+      }
+      return;
+    }
 
     const curLevelSlug = match.lesson.levelShort;
     const toggles = sidebar.querySelectorAll('input.md-nav__toggle[type="checkbox"]');
@@ -884,18 +1142,11 @@
       if (!navItem) return;
       const lbl = navItem.querySelector(":scope > label.md-nav__link");
       const text = lbl ? lbl.textContent.trim() : "";
-      const isLevelItem = /^L[0-6]\s*[—-]/.test(text);
-      if (isLevelItem) {
-        chk.checked = text.startsWith(curLevelSlug);
-      }
-      const isLessonItem = /^LSN-\d+/.test(text);
-      if (isLessonItem) {
-        chk.checked = text.startsWith(match.lesson.lsn);
-      }
+      if (/^L[0-6]\s*[—-]/.test(text)) chk.checked = text.startsWith(curLevelSlug);
+      if (/^LSN-\d+/.test(text)) chk.checked = text.startsWith(match.lesson.lsn);
     });
 
-    // Inject small toggle at top of sidebar to expand all if desired
-    let ctrl = document.getElementById("ux-sidebar-ctrl");
+    let ctrl = existingCtrl;
     if (!ctrl) {
       ctrl = document.createElement("div");
       ctrl.id = "ux-sidebar-ctrl";
@@ -981,6 +1232,8 @@
   window.WebSecUX = {
     openR4Drawer,
     closeR4Drawer,
+    openAiHelperModal,
+    guardBeforeOpeningNewSurface,
     showToast,
     renderTopbar,
     renderResumeCards,

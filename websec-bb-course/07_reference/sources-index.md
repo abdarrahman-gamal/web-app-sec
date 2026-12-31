@@ -20,7 +20,7 @@ verified: 2026-12-30
 
 | المعرّف | العنوان | الناشر | النوع | البديل الداخلي |
 |---|---|---|---|---|
-| `SRC-0001` | [RFC 9110 - HTTP Semantics](http://datatracker.ietf.org/doc/rfc9110) | IETF | مجاني | `LSN-001` |
+| `SRC-0001` | [RFC 9110 - HTTP Semantics](https://datatracker.ietf.org/doc/rfc9110) | IETF | مجاني | `LSN-001` |
 | `SRC-0002` | [RFC 9112: HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112) | RFC Editor | مجاني | `LSN-001`, `LSN-033` |
 | `SRC-0003` | [RFC 9113: HTTP/2](https://www.rfc-editor.org/rfc/rfc9113) | RFC Editor | مجاني | `LSN-001`, `LSN-033` |
 | `SRC-0004` | [RFC 9114: HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html) | RFC Editor | مجاني | `LSN-001` |
@@ -38,23 +38,23 @@ verified: 2026-12-30
 
 ## 2. توثيق المتصفح والويب (`MDN`)
 
-- `SRC-0016` — [HTTP Overview](http://developer.mozilla.org/en-US/docs/Web/HTTP)
+- `SRC-0016` — [HTTP Overview](https://developer.mozilla.org/en-US/docs/Web/HTTP)
 - `SRC-0017` — [Using HTTP Cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies)
 - `SRC-0018` — [Same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy)
 - `SRC-0019` — [CORS Guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)
 - `SRC-0020` — [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin)
 - `SRC-0021` — [CSP Guide](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)
-- `SRC-0022` — [Window.postMessage()](http://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage)
+- `SRC-0022` — [Window.postMessage()](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage)
 
 ## 3. أُطُر `OWASP` والـ `Cheat Sheets`
 
-- المعايير الكبرى: `SRC-0023` [Top 10:2025](http://owasp.org/Top10/2025) · `SRC-0024` [Top 10:2021](https://owasp.org/Top10/2021) · `SRC-0025` [ASVS 5.0.0](https://asvs.owasp.org/) · `SRC-0026` [WSTG](https://owasp.org/projects/web-security-testing-guide) · `SRC-0027` [API Top 10 2023](https://owasp.org/API-Security/editions/2023/en/0x00-header/) · `SRC-0028` [Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
+- المعايير الكبرى: `SRC-0023` [Top 10:2025](https://owasp.org/Top10/2025) · `SRC-0024` [Top 10:2021](https://owasp.org/Top10/2021) · `SRC-0025` [ASVS 5.0.0](https://asvs.owasp.org/) · `SRC-0026` [WSTG](https://owasp.org/projects/web-security-testing-guide) · `SRC-0027` [API Top 10 2023](https://owasp.org/API-Security/editions/2023/en/0x00-header/) · `SRC-0028` [Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
 - أوراق الوقاية التفصيلية (`SRC-0029` إلى `SRC-0053`): تشمل `SQLi`, `XSS`, `DOM XSS`, `DOM Clobbering`, `SSRF`, `CSRF`, `CORS`, `Clickjacking`, `Unvalidated Redirects`, `IDOR`, `Authorization`, `Session Management`, `Authentication Patterns`, `File Upload`, `OS Command Injection`, `Deserialization`, `XXE`, `JWT`, `SAML`, `REST Security`, `REST Assessment`, `Mass Assignment`, `GraphQL`, `gRPC`, و`WebSocket`. راجع الروابط الدقيقة في [SOURCES.json](SOURCES.json).
 
 ## 4. معايير التصنيف والمنصات والأدوات والمختبرات
 
 - التصنيف والخطورة: `SRC-0054` [CVSS v4.0](https://www.first.org/cvss/v4-0/specification-document) · `SRC-0055` [CWE Top 25 (2026)](https://cwe.mitre.org/top25/index.html) · `SRC-0056` [Bugcrowd VRT v1.19](https://bugcrowd.com/vulnerability-rating-taxonomy)
-- منصات `Bug Bounty`: `SRC-0057` [HackerOne Safe Harbor](https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq) · `SRC-0058` [HackerOne Scope](https://docs.hackerone.com/en/articles/8494552-defining-scope) · `SRC-0059` [HackerOne Disclosure Guidelines](https://www.hackerone.com/terms/disclosure-guidelines) · `SRC-0060` [Intigriti Triage Standards](http://kb.intigriti.com/en/articles/10335710-intigriti-triage-standards)
+- منصات `Bug Bounty`: `SRC-0057` [HackerOne Safe Harbor](https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq) · `SRC-0058` [HackerOne Scope](https://docs.hackerone.com/en/articles/8494552-defining-scope) · `SRC-0059` [HackerOne Disclosure Guidelines](https://www.hackerone.com/terms/disclosure-guidelines) · `SRC-0060` [Intigriti Triage Standards](https://kb.intigriti.com/en/articles/10335710-intigriti-triage-standards)
 - أدوات الفحص: `SRC-0061` [Burp Suite Docs](https://portswigger.net/burp/documentation) · `SRC-0062` [Caido Target & Scope](https://docs.caido.io/burp-suite/core/target-and-scope.html)
 - منصات المختبرات والمستودعات الرسمية: `SRC-0063` [PortSwigger Academy](https://portswigger.net/web-security/all-materials) · `SRC-0064` [TryHackMe Paths](https://tryhackme.com/paths) · `SRC-0065` [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/) · `SRC-0066` [OWASP crAPI](https://github.com/OWASP/crAPI) · `SRC-0067` [VAmPI](https://github.com/erev0s/VAmPI) · `SRC-0068` [DVGA](https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application) · `SRC-0069` [APIsec University](https://www.apisecuniversity.com/courses) · ومراجع `PortSwigger` المتخصصة (`SRC-0070`–`SRC-0080`).
 

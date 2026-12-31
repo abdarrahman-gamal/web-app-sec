@@ -40,4 +40,6 @@ claims = jwt.decode(token, key, algorithms=["RS256"])
 
 ## المستوى 4 — تمرين مركّب وتطبيق على هدف غير مألوف (`Composite & Unfamiliar Target`)
 
-منصة مالية تفكر بين استخدام `JWT` بعمر 24 ساعة أو **`Opaque Reference Token`** مع `Introspection` محلي داخل الشبكة. قدّم توصية معمارية معلّلة تشمل: الإبطال الفوري، عزل الخدمات، تدوير المفاتيح، وفحص `typ` و`aud`.
+منصة مالية تفكر بين استخدام `JWT` بعمر 24 ساعة أو **`Opaque Reference Token`** مع `Introspection` محلي داخل الشبكة.
+1. قدّم تقييمًا سريعًا لأخطر فرضية هجومية في الحالتين (`Key Confusion`/`jwk`/`jku`/`aud` مقابل `Token Revocation`/`Introspection AuthZ`).
+2. **المهمة العملية (`Hunting-First`):** باستخدام **`JWT Editor`** حلّ مختبرًا من `PortSwigger JWT` (`jwk` أو `jku` أو `RS256 → HS256`) في [LAB-012](../../../02_labs/remote/LAB-012/brief.md)، احفظ الرمز قبل/بعد التعديل وطلب `/admin` الخام مع ملخص `Triage` موجز *(التوصية المعمارية إضافة اختيارية +1)*.

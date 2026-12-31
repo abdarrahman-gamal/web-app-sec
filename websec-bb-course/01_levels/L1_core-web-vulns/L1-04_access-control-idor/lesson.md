@@ -89,12 +89,18 @@ flowchart TD
 | `GET /orders/{id_a}` | المتوقع `401` | المتوقع `200` | المتوقع `403/404` | إذا عاد `200` لـ `user_b` ← خلل `IDOR/BOLA` مؤكد |
 | `DELETE /orders/{id_a}` | المتوقع `401` | المتوقع `200/204` | المتوقع `403/404` | لاحظ: اختبر الحذف على سجل تجريبي قابل للإعادة فقط! |
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية (`Autorize` + `HTTP` خام)
 
 1. على `OWASP Juice Shop` (`LAB-003`) أو `VAmPI` (`LAB-017`)، أنشئ حسابين تجريبيين مملوكين لك (`user_a` و`user_b`).
-2. أنشئ موردًا بسيطًا (مثل عنصر سلة أو عنوان أو رسالة) ضمن حساب `user_a` وسجّل طلبه كـ `Baseline` في `Repeater`/`Replay`.
-3. بدّل رمز المصادقة فقط إلى رمز `user_b` (متغير واحد) وراقب الاستجابة (`Status Code` و`Content-Length` والجسم).
-4. لا تختبر أبدًا معرّفات عشوائية قد تعود لمستخدمين حقيقيين في أي برنامج خارج المختبر المحلي؛ اقتصر على الموارد التي أنشأتها أنت.
+2. افتح إضافة **`Autorize`** في `Burp`: ضع ترويسة/كوكي `user_b` وفعّل فحص `Unauthenticated`، ثم تصفّح التطبيق بحساب **`user_a`**.
+3. لكل صف يظهر بلون `Bypassed!`، انقل الطلب إلى `Repeater` والتقط **الزوج الخام** وقارن `Body` + `Status` + `Content-Length` (احذر من **`200 OK` الخادعة** التي تحوي `{"error":"forbidden"}`!).
+```http
+GET /api/v2/orgs/10/invoices/101 HTTP/1.1
+Host: 127.0.0.1:5000
+Authorization: Bearer <TOKEN_USER_B_REDACTED>
+```
+4. اختبر أيضًا المسارات الجماعية (`POST /bulk-export` بوضع `[id_owned_by_b, id_owned_by_a]`) والمسارات المتداخلة و`PUT/PATCH/DELETE`.
+5. **تقارير حقيقية للتعلّم:** [Uber #1116387](https://hackerone.com/reports/1116387) (`GraphQL IDOR`) · [Shopify #2207248](https://hackerone.com/reports/2207248) (`BillingInvoice IDOR`).
 
 ## المختبر ورابطه وطريقة تشغيله
 
@@ -119,11 +125,11 @@ flowchart TD
 
 ## مصادر مرجعية محققة
 
-- `SRC-0023`: [OWASP Top 10:2025](http://owasp.org/Top10/2025) (`A01:2025 Broken Access Control`).
+- `SRC-0023`: [OWASP Top 10:2025](https://owasp.org/Top10/2025) (`A01:2025 Broken Access Control`).
 - `SRC-0025`: [OWASP ASVS 5.0.0](https://asvs.owasp.org/).
 - `SRC-0038`: [OWASP IDOR Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet).
 - `SRC-0039`: [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
 
-## شرط الإتقان القابل للقياس
+## شرط الإتقان القابل للقياس (`Hunting-First`)
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) تمييز `Horizontal` و`Vertical` و`Cross-Tenant` مع مثال لكل منها، (2) تصميم مصفوفة تفويض آمنة لحسابين تجريبيين على مسار متداخل، (3) شرح لماذا لا يعالج `UUID` ثغرة `IDOR`، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس إذا استطعت: **(1)** تشغيل **`Autorize`** أو مصفوفة تفويض يدوية على `LAB-003`/`LAB-017` وإثبات خلل `IDOR/BOLA` فعلي بين `user_a` و`user_b`، **(2)** التقاط زوج طلب/استجابة `HTTP` خام منقّح، **(3)** اجتياز تحدي [TeamDesk-Noisy](../../../03_assessments/practical/G-L1_NOISY_TeamDesk.md) دون إنذار كاذب، و**(4)** تحقيق `>= 4/5` في [self-check.md](self-check.md). *(توصية الإصلاح بونص اختياري).*

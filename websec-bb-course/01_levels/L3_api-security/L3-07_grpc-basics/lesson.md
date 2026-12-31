@@ -78,14 +78,45 @@ flowchart LR
 - **في مراجعة الكود (`CAP-01`):** ابحث في ملفات `.proto` والـ `Server Setup` عن: `add_insecure_port`, `insecure`, `enable_reflection`, `UnaryInterceptor` دون `StreamInterceptor`, `max_receive_message_length`, والاستعلامات الخام التي تستخدم حقول `string` القادمة من `req`.
 - **ملاحظة للأدوات:** يحتاج فحص `gRPC` في المختبرات المحلية أداة تفهم `Protobuf`/`HTTP/2` (مثل `grpcurl` مع ملف `.proto` أو دعم `gRPC` في `Burp Suite`). **ممنوع** استهداف منافذ `gRPC` خارج `Scope`.
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وأوامر **`grpcurl`** (`LAB-018`)
 
-1. راجع وثائق `gRPC` الرسمية (`SRC-0015`) وورقة `OWASP gRPC Security Cheat Sheet` (`SRC-0052`).
-2. اقرأ ملف `.proto` بسيطًا في [exercises.md](exercises.md) واستخرج قائمة فحص من 5 بنود تغطي `TLS`, `Reflection`, `Interceptors`, `Bounds`, و`Parameterized Queries`.
+1. **استطلاع `gRPC` السريع عبر `grpcurl` (داخل `Scope` المصرح به أو بيئة `Docker` محلية فقط!):**
+
+```bash
+# 1) فحص هل Server Reflection مفعّلة وسرد الخدمات المتاحة:
+grpcurl -plaintext 127.0.0.1:50051 list
+# مع TLS في بيئة مصرح بها:
+grpcurl target.invalid:443 list
+
+# 2) استعراض توقيع خدمة وحقول الرسائل كاملة (بصمات حقول إدارية/داخلية!):
+grpcurl -plaintext 127.0.0.1:50051 describe myapp.UserService
+grpcurl -plaintext 127.0.0.1:50051 describe myapp.UpdateUserRequest
+
+# 3) استدعاء RPC مباشرةً مع metadata (Bearer Token) لفحص BOLA / BFLA:
+grpcurl -plaintext \
+  -H "authorization: Bearer <USER_A_REDACTED>" \
+  -d '{"user_id": 1002}' \
+  127.0.0.1:50051 myapp.UserService/GetUser
+```
+
+*(عند تعطيل `Reflection`، يمكن استخراج مخطط `.proto` من تطبيق `Android APK` عبر `jadx` أو حزم `JS` لعملاء `gRPC-Web` عبر إضافة `protobuf-decoder` / `Burp gRPC` أو `blackboxprotobuf`!)*
+
+2. **مواطن خلل عالية القيمة في `gRPC` و`gRPC-Web`:**
+   - **تباين `gRPC-Web` Proxy (`Envoy` / `Nginx`):** قد تتحقق البوابة من `Origin` أو `CORS` لمسارات `REST` وتغفل **`application/grpc-web+proto`** أو **`application/grpc-web-text`**! اختبر إرسال `Origin: https://evil.invalid` مع `Cookies` و`Content-Type: application/grpc-web-text` في `Repeater`.
+   - **حقول `Protobuf` الخفية أو غير المعروضة في الواجهة (`Mass Assignment` في `.proto`):** عند استعراض `describe`, راقب حقولًا مثل `bool is_admin = 7;` أو `string role = 8;` أو `int32 tenant_id = 9;` غير المستخدمة في تطبيق الويب ولكنها موجودة في رسالة `UpdateUserRequest` وتقبلها دالة `RPC` الخلفية!
+   - **فحص `Streaming RPCs` مقابل `Unary RPCs`:** بعد التأكد أن `Unary` يرفض رمز `user_b` أو الرمز المنتهي، أرسل نفس `metadata` إلى نقطة `Server/Bidirectional Stream`؛ كثيرًا ما يُنسى ربط **`StreamInterceptor`** في إعداد الخادم!
+   - **حقن داخل حقول `string`:** لأن `Protobuf` يفرض الأنواع فقط، جرّب مجسّات آمنة (`'`, `../`, `OOB URL`) داخل حقول `string` على بيئة محلية؛ ولا تفترض أن `int32`/`string` تحمي من `SQLi` أو `Path Traversal` أو `SSRF`.
+3. **ضابط `Triage`:** تفعيل **`Server Reflection`** وحده على `API` عمومية يشبه `GraphQL Introspection` (`Informative/Low` ما لم يُقترن بكشف خدمة داخلية/إدارية أو `RPC` غير محمية بـ `AuthN`/`AuthZ`!).
+4. **قائمة الصيّاد السريعة (`60-Second Checklist`) عند ظهور `gRPC` في هدف `Bug Bounty`:**
+   - **خطوة 1:** حدد هل الواجهة **`gRPC` خام (`application/grpc`)** أم **`gRPC-Web` (`application/grpc-web-text`)** من تبويب `HTTP History` في `Burp` (أغلب تطبيقات المتصفح تستخدم `gRPC-Web` ويسهل اعتراضها وتفكيكها!).
+   - **خطوة 2:** افحص إن كان **`Envoy` / `API Gateway`** يضيف رؤوسًا مثل `x-user-id` أو `x-grpc-internal` داخليًا — اختبر إرسالها يدويًا من الخارج (`Header Spoofing`) إن لم تحذفها البوابة!
+   - **خطوة 3:** قارن كل `RPC` بين حسابين تجريبيين (`user_a`/`user_b`) مع إيلاء الأولوية لنقاط **`Stream`**, **`Admin`**, و**`Update`**, وتأكد من حفظ أمر `grpcurl` كاملًا (منقّح التوكن) مع الاستجابة الخام في تقريرك!
 
 ## المختبر ورابطه وطريقة تشغيله
 
-- **المختبر المرتبط:** `LAB-018` (تمارين معمارية ومراجعة ملفات `.proto` وإعدادات `gRPC` وفق `SRC-0015` و`SRC-0052`). ستُستكمَل ملفات الـ `brief` الخاصة به في مرحلة `P5`.
+## المختبر ورابطه وطريقة تشغيله
+
+- **المختبر المرتبط:** [LAB-018](../../../02_labs/remote/LAB-018/brief.md) (تمارين `API Testing` على `PortSwigger` + مراجعة ملفات `.proto` وتجربة `grpcurl` محليًا وفق `SRC-0015` و`SRC-0052`).
 
 ## التمارين
 
@@ -112,4 +143,4 @@ flowchart LR
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) مقارنة `REST` و`GraphQL` و`gRPC` في 4 أبعاد، (2) تشخيص 4 أخطاء في إعداد خادم `gRPC` غير مألوف، (3) شرح فرق `Unary` عن `Stream Interceptor`، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) تنفيذ أوامر `grpcurl` (`list`, `describe`, استدعاء مع `-H "authorization: Bearer ..."`) أو تشريح مخرجاتها على ملف `.proto` محلي وفق [LAB-018](../../../02_labs/remote/LAB-018/brief.md)، (2) رصد أربع نقاط فحص (`Reflection`, `Unary vs Stream Interceptor`, `gRPC-Web CORS/AuthZ`, وحقول `Protobuf` الخفية مثل `role`/`tenant_id`)، (3) كتابة تقرير موجز يتجنب تضخيم `Reflection` وحدها *(ضوابط `TLS/mTLS/Deadlines` إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

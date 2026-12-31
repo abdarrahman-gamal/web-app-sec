@@ -1,38 +1,30 @@
 ---
 id: LAB-008
-title: PortSwigger CSRF, CORS, Clickjacking, and Open Redirect Labs
+title: PortSwigger CSRF, CORS, and Clickjacking Labs
 level: 1
 module: MOD-03
 prereqs: [LSN-024, LSN-025, LSN-026, LSN-027, LSN-046]
-concepts: [csrf, cors, clickjacking, open-redirect]
+concepts: [csrf, cors, clickjacking, exploit-server]
 labs: [LAB-008]
 assessment: ASM-002
-sources: [SRC-0034, SRC-0035, SRC-0036, SRC-0037, SRC-0063]
+sources: [SRC-0019, SRC-0034, SRC-0035, SRC-0036, SRC-0063]
 status: complete
-verified: 2026-12-30
+verified: 2026-12-31
 ---
 
-# موجز المختبر البعيد `LAB-008` — PortSwigger CSRF, CORS, Clickjacking, and Open Redirect Labs
+# مختبر `LAB-008` — `CSRF` و`CORS` و`Clickjacking`
 
-## المنصة والوصول والتكلفة
-- **المنصة:** PortSwigger Web Security Academy (مجاني بحساب).
-- **الرابط الرسمي:** [https://portswigger.net/web-security/all-materials](https://portswigger.net/web-security/all-materials).
-- **البديل الداخلي عند تعطل المنصة:** الشرح المعماري المستقل والتمارين التطبيقية في الدروس `LSN-024, LSN-025, LSN-026, LSN-027, LSN-046`.
+## الأدوات المطلوبة
+`Burp Repeater` · `Exploit Server` المرفق بكل مختبر `PortSwigger` · `Generate CSRF PoC` (في `Pro`) أو قالب `HTML` يدوي.
 
-## المهارة المستهدفة
-تقييم ضوابط ثقة المتصفح عبر الأصول والتمييز بين الملاحظات الحقيقية والشكلية.
+## المختبرات الإلزامية المحددة
+1. **[CSRF vulnerability with no defenses](https://portswigger.net/web-security/csrf/lab-no-defenses)** — بناء نموذج `HTML` ذاتي الإرسال.
+2. **[CSRF where token validation depends on request method](https://portswigger.net/web-security/csrf/lab-token-validation-depends-on-request-method)** — تحويل `POST` إلى `GET`.
+3. **[CORS vulnerability with basic origin reflection](https://portswigger.net/web-security/cors/lab-basic-origin-reflection-attack)** — قراءة مفتاح `API` عبر `fetch(..., {credentials:'include'})`.
+4. **[CORS vulnerability with trusted null origin](https://portswigger.net/web-security/cors/lab-null-origin-whitelisted-attack)** — إرسال طلب من `<iframe sandbox="allow-scripts">` يرسل `Origin: null`.
+5. **[Basic clickjacking with CSRF token protection](https://portswigger.net/web-security/clickjacking/lab-basic-csrf-protected)** — طبقة `iframe` شفافة فوق زر تمويه.
 
-## المتطلبات
-- حساب مجاني على المنصة عند اللزوم (لا يتطلب بطاقة بنكية للمحتوى المجاني).
-- متصفح بحث معزول (`LSN-009`) وأداة `Proxy` محلية (`Burp Suite` أو `Caido`).
-- **ضابط السلامة:** اختبر فقط داخل بيئة المختبر المولّدة لك في المنصة؛ يُمنع توجيه أي تجربة نحو أنظمة خارجية.
+*(فهرس إضافي: [CSRF](https://portswigger.net/web-security/csrf) · [CORS](https://portswigger.net/web-security/cors) · [Clickjacking](https://portswigger.net/web-security/clickjacking))*
 
-## المهام
-1. راجع الدرس المرتبط وأكمل الشرح النظري والمخططات قبل فتح المختبر.
-2. أنشئ جلسة مختبر معزولة وسجّل `Baseline` لكل طلب رئيسي قبل التعديل.
-3. طبّق التحقق الآمن وحدّد السبب الجذري (`Root Cause`) والشروط المسبقة والإصلاح المعماري.
-4. وثّق ملاحظة موجزة داخل [finding-note.md](../../../08_templates/finding-note.md) أو حل التقييم المرتبط `ASM-002`.
-
-## المخرجات المطلوبة وشرط النجاح
-- **المخرجات:** ملاحظة `Root Cause` + خطوات إعادة إنتاج آمنة ومنقحة + توصية `Remediation`.
-- **شرط النجاح:** شرح **لماذا** ظهر الخلل و**كيف** يمنعه الإصلاح الجذري، وليس الاكتفاء باجتياز شارة المختبر.
+## شرط النجاح (`Hunting-First`)
+- **حل المختبرات الخمسة فعليًا** (`Solved`) + حفظ `PoC HTML` + زوج `HTTP` خام يثبت `ACAO` أو غياب `CSRF token`.

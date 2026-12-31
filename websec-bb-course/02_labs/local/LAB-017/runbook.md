@@ -8,13 +8,14 @@ concepts: [vampi, bola, bfla, rate-limiting, api-auth]
 labs: [LAB-017]
 assessment: ASM-004
 sources: [SRC-0027, SRC-0048, SRC-0067]
-status: blocked
-verified: 2026-12-30
+status: manual_pull_required
+verified: 2026-12-31
 ---
 
 # دليل تشغيل المختبر المحلي `LAB-017` — VAmPI Local REST API Lab
 
-> **الحالة الحالية (`blocked` — `GAP-001`):** تعذّر تشغيل `docker compose up -d` آليًا لأن محرك `Docker Desktop` متوقف في بيئة البناء (`EV-003`). لم تُختلَق أي `image digests`. شغّل `Docker Desktop` واتبع الخطوات أدناه.
+> **الحالة الحالية (`manual_pull_required` — `GAP-001`):** يعمل `Docker Desktop` (`Server 28.4.0`) واجتاز `docker-compose.yml` فحص الصياغة (`EV-014`). لم تُسحب الصورة تلقائيًا — اسحبها يدويًا وفق الخطوات أدناه.
+> **تنبيه `verify.sh`:** يفحص المنفذ `5000` فقط؛ استخدم فحص `OpenAPI` والـ `API` الفعلي أدناه للتأكد من عمل التطبيق المصاب.
 
 ## المهارة المستهدفة
 اختبار تدفقات BOLA وBFLA وحدود المعدل ومخططات مصادقة API على خادم Flask خفيف.
@@ -31,8 +32,9 @@ verified: 2026-12-30
    أضف `@sha256:...` الفعلي إلى `image:` داخل [docker-compose.yml](docker-compose.yml).
 2. **التحقق من التكوين والتشغيل:**
    `docker compose config && docker compose up -d`
-3. **التحقق من الجهوزية:**
-   `bash verify.sh` (يجب أن يستجيب `http://127.0.0.1:5000`).
+3. **التحقق من الجهوزية + فحص `VAmPI` الوظيفي:**
+   - `bash verify.sh` (يتحقق من المنفذ `127.0.0.1:5000` فقط).
+   - فحص `createdb` و`API`: `curl -s http://127.0.0.1:5000/createdb` ثم `curl -s http://127.0.0.1:5000/users/v1 | head -c 300` (يجب أن يعيد قائمة مستخدمي الاختبار JSON).
 4. **الإيقاف وإعادة الضبط:**
    `bash reset.sh` أو `docker compose down -v`.
 

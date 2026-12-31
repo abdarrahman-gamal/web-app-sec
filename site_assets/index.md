@@ -106,7 +106,7 @@ hide:
 
 -   **`L6` — مشاريع التخرج (`CAP-01..03`)**
 
-    مراجعة كود مصدري + هدف `RelayDesk` المحلي (`12` عيبًا معماريًا) + برنامج `VDP`/مصرح به حي.
+    مراجعة كود مصدري + هدف `RelayDesk` المحلي (`12` مكوّنًا / `≥ 10` عائلات / سلسلة عيبَين) + `CAP-03` (`1 برنامج، 2 ميزة، 30+ ساعة، ≥ 1 خلل حي مقبول`).
 
     [:octicons-arrow-left-24: دخول `L6`](websec-bb-course/01_levels/L6_capstones/_module.md)
 
@@ -115,6 +115,38 @@ hide:
     سجل المختبرات (`20` مختبرًا)، القوالب الستة الجاهزة، ودليل البحث المقارن لـ `24` قناة يوتيوب عربية وإنجليزية.
 
     [:octicons-arrow-left-24: سجل المختبرات](websec-bb-course/02_labs/registry.md) · [:octicons-arrow-left-24: دليل يوتيوب](youtube-guide.md)
+
+</div>
+
+---
+
+## ركائز الصيد الحقيقي المضافة (`Hunting-First`)
+
+<div class="grid cards" markdown>
+
+-   **التخصصات الـ 12 وحالات الحافة**
+
+    الباحث المتوسط يخسر أمام المتخصص في شريحة واحدة ضيّقة يعرف كل `edge case` فيها أعمق من 99% من المنافسين.
+
+    [:octicons-arrow-left-24: اختر شريحتك](websec-bb-course/07_reference/specializations-and-edge-cases.md)
+
+-   **`2026 Real-World Stack`**
+
+    `Next.js/RSC`, `CVE-2025-29927`, `GraphQL Federation`, `SCIM`, `Passkeys`, `Edge`, و`AI/RAG/MCP`.
+
+    [:octicons-arrow-left-24: ادخل الوحدة](websec-bb-course/06_modern-stack-2026/README.md)
+
+-   **مختبرات «عقلية الباني» وأدوات الصيد**
+
+    4 مشاريع `Build → Attack → Fix` + دليل `Autorize`, `Turbo Intruder`, `Param Miner`, `Collaborator`, و`subfinder → httpx → nuclei`.
+
+    [:octicons-arrow-left-24: الباني](websec-bb-course/02_labs/builder-labs/README.md) · [:octicons-arrow-left-24: Playbook الأدوات](websec-bb-course/07_reference/cheatsheets/hunting-toolkit-playbook.md)
+
+-   **مكتبة 54 تقريرًا + المجتمعات البشرية**
+
+    أنماط حقيقية من `HackerOne Hacktivity`، أمثلة ردود `Triage`، وتحدي `TeamDesk-Noisy` ضد الإنذارات الكاذبة.
+
+    [:octicons-arrow-left-24: التقارير](websec-bb-course/07_reference/disclosed-reports-library.md) · [:octicons-arrow-left-24: المجتمعات](websec-bb-course/06_recon-and-bb/communities-and-peer-review.md) · [:octicons-arrow-left-24: TeamDesk-Noisy](websec-bb-course/03_assessments/practical/G-L1_NOISY_TeamDesk.md)
 
 </div>
 

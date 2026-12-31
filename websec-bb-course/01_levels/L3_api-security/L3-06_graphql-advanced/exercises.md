@@ -32,4 +32,6 @@ verified: 2026-12-30
 
 ## المستوى 4 — تمرين مركّب وتطبيق على هدف غير مألوف (`Composite & Unfamiliar Target`)
 
-منصة تداول تعليمية توفر `POST /graphql` مع `Subscriptions` فوق `wss://`، ورفع ملفات مستندات التحقق عبر `GraphQL Multipart Mutation`. صمّم خطة تأمين شاملة من 5 بنود تغطي: `Query Cost`, `Subscriptions`, رفع الملفات، `CSRF`, و`AuthZ` في `Resolvers`.
+منصة تداول تعليمية توفر `POST /graphql` مع `Subscriptions` فوق `wss://`، ورفع ملفات مستندات التحقق عبر `GraphQL Multipart Mutation`.
+1. اكتب 3 حمولات استكشاف خام (`Array Batching`, `Alias Batching`, و`Subscription` JSON فوق `WebSocket` لمحاولة اشتراك بقناة `user_b`) واختبر إن كان `APQ` يقبل استعلامًا حرًا.
+2. **المهمة العملية (`Hunting-First`):** باستخدام **`InQL`** حلّ مختبر **`Bypassing GraphQL brute force protections`** أو **`Accidental exposure of private GraphQL fields`** في `PortSwigger GraphQL` (`SRC-0071`) واحفظ الطلب الخام + ملخص `Triage` *(خطة `Query Cost` إضافة اختيارية +1)*.

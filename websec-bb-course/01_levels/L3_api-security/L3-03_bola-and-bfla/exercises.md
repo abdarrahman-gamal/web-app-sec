@@ -45,4 +45,6 @@ def bulk_delete():
 
 ## المستوى 4 — تمرين مركّب وتطبيق على هدف غير مألوف (`Composite & Unfamiliar Target`)
 
-أمامك تطبيق `API` لإدارة موارد بشرية يضم أدوار: `Employee`, `Manager`, `HR_Admin`. المسارات: `GET /api/employees/{id}`، `PUT /api/employees/{id}/salary`، و`POST /api/reports/export`. صمّم مصفوفة تفويض كاملة (الأدوار × المسارات) توضح الاستجابة المتوقعة الآمنة، مع ضابط يمنع `BOLA` و`BFLA` و`BOPLA`.
+أمامك تطبيق `API` لإدارة موارد بشرية يضم أدوار: `Employee`, `Manager`, `HR_Admin`. المسارات: `GET /api/employees/{id}`، `PUT /api/employees/{id}/salary`، و`POST /api/reports/export`.
+1. ابنِ مصفوفة تفويض `(Role × Method × Object)` واكتب **3 طلبات اختبار خام** (`Create/Attach`, `Bulk Array`, `Nested Org/Item`) بين حسابين تجريبيين.
+2. **المهمة العملية (`Hunting-First`):** اضبط **`Autorize`** مع **`Enforcement Detector`** على `VAmPI`/`crAPI` (أو تطبيق محلي من `Builder Labs`) وأثبت ثغرة `BOLA`/`BFLA` واحدة بطلبي `user_a`/`user_b` الخامين + ملخص `Triage` موجز *(ضوابط التصميم إضافة اختيارية +1)*.

@@ -93,7 +93,7 @@ flowchart TD
 
 ## المختبر ورابطه وطريقة تشغيله
 
-طبّق مهارة كتابة التقرير ضمن [`LAB-020`](../../../02_labs/registry.md) وقالب [report.md](../../../08_templates/report.md) وملاحظات [finding-note.md](../../../08_templates/finding-note.md).
+طبّق مهارة كتابة التقرير ضمن [`LAB-020`](../../../02_labs/registry.md) وقالب [report.md](../../../08_templates/report.md) (يضم أمثلة ردود **`Triage`** الواقعية) ومكتبة الـ **`54` تقريرًا مفصحًا عنه** في [disclosed-reports-library.md](../../../07_reference/disclosed-reports-library.md)، ثم اعرض مسودتك المنقّحة (لمختبر محلي فقط!) في أحد المجتمعات الموثقة في [communities-and-peer-review.md](../../../06_recon-and-bb/communities-and-peer-review.md).
 
 ## تمارين
 

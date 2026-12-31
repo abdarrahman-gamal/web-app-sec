@@ -76,14 +76,42 @@ flowchart TD
 - **في مراجعة الكود (`CAP-01`):** ابحث عن `X-Forwarded-For`, `limit`, `page_size`, `timeout`, ومكتبات `limiter` للتأكد من وجود مخزن مشترك وسقوف ثابتة.
 - **في برامج `Bug Bounty`:** **ممنوع إطلاقًا** تنفيذ اختبارات حمل أو `DoS` أو إرسال مئات رسائل `SMS`/`Email` حقيقية (تلك تكلفة مالية وإزعاج مباشر لمستخدمين آخرين!). اختبر بعينة صغيرة محدودة جدًا (على حسابك التجريبي فقط) وراجع `ROE` لمعرفة ما إذا كان غياب `Rate Limit` مستثنى أصلًا أم مقبولًا.
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وقائمة تجاوز `Rate Limit` (`LAB-017` / `PortSwigger`)
 
-1. راجع بند `API4:2023` في `OWASP API Security Top 10` (`SRC-0027`).
-2. اكتب دالة `sanitize_pagination(limit, offset)` في `Python` تفرض قيمًا موجبة وسقفًا أقصى `100`.
+1. **مصفوفة تجاوز حدود المعدل القياسية (اختبرها بعينة صغيرة غير مزعجة على حسابك التجريبي/المختبر فقط!):**
+
+| التقنية | مثال `HTTP` خام في `Repeater` / `Turbo Intruder` | لماذا تنجح أحيانًا؟ |
+|---|---|---|
+| **تزييف رؤوس `IP`** | `X-Forwarded-For: 1.2.3.4` · `X-Originating-IP` · `X-Real-IP` · `True-Client-IP` · `Forwarded: for=1.2.3.4` | تطبيق الحد على رأس غير موثوق بدل اتصال الـ `Socket` الحقيقي |
+| **تطبيع المسار (`Path Normalization`)** | `/api/otp/` أو `/api//otp` أو `/api/OTP` أو `/api/otp.json` أو `/api/otp?x=1` | تطابق قاعدة `WAF`/البوابة حرفيًا مع مسار واحد بينما يمرر `Router` الكل لنفس الدالة |
+| **تباين العميل (`Web` مقابل `Mobile/v1`)** | إرسال نفس العملية عبر `/api/v1/...` أو نقطة تطبيق `iOS`/`Android` | تطبيق الحد على واجهة الويب فقط ونسيان مسار الجوال أو الإصدار القديم! |
+| **شرائح `IPv6` أو تبديل الحالة** | تغيّر العنوان ضمن `/64` (أو تبديل `Trailing Space` في البريد/المستخدم) | حساب العداد بالبريد حرفيًا دون `trim()/lower()` |
+| **سباق متوازٍ (`Race` / `Single-Packet`)** | إرسال `10` محاولات `OTP` متزامنة بـ **`Turbo Intruder`** أو `Send group in parallel` | قراءة العداد `attempts < 5` قبل تحديثه الذري في قاعدة البيانات! |
+| **تضخيم `GraphQL Aliases`** | `a1: verifyOtp(...), a2: verifyOtp(...), ...` في طلب `POST` واحد | `Rate Limit` يحسب عدد طلبات `HTTP` لا عدد العمليات بداخلها (`LSN-054`) |
+
+2. **مثال رأس `HTTP` خام لفحص `X-Forwarded-For` على مختبر `PortSwigger` (`Password brute-force protection bypass via IP header`):**
+
+```http
+POST /login HTTP/1.1
+Host: LAB_HOST.web-security-academy.net
+X-Forwarded-For: 127.0.0.1
+Content-Type: application/x-www-form-urlencoded
+
+username=carlos&password=wrongpassword
+```
+
+3. **تقارير `HackerOne` حقيقية لدراسة الأثر المقبول:** [Courier #1067533](https://hackerone.com/reports/1067533) (`X-Forwarded-For` لتجاوز `Rate Limit`) · [Slack #165727](https://hackerone.com/reports/165727) (`iOS API` بلا حد معدل مماثل لـ `Web`) · [Algolia #128777](https://hackerone.com/reports/128777) (تجاوز حد `OTP`/مصادقة) · [Smule #903363](https://hackerone.com/reports/903363) (تخمين `OTP` لغياب حد فعلي).
+4. **تنبيه عملي:** قبل أي فحص في برنامج حي، اقرأ قسم **`Out of Scope` / `Core Ineligible Findings`**. إذا استثنى البرنامج `Missing Rate Limiting` و`SMS Bombing`، فلا تُرسل تقارير عنه؛ وجّه وقتك نحو **`OTP` 4–6 أرقام على حسابك التجريبي فقط** أو **`Race Condition`** على الرصيد/القسائم (`LSN-035`)!
+5. **قائمة الصيّاد السريعة (`60-Second Checklist`) لفرز `Rate Limit` في 3 دقائق:**
+   - **الخطوة 1:** أرسل `6–8` محاولات خاطئة فقط على **حسابك التجريبي** في `OTP` أو `Reset Password`؛ لا تتجاوز `15` طلبًا إذا لم يظهر `429`!
+   - **الخطوة 2:** إذا ظهر `429`, غيّر متغيرًا واحدًا فقط في كل تجربة: أضف `X-Forwarded-For: 1.2.3.4` ← أضف مسافة أو غيّر حالة الحرف في البريد ← جرّب مسار `/api/v1/` أو نهاية `.json` ← جرّب `Send group in parallel` بـ `5` طلبات.
+   - **الخطوة 3:** إن تمكنت من تنفيذ `10` محاولات ناجحة دون حظر فعلي على `OTP` قصير `4` أرقام أو `2FA`، احسب احتمال النجاح رياضيًا (`10000` احتمال) وأرفقه مع لقطات `429` التي جرى تجاوزها دون لمس حساب أي مستخدم حقيقي!
 
 ## المختبر ورابطه وطريقة تشغيله
 
-- **المختبر المرتبط:** `LAB-017` (`VAmPI`, `SRC-0067` و`crAPI`, `SRC-0066` — محلي عبر `Docker`، `blocked` مؤقتًا وفق `GAP-001`).
+## المختبر ورابطه وطريقة تشغيله
+
+- **المختبر المرتبط:** `LAB-017` (`VAmPI`, `SRC-0067` و`crAPI`, `SRC-0066` — محلي عبر `Docker`، `manual_pull_required` وفق `GAP-001`).
 
 ## التمارين
 
@@ -110,4 +138,4 @@ flowchart TD
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) تسمية أبعاد `API4:2023` الأربعة، (2) شرح فشل `X-Forwarded-For` والعداد المحلي في الذاكرة، (3) كتابة دالة `Pagination` آمنة، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) حلّ مختبر تجاوز حد المحاولات في `PortSwigger Authentication` (باستخدام `X-Forwarded-For` أو تجميع `JSON`/مسارات) وحفظ الطلب الخام في `Repeater`/`Turbo Intruder`، (2) تطبيق مصفوفة التجاوز الست (`IP Headers`, `Path Normalization`, `Mobile/v1`, `Trim/Case`, `Single-Packet Race`, `GraphQL Aliases`)، (3) كتابة تقرير موجز يثبت أثرًا فعليًا دون `DoS` *(دالة `Pagination` الآمنة إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

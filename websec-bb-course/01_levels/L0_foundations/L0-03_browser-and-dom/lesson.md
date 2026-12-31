@@ -148,7 +148,7 @@ flowchart TD
 ## مصادر مرجعية محققة
 
 - `SRC-0018`: [MDN — Same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy) (المرجع الأساسي لعزل النوافذ والمستندات).
-- `SRC-0022`: [MDN — Window.postMessage()](http://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage) (آلية التراسل المنضبطة عبر الأصول).
+- `SRC-0022`: [MDN — Window.postMessage()](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage) (آلية التراسل المنضبطة عبر الأصول).
 - `SRC-0021`: [MDN — Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) (تقييد مصادر الموارد وتقليل مخاطر `DOM`).
 
 ## شرط الإتقان القابل للقياس

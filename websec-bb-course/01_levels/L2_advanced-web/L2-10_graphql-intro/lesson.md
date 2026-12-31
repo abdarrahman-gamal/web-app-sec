@@ -81,14 +81,51 @@ flowchart LR
 - في مختبر **`DVGA`** (`LAB-013`) أو **`PortSwigger GraphQL`**، راجع كيف تُكشف العلاقات المتداخلة وكيف يفحص كل `Resolver` التفويض.
 - **ضابط سلامة:** لا تختبر هجمات عمق/تجميع عالية التكلفة تُبطئ خادم الإنتاج (`DoS`)!
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية والاستعلامات الخام (`LAB-013` / `PortSwigger GraphQL`)
 
-1. أكمل الدروس التمهيدية لقسم `GraphQL` في `PortSwigger Academy` (`SRC-0071`).
-2. عند تشغيل `Docker Desktop` لاحقًا، شغّل `DVGA` محليًا (`LAB-013`) واستعرض الفرق بين حماية `Introspection` وحماية `Resolvers`.
+1. **استعلام `Introspection` القياسي + مسبار `Field Suggestions` (عند تعطيل `Introspection`):**
+
+```http
+POST /graphql HTTP/1.1
+Host: lab.web-security-academy.net
+Content-Type: application/json
+
+{"query":"{ __schema { queryType { name } mutationType { name } types { name fields { name args { name type { name } } } } } }"}
+```
+
+وعند تعطيل `__schema`، اختبر اسمًا قريبًا بخطأ إملائي لاستنباط الحقول المخفية عبر رسالة الخطأ (`Did you mean ...?` — يدعم **`Clairvoyance`** أو **`InQL`** استخراج المخطط آليًا من هذا!):
+
+```http
+POST /graphql HTTP/1.1
+Host: lab.web-security-academy.net
+Content-Type: application/json
+
+{"query":"{ __typenam }"}
+```
+
+2. **تجاوز `Content-Type` / `GET CSRF` على `Mutation` حساسة:**
+
+```http
+# اختبار قبول Mutation عبر GET (يحقق شروط CSRF إذا استُخدمت كوكيز جلسة!):
+GET /graphql?query=mutation{changeEmail(input:{email:"canary@lab.invalid"}){email}} HTTP/1.1
+Host: lab.web-security-academy.net
+Cookie: session=LAB_SESSION
+```
+
+وكذلك جرّب `POST` مع `Content-Type: application/x-www-form-urlencoded` وجسم `query=mutation{...}` إذا رفض الخادم `GET` لكنه لم يرفض نماذج الـ `HTML`!
+3. **سير العمل بالأدوات (`InQL` + `DVGA` + `PortSwigger`):**
+   - ثبّت إضافة **`InQL`** في `Burp Suite` (من `BApp Store`): وجّهها نحو `/graphql` لتوليد كل قوالب `Query`/`Mutation` وإرسالها لـ `Repeater` دون كتابة `JSON` يدويًا.
+   - حلّ مختبرات `PortSwigger GraphQL` (`SRC-0071`): `Accessing private GraphQL posts` ← `Accidental exposure of private GraphQL fields` ← `Finding a hidden GraphQL endpoint` ← `Bypassing GraphQL brute force protections` (باستخدام `Aliases`: `alias1: login(...), alias2: login(...)`!) ← `Performing CSRF exploits over GraphQL`.
+   - لاحقًا بعد تشغيل `DVGA` محليًا (`LAB-013`, `manual_pull_required`)، طبّق `BOLA` و`SQLi` و`Command Injection` داخل وسائط `GraphQL`.
+4. **تقارير `HackerOne` حقيقية لدراسة النمط:** [HackerOne #489146](https://hackerone.com/reports/489146) (كشف بيانات/تسريب عبر `GraphQL`) · [Uber #1116387](https://hackerone.com/reports/1116387) (خلل `GraphQL` / كشف صلاحيات). تذكّر دائمًا: **`Introspection` مفعّلة وحدها = `Informative`** ما لم تسحب خلفها حقولًا غير مصرح بها أو `Mutation` خطرة!
+5. **قائمة الصيّاد السريعة (`60-Second Checklist`) على أي نقطة `/graphql`:**
+   - **اكتشاف المسار الخفي:** اختبر `/graphql`, `/api/graphql`, `/v1/graphql`, `/query`, `/gql` وراقب ملفات `JS` بحثًا عن `operationName` أو `gql`.
+   - **مقارنة الحقول بين الدورين:** أرسل نفس استعلام `node(id: "GLOBAL_ID_B")` (لاحظ كثيرًا ما يكون `GLOBAL_ID` مجرد `Base64` مثل `User:1002` — فكّه في `Inspector` لاختبار `BOLA` فورًا!) بحساب `user_a` ثم بحساب `user_b` وبلا مصادقة.
+   - **تذكّر `Mutation` على مستوى الكائن المتداخل:** حتى لو كان `user(id: 2)` مرفوضًا في الجذر، قد يسمح `posts { author { email apiToken } }` أو `organization { members { inviteToken } }` بعبور علاقة غير محمية — وهذا ما يخلق ثغرات **`High/Critical`** تتجاهلها أدوات الفحص السطحي!
 
 ## المختبر ورابطه وطريقة تشغيله
 
-- **المختبر المرتبط:** `LAB-013` (`DVGA`, `SRC-0068` — محلي عبر `Docker`، حالته `blocked` مؤقتًا وفق `GAP-001`) مع `PortSwigger GraphQL` (`SRC-0071` — متاح مجانًا عن بُعد).
+- **المختبر المرتبط:** `LAB-013` (`DVGA`, `SRC-0068` — محلي عبر `Docker`، حالته `manual_pull_required` وفق `GAP-001`) مع `PortSwigger GraphQL` (`SRC-0071` — متاح مجانًا عن بُعد).
 
 ## التمارين
 
@@ -116,4 +153,4 @@ flowchart LR
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) مقارنة `REST` و`GraphQL` في 4 أبعاد، (2) شرح لماذا يفشل `Rate Limit` على مستوى `HTTP` وحده أمام `Aliases`/`Batching`، (3) تقييم `Introspection` بصدق دون تضخيم، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) حلّ مختبرين على الأقل من **`PortSwigger GraphQL`** (`SRC-0071`) مثل `Aliases brute force bypass` و`GraphQL CSRF` (`Solved`) وحفظ طلبات `JSON`/`GET` الخام، (2) استنباط الحقول عبر `Introspection` أو `Field Suggestions` دون تضخيم `Introspection` منفردة، (3) توثيق تقرير موجز يميّز بين `200 OK` و`"errors"` *(إصلاحات `Depth/Cost` إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

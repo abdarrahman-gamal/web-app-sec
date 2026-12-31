@@ -80,14 +80,55 @@ flowchart TD
 - ابنِ جدول **`Role × Method × Object Matrix`** وجرّب كل طريقة (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) مع تغيير **متغير واحد فقط** (`Authorization` أو `id` يخص حسابك التجريبي الآخر).
 - افحص المسارات الجماعية (`bulk`, `batch`, `export`) والمسارات المتداخلة (`orgs/{a}/items/{b}`) ومقارنة `v1` مقابل `v2`.
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية (`Autorize` + `HTTP` خام — `LAB-017` / `LAB-016`)
 
-1. عند تشغيل `Docker Desktop` لاحقًا، طبّق هذا المنهج على **`VAmPI`** (`LAB-017`, `SRC-0067`) و**`OWASP crAPI`** (`LAB-016`, `SRC-0066`).
-2. راجع المقتطف المعيوب في [exercises.md](exercises.md) وصححه لمعالجة `BOLA` و`BFLA` في مسار جماعي.
+1. اسحب **`VAmPI`** (`LAB-017`) و**`crAPI`** (`LAB-016`) يدويًا وفق `runbook.md` الخاص بكل منهما (تذكّر: `verify.sh` يفحص المنفذ فقط؛ تأكد يدويًا من فتح `/users/v1` أو الواجهة!).
+2. **أربعة طلبات `HTTP` خام تكشف أخطر أنماط `BOLA/BFLA` الخفية في `Repeater` (بين حسابيك التجريبيين فقط `user_a` و`user_b`):**
+
+```http
+# 1) Create/Attach IDOR: تمرير معرّف مورد يخص user_b داخل عملية إنشاء يملكها user_a!
+POST /api/v2/reports/share HTTP/1.1
+Host: 127.0.0.1:8888
+Authorization: Bearer <USER_A_REDACTED>
+Content-Type: application/json
+
+{"workspace_id":"WS_OF_A","attachment_id":"FILE_ID_OF_B"}
+
+# 2) مسار جماعي (Bulk Export / Archive) يفحص أول عنصر فقط أو لا يفحص المصفوفة:
+POST /api/v2/invoices/bulk-export HTTP/1.1
+Host: 127.0.0.1:8888
+Authorization: Bearer <USER_A_REDACTED>
+Content-Type: application/json
+
+{"ids":[101, 205]}
+
+# 3) مسار متداخل (Nested Resource) حيث يُفحَص org_id من المسار ولا يُفحَص ربط item_id به!
+GET /api/v2/orgs/ORG_A/items/ITEM_OF_ORG_B HTTP/1.1
+Host: 127.0.0.1:8888
+Authorization: Bearer <USER_A_REDACTED>
+
+# 4) مقارنة PUT/DELETE مع GET (حيث تُنسى BFLA في الطرق المغيرة للحالة!):
+DELETE /api/v2/projects/PROJ_OF_A/members/MEMBER_OF_B HTTP/1.1
+Host: 127.0.0.1:8888
+Authorization: Bearer <USER_A_MEMBER_REDACTED>
+```
+
+3. **ضبط إضافة `Autorize` في `Burp` لتفادي فخ `200 OK`:**
+   - أدخل ترويسة `Authorization: Bearer <USER_B>` في `Autorize` (أو كوكيز `user_b`) مع إبقاء **`Check unauthenticated`** مفعّلًا.
+   - **الفخ القاتل:** تعتمد `Autorize` افتراضيًا على تشابه الطول/الحالة، لكن كثيرًا من الـ `APIs` ترجع **`200 OK`** مع `{"error":"forbidden"}` أو `{"data":[]}`؛ لذلك أضف **`Enforcement Detector`** (مثل `"error":"forbidden"` أو `"Unauthorized"`) وراجع يدويًا كل صف ملوّن بالأحمر (**`Bypassed!`**) أو البرتقالي (**`Is enforced?`**)!
+   - لا تُهمل **معرّفات غير مرقّمة (`UUID` / `hash`)**: لا يمكنك تخمينها، لكن يمكن تسريبها عبر مسار آخر (`comments`, `activity log`, `mentions`, `GraphQL`) ثم تمريرها لـ `BOLA`! راجع **`Multi-Tenant SaaS AuthZ`** في [REF-004](../../../07_reference/specializations-and-edge-cases.md).
+4. **تقارير `HackerOne` حقيقية:** [Shopify #2207248](https://hackerone.com/reports/2207248) (`BillingInvoice GraphQL IDOR`) · [Uber #1116387](https://hackerone.com/reports/1116387) · [Slack #165727](https://hackerone.com/reports/165727) (`iOS API` مقابل `Web`).
+5. **مزلقة `Triage`:** إثبات قراءة مورد عام (`is_public: true`) بحساب `user_b` ليس `BOLA`! تأكد أولًا من إعداد المورد كـ **`Private`** على حساب `user_a` مع حفظ لقطة الإعدادين قبل كتابة التقرير.
+6. **قائمة الصيّاد السريعة (`60-Second Checklist`) لاختراق عزل `Multi-Tenant SaaS`:**
+   - **جرّب أربعة مفاتيح في `Header` و`Query`:** كثير من التطبيقات تثق في `X-Org-Id` أو `X-Tenant-Id` أو `?workspaceId=...` أو `org_id` داخل جسم `JSON` حتى مع وجود `org_id` مختلف في الـ `JWT`!
+   - **ميزة `Clone` / `Export` / `PDF` / `Webhook`:** هي أقل الميزات خضوعًا لمراجعة `AuthZ` مقارنة بـ `GET /resource/{id}`. بدّل معرّف القالب أو التقرير أو الداشبورد بمورد `user_b` عند استدعاء **`POST /reports/clone`** أو **`POST /export/pdf`**!
+   - **حالات سحب الصلاحية (`Revocation`):** اطرد `user_b` من الفريق، ثم أعد إرسال آخر طلب `PUT/GET` محفوظ في `Repeater` — غالبًا يظل الـ `JWT` أو `WebSocket` أو رابط التحميل الموقع يعمل حتى انتهاء صلاحيته!
 
 ## المختبر ورابطه وطريقة تشغيله
 
-- **المختبر المرتبط:** `LAB-017` (`VAmPI`, `SRC-0067` — محلي عبر `Docker`، `blocked` مؤقتًا وفق `GAP-001`) و`PortSwigger API Testing` (`SRC-0070` — متاح مجانًا عن بُعد).
+## المختبر ورابطه وطريقة تشغيله
+
+- **المختبر المرتبط:** `LAB-017` (`VAmPI`, `SRC-0067` — محلي عبر `Docker`، `manual_pull_required` وفق `GAP-001`) و`PortSwigger API Testing` (`SRC-0070` — متاح مجانًا عن بُعد).
 
 ## التمارين
 
@@ -114,4 +155,4 @@ flowchart TD
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) تمييز `BOLA` و`BFLA` و`BOPLA` بأمثلة واضحة، (2) تصميم مصفوفة `(Role × Method × Object)`، (3) إصلاح فجوة تفويض في مسار جماعي `bulk-export`، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) تشغيل **`Autorize`** مع **`Enforcement Detector`** على مختبر `VAmPI`/`crAPI` أو تطبيقك المحلي (`Builder Labs`) وتوثيق ثغرة `BOLA` أو `BFLA` حقيقية بطلبي `user_a`/`user_b` الخامين، (2) فحص الأنماط الأربعة (`Create/Attach`, `Bulk`, `Nested Org/Item`, `PUT/DELETE vs GET`)، (3) كتابة تقرير موجز يثبت خصوصية المورد *(تصميم `Policy Engine` واختبارات التكامل إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

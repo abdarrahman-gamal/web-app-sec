@@ -36,5 +36,5 @@ verified: 2026-12-30
 ## المستوى 4 — تمرين مركّب وتطبيق على هدف غير مألوف (`Composite & Unfamiliar Target`)
 
 منصة تتيح "ربط حساب خارجي" دون إرسال `state`، وعند تسجيل الدخول عبر `OIDC` تطابق المستخدمين بحقل `email` وحده دون التحقق من `email_verified` ولا تخزين `(iss, sub)`.
-1. حدد ثلاث فجوات معمارية مختلفة في هذه المنصة.
-2. صمّم خطة إصلاح متوافقة مع `RFC 9700` و`OIDC Core 1.0`.
+1. حدد ثلاث فرضيات استغلال (`Account Linking CSRF`, `Pre-Account Takeover`, `redirect_uri` + `Open Redirect`) وصِغ طلب `HTTP` أو `HTML PoC` خام لكل منها.
+2. **المهمة العملية (`Hunting-First`):** حلّ مختبر **`Forced OAuth profile linking`** أو **`OAuth account hijacking via redirect_uri`** في [LAB-012](../../../02_labs/remote/LAB-012/brief.md) (`Solved`) واكتب ملخص `Triage` يوضح الأثر (`Account Takeover` لا `Login CSRF` فقط) *(إصلاحات `RFC 9700` إضافة اختيارية +1)*.

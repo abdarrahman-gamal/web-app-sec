@@ -114,7 +114,7 @@ flowchart LR
 
 ## مصادر مرجعية محققة
 
-- `SRC-0023`: [OWASP Top 10:2025](http://owasp.org/Top10/2025).
+- `SRC-0023`: [OWASP Top 10:2025](https://owasp.org/Top10/2025).
 - `SRC-0025`: [OWASP ASVS 5.0.0](https://asvs.owasp.org/).
 - `SRC-0063`: [PortSwigger Web Security Academy](https://portswigger.net/web-security/all-materials) (قسم `Server-side template injection`).
 

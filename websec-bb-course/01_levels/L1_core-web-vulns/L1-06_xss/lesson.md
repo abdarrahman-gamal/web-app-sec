@@ -86,11 +86,20 @@ flowchart TD
 - راجع ترويسة `Content-Security-Policy` لتحديد مدى متانة الدفاع الثانوي (هل تحوي `'unsafe-inline'`؟).
 - **ضابط السلامة:** في مختبرك المحلي (`PortSwigger` أو `Juice Shop`) يمكنك متابعة المنهج التعليمي؛ أما في برامج الإنتاج المصرح بها فالتزم بإثبات آمن وغير مُدمّر دون سرقة جلسات مستخدمين آخرين أو تنفيذ إجراءات ضارة.
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وحمولات التحقق القياسية (`LAB-005` — مختبر معزول فقط)
 
-1. نفّذ المختبرات التمهيدية لـ `Reflected` و`Stored` و`DOM XSS` على `PortSwigger Academy` (`LAB-005`).
-2. خذ 3 سياقات عرض مختلفة وحدد لها نوع الترميز/الدفاع الدقيق.
-3. راجع ملفات `JS` محليًا باستخدام `grep` لرصد `innerHTML` ومقارنتها بمواضع `textContent`.
+1. حلّ مختبرات `Reflected` و`Stored` و`DOM XSS` المحددة في [LAB-005](../../../02_labs/remote/LAB-005/brief.md) (`Solved`).
+2. ابدأ دائمًا بعلامة **`Canary`** آمنة (`websec"'><123`) لتكشف في `View Source`/`DevTools` أي الأحرف انعكست بلا ترميز وما السياق الدقيق:
+
+| السياق | مثال حمولة إثبات تعليمية (في المختبر فقط!) |
+|---|---|
+| `HTML Body` | `<script>alert(1)</script>` أو `<img src=x onerror=alert(document.domain)>` |
+| سمة `HTML` مزدوجة الاقتباس | `"><svg onload=alert(1)>` أو `" autofocus onfocus=alert(1) x="` |
+| رابط `href` / `location` | `javascript:alert(document.domain)` |
+| داخل سلسلة `JavaScript` | `'-alert(1)-'` أو `\';alert(1)//` |
+
+3. افتح **`Burp Browser -> DOM Invader`** لتعقب `Sources → Sinks` تلقائيًا في مختبرات `DOM XSS`!
+4. **تقارير حقيقية:** [HackerOne #398054](https://hackerone.com/reports/398054) (`postMessage DOM XSS`) · [Expedia #1760213](https://hackerone.com/reports/1760213) (`Cache Poisoning Stored XSS`).
 
 ## المختبر ورابطه وطريقة تشغيله
 
@@ -120,6 +129,6 @@ flowchart TD
 - `SRC-0031`: [OWASP DOM based XSS Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet).
 - `SRC-0063`: [PortSwigger Web Security Academy](https://portswigger.net/web-security/all-materials).
 
-## شرط الإتقان القابل للقياس
+## شرط الإتقان القابل للقياس (`Hunting-First`)
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) التمييز بين الأنواع الثلاثة `Reflected`/`Stored`/`DOM`، (2) اختيار الدفاع الدقيق لأربعة سياقات مختلفة منها `href` و`HTML` و`textContent`، (3) تقييم أثر `XSS` بصدق مع وجود `HttpOnly`، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا عند: **(1)** حل مختبرَي `Reflected` و`Stored XSS` المحددين في `LAB-005` (`Solved`)، **(2)** استخدام `DOM Invader` على مختبر `DOM XSS`، **(3)** التقاط طلب/استجابة `HTTP` خام يثبت موضع الانعكاس غير المرمّز وتقييم الأثر بصدق مع `HttpOnly`، و**(4)** تحقيق `>= 4/5` في [self-check.md](self-check.md). *(الإصلاح بونص اختياري).*

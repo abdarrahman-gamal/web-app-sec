@@ -92,10 +92,52 @@ function safeAssignKeys(target, source, allowedKeys) {
 - **في مراجعة الكود (`CAP-01`):** ابحث عن `merge(`, `extend(`, `deepMerge`, `Object.assign`, وتعيين `target[k1][k2] = val`, وحقائب `package.json` القديمة.
 - **في المختبرات (`LAB-014`):** تدرب داخل قسم `Prototype Pollution` في `PortSwigger Academy`؛ و**تجنب** تجربة تلوث `Server-Side` على خوادم إنتاج لأنها تغيّر حالة العملية المشتركة وقد تسقط الخدمة لكل المستخدمين!
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية ومسارات الكشف (`LAB-014` — `PortSwigger`)
 
-1. أكمل الدروس المفاهيمية في `PortSwigger Academy` لقسم `Prototype Pollution` (`SRC-0063`).
-2. راجع الدالة المعطاة في [exercises.md](exercises.md) وصحّحها باستخدام `BLOCKED_KEYS` و`allowedKeys`.
+1. **مجسّات `Client-Side Prototype Pollution` القياسية في شريط العنوان (`URL`) و`DOM Invader`:**
+
+```text
+# 1) فحص التلوث عبر __proto__ أو constructor.prototype (جرّب الصيغ الثلاث):
+https://LAB_HOST.web-security-academy.net/?__proto__[canary]=polluted
+https://LAB_HOST.web-security-academy.net/?__proto__.canary=polluted
+https://LAB_HOST.web-security-academy.net/?constructor[prototype][canary]=polluted
+
+# 2) التحقق داخل Console المتصفح:
+Object.prototype.canary   // إذا أعاد "polluted" فهناك Source مؤكد!
+
+# 3) بعد اكتشاف Source، جرّب Gadget شهيرًا داخل المختبر مثل transport_url:
+https://LAB_HOST.web-security-academy.net/?__proto__[transport_url]=data:,alert(1);
+```
+
+- **أسرع طريقة في الواقع:** افتح **`Burp Browser → DevTools → DOM Invader`** وفعّل **`Prototype Pollution`**. سيُحقن `canary` آليًا في `Query`/`Hash`/`JSON` ويُبرز أي **`Source`** ثم يتيح لك زر **`Scan for Gadgets`** لرصد `Gadget` جاهز (`transport_url`, `sequence`, `hitCallback`, `innerHTML`) وتوليد `PoC` فورًا داخل المختبر!
+
+2. **مجسّات `Server-Side Prototype Pollution` غير المدمرة (داخل `LAB-014` فقط!):**
+
+```http
+# 1) اختبار تباين المسافات في استجابة JSON (json spaces reflection — Express.js):
+POST /my-account/change-address HTTP/1.1
+Host: LAB_HOST.web-security-academy.net
+Content-Type: application/json
+
+{"address_line_1":"test","__proto__":{"json spaces":10}}
+
+# 2) اختبار تعديل رمز الحالة عند إثارة خطأ JSON مقصود (status reflection):
+{"address_line_1":"test","__proto__":{"status":510}}
+
+# 3) اختبار تجاوز CORS أو UTF-7/Charset أو exposeHeaders على استجابة لاحقة:
+{"__proto__":{"exposedHeaders":["X-Probe-Test"]}}
+```
+
+*(قارن الاستجابة الخام قبل وبعد الحقن: إذا ظهرت 10 مسافات إضافية في تنسيق الـ `JSON` أو تغيّر `HTTP 400` إلى `510`، فأنت أثبتَّ تلوث `Object.prototype` على الخادم **دون إسقاط الخدمة أو تنفيذ `RCE`**! ثم توقف في البرامج الحية أو التزم بحدود `ROE`.)*
+
+3. **تقارير `HackerOne` حقيقية لدراسة الأثر:** [HackerOne #986386](https://hackerone.com/reports/986386) (`Prototype Pollution` → أثر فعلي قابل للتحقق) · [Swiftype #998398](https://hackerone.com/reports/998398) (ربط `Source` بـ `Gadget` عملي).
+4. **مزلقة `Triage`:** لا تحاول استخدام `shell`/`NODE_OPTIONS` (`RCE`) على برنامج إنتاج حي؛ فمجرّد كشف `status` أو `json spaces` أو `Content-Type` في `Node.js` (بإثبات قابل لإعادة الإنتاج دون التأثير على المستخدمين الآخرين) يكون آمنًا، وإذا أُتيح `Client-Side` فابحث دائمًا عن `Gadget` يعطي `XSS` أو تجاوزًا لا تكتفِ بتعديل `Object.prototype.foo`.
+5. **قائمة الصيّاد السريعة (`60-Second Checklist`) وفخاخ التجاوز:**
+   - **تجاوز فلتر `__proto__` البسيط:** إذا حُذف النص `__proto__` **مرة واحدة** غير متكرر، اختبر `constructor[prototype][canary]=polluted` أو `__pro__proto__to__` (في حالات `replace` الساذج!).
+   - **الـ `Gadgets` الجاهزة في مكتبات شهيرة:** في `Client-Side` لا تعتمد على `transport_url` فقط؛ راقب وجود `Google Tag Manager`, `Adobe DTM`, `jQuery`, `Lodash`, أو `DOMPurify` إصدار قديم، فكلها تحتوي `Gadgets` معروفة وموثّقة في **`DOM Invader`** ومستودع `client-side-prototype-pollution-gadgets`.
+   - **في `Server-Side`:** افحص دائمًا نقاط **`PATCH`/`PUT` تحديث الملف الشخصي** و**`Express` query parsers** (`qs`), وانتبه إلى التنظيف: لا تترك خاصية تلوث `status` مفعّلة في خادم مشترك بعد إثبات الفحص إن لم تستعمل مسارًا معزولًا أو مختبرًا!
+
+## المختبر ورابطه وطريقة تشغيله
 
 ## المختبر ورابطه وطريقة تشغيله
 
@@ -125,4 +167,4 @@ function safeAssignKeys(target, source, allowedKeys) {
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) شرح `Prototype Chain` وعلاقة `Source + Gadget`، (2) مقارنة `Client-Side` و`Server-Side` ومخاطر الأخير على الإنتاج، (3) كتابة دالة `safeAssignKeys`، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) حلّ مختبر **`DOM XSS via client-side prototype pollution`** ومختبر **`Privilege escalation via server-side prototype pollution`** أو **`Detecting server-side prototype pollution without polluted property reflection`** في [LAB-014](../../../02_labs/remote/LAB-014/brief.md) (`Solved`) مع حفظ طلب `JSON`/`URL` الخام، (2) استخدام `DOM Invader` لرصد `Source + Gadget`، (3) كتابة تقرير موجز يفرق بين تلوث بلا `Gadget` وتلوث بأثر *(كتابة `safeAssignKeys` إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

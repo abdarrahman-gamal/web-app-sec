@@ -141,8 +141,8 @@ flowchart TD
 
 ## مصادر مرجعية محققة
 
-- `SRC-0001`: [RFC 9110 — HTTP Semantics](http://datatracker.ietf.org/doc/rfc9110) (دور الوسطاء والوكلاء العكسيين في معيار `HTTP`).
-- `SRC-0016`: [MDN — HTTP Overview](http://developer.mozilla.org/en-US/docs/Web/HTTP) (بنية العميل والخادم والوسطاء).
+- `SRC-0001`: [RFC 9110 — HTTP Semantics](https://datatracker.ietf.org/doc/rfc9110) (دور الوسطاء والوكلاء العكسيين في معيار `HTTP`).
+- `SRC-0016`: [MDN — HTTP Overview](https://developer.mozilla.org/en-US/docs/Web/HTTP) (بنية العميل والخادم والوسطاء).
 - `SRC-0025`: [OWASP ASVS 5.0.0](https://asvs.owasp.org/) (ضوابط العمارة والتفويض على مستوى الخادم).
 - `SRC-0041`: [OWASP Authentication Patterns Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Patterns_Cheat_Sheet.html) (مقارنة التحقق على مستوى الحافة والخدمة والشبكة).
 

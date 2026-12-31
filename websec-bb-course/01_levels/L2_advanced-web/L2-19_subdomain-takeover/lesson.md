@@ -77,10 +77,38 @@ flowchart LR
 - استخدم استعلامات `DNS` السلبية (`dig`/`nslookup`) ضمن **`Scope` البرنامج المصرّح به فقط** لمراجعة سجلات `CNAME`.
 - **تحذير أخلاقي وقانوني صارم:** لا تستولي على نطاق فرعي لشركة لترك موقع ضار أو لجمع كوكيز مستخدمين حقيقيين! إذا سمح `ROE` بالإثبات في `Bug Bounty`، اكتفِ بملف نصي بسيط ثابت خالٍ من أي سكربتات أو نماذج (مثال: تعليق أو إشعار اختبار غير ضار باسم حسابك بالمنصة إن طُلِب)، وأزل الربط فور إخطار الشركة أو اتبع توجيه `Triage` في التقرير. كما يجب عدم إنشاء أي صفحات مشابهة لواجهة الشركة الأصلية لتجنب الخلط مع التصيّد.
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وسلسلة الاستطلاع (`subfinder → httpx → CNAME`)
 
-1. راجع `DNS` لأحد نطاقاتك الشخصية أو مثال نظري واكتب قائمة مراجعة `Decommissioning` من 4 خطوات.
-2. قارن بين ترتيب الحذف الخاطئ (حذف السحابة أولًا) والترتيب الآمن (حذف `DNS` أولًا).
+1. **سلسلة الفحص الهادئ لنطاق مصرح به داخل `Scope` (بمعدل `RPS` منخفض!):**
+
+```bash
+# 1) جمع النطاقات الفرعية بهدوء من مصادر سلبية فقط:
+subfinder -d target.invalid -silent -o subs.txt
+
+# 2) فحص أيها يستجيب مع استخراج CNAME وStatus وTitle:
+httpx -l subs.txt -cname -status-code -title -rl 2 -silent -o live_cnames.txt
+
+# 3) فحص سجل DNS يدويًا لنطاق مشبوه (دون أي حجز غير مصرح به!):
+dig CNAME promo.target.invalid +short
+# أو على Windows:
+nslookup -type=cname promo.target.invalid
+```
+
+*(للمقارنة بقائمة بصمات معروفة، راجع مشروع **`can-i-take-over-xyz`** على `GitHub` — لكن لا تعتمد على أداة آلية وحدها أبدًا! تحقّق يدويًا من سياسة المزود تجاه `TXT`.)*
+
+2. **جدول بصمات المزودين الأكثر شيوعًا (التحقق اليدوي قبل أي تقرير):**
+
+| المزود | نص الخطأ / البصمة الشائعة | شرط قابلية السيطرة الحقيقي |
+|---|---|---|
+| **`AWS S3`** | `NoSuchBucket` / `The specified bucket does not exist` | أن يتطابق اسم `Bucket` مع النطاق الكامل وأن لا يكون محجوزًا في نفس `Region` |
+| **`GitHub Pages`** | `There isn't a GitHub Pages site here.` | **انتبه!** إذا كان لدى المنظمة **`Custom Domain Verification (TXT)`** فالمطابقة مغلقة (`False Positive`) |
+| **`Heroku`** | `No such app` / `There's nothing here, yet.` | معظم الأسماء الجديدة تتطلب تحقق ملكية — افحص قبل التبليغ |
+| **`Azure App/Blob`** | `NXDOMAIN` على `*.azurewebsites.net` أو `*.cloudapp.net` | قد يكون متاحًا للمطالبة إذا حذف المورد وبقي `CNAME` (`Dangling`) |
+| **`Fastly` / `CloudFront`** | `Fastly error: unknown domain` | تحقق أن النطاق غير مرتبط بحساب محجوز ولا يتطلب شهادة `TXT` مسبقة |
+
+3. **تقارير `HackerOne` حقيقية لدراسة النطاق والأثر:** [Shopify #207576](https://hackerone.com/reports/207576) (`Subdomain Takeover` كلاسيكي) · [Brave #1791558](https://hackerone.com/reports/1791558) (فحص `Dangling DNS`) · [Yelp #1715538](https://hackerone.com/reports/1715538) (`Subdomain Takeover`) · [Web Summit #172698](https://hackerone.com/reports/172698). راجع بالخصوص كيف يلتزم الباحث بوضع ملف إثبات ثابت بسيط فقط (إذا سمح `ROE`) أو بإثبات التوجيه + رسالة الخطأ دون أي تصيد أو جمع كوكيز!
+4. **مزلقة `Triage`:** وجود `There isn't a GitHub Pages site here` لا يثبت وحده الثغرة! إذا كان `GitHub` يطلب `TXT` للتحقق أو كانت هناك خدمة داخلية خلف `VPN`، فالتقرير يُغلق فورًا `N/A` أو `Duplicate`. اقرأ سياسة البرنامج أولًا: بعض البرامج تمنع حجز النطاق نهائيًا وتطلب فقط إشعار الـ `CNAME` المعلق، وبعضها يشترط إثبات `PoC` ثابت غير ضار.
+5. **سلاسل التصعيد في `Multi-Tenant SaaS` و`DNS`:** لا تتوقف عند سجل `CNAME` — افحص كذلك سجلات **`NS` المعلقة (`Lame Delegation`)**، وعند تقييم الأثر تحقّق فورًا من ثلاث نقاط ترفع الخطورة: (أ) هل يُصدِر التطبيق الرئيسي كوكي بـ `Domain=.target.com`؟، (ب) هل تسمح `api.target.com` بـ `*.target.com` في `CORS` (`LSN-046`)؟، (ج) هل يُدرَج `*.target.com` ضمن `CSP script-src` أو `OAuth redirect_uri`؟ إن وُجد أي منها، اربطهما معًا في تقرير واحد يوضح الأثر المعماري الدقيق!
 
 ## المختبر ورابطه وطريقة تشغيله
 
@@ -110,4 +138,4 @@ flowchart LR
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) شرح `Dangling DNS` ورسم دورته، (2) تمييز `False Positive` عن قابلية `Takeover` الفعلية، (3) ربط `Takeover` بمخاطر `CORS` والكوكيز، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) تشغيل سلسلة `subfinder → httpx -cname` + `dig`/`nslookup` على نطاقك الشخصي أو مثال `LAB-015` وتحديد `CNAME` المشتبه به، (2) فحص بصمة المزود مقابل جدول **`TXT` False Positives**، (3) ربط الأثر بـ `CORS` والكوكيز في تقرير موجز يلتزم بـ `ROE` *(إجراءات `Decommissioning` إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

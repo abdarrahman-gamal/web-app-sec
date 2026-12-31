@@ -1,9 +1,9 @@
 /* Realistic Track page controllers (powered by unified WebSecState & WebSecUX).
  * Controls:
- *  - Blind Matrix (R2) live state hydration, filter/search, Log button, Derived Next action
+ *  - Blind Matrix (R2) live state hydration, filter/search, Rule 2 soft nav guard, L0 check tracking
  *  - Realistic Hub (R1) timer controls & derived weekly scorecard (+ manual correction)
  *  - Live Gate (live-gate-and-rules.html) partial progress bar & unlock card
- *  - Failure Log page (failure-log.html) live saved entries list + Markdown export/copy
+ *  - Failure Log page (failure-log.html) hybrid edit/retrieve/soft-archive + search + retrieval-due + export
  */
 (function () {
   "use strict";
@@ -22,7 +22,8 @@
     return String(str || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   /* ================= 1) Realistic Hub Timer Panel ================= */
@@ -76,7 +77,7 @@
       if (sc.total.lessonsRead >= 3 && activeTotal === 0) {
         alertBox.hidden = false;
         alertBox.textContent =
-          "تنبيه صريح: الدروس ترتفع بينما الفرضيات والتقارير وإعادة الاشتقاق = 0 — أنت تتفرج الآن. أوقف القراءة وافتح سطحًا.";
+          "تنبيه صريح: الدروس ترتفع بينما الفرضيات والتقارير وإعادة الاشتقاق = 0 — أنت تتفرج الآن. أوقف القراءة وافتح هدفًا في Burp.";
       } else if (activeTotal >= 5) {
         alertBox.hidden = false;
         alertBox.textContent = "ممتاز: نشاطك العملي يتقدم فعليًا. حافظ على قاعدة إعادة الاشتقاق من الذاكرة غدًا.";
@@ -112,7 +113,7 @@
     renderScorecard();
   }
 
-  /* ================= 3) Live Gate (x/6 Partial Progress + Unlock Card) ================= */
+  /* ================= 3) Live Gate ================= */
   function renderGate() {
     const app = document.getElementById("rt-gate-app");
     if (!app) return;
@@ -160,7 +161,7 @@
     renderGate();
   }
 
-  /* ================= 4) Blind Matrix (R2) Hydration & Filters ================= */
+  /* ================= 4) Blind Matrix (R2) ================= */
   let currentFilter = "all";
   let currentQuery = "";
 
@@ -242,7 +243,6 @@
       };
     });
 
-    // Delegate row action buttons cleanly
     document.querySelectorAll("[data-bm-log]").forEach((btn) => {
       btn.onclick = () => {
         const alias = btn.getAttribute("data-bm-log");
@@ -260,23 +260,58 @@
         if (act.kind === "log-attempt") {
           UX().openR4Drawer({ alias: act.alias, lsn: act.lsn });
         } else if (act.kind === "open-lesson") {
-          S().recordLessonOpened(act.alias, act.lsn);
-          window.location.href = act.url;
+          UX().guardBeforeOpeningNewSurface(act.alias, act.lsn, () => {
+            S().recordLessonOpened(act.alias, act.lsn, act.url);
+            window.location.href = act.url;
+          });
         } else if (act.kind === "next-row" && act.targetAlias) {
-          window.location.hash = "b-" + act.targetAlias;
-          highlightHashRow();
+          UX().guardBeforeOpeningNewSurface(act.targetAlias, "", () => {
+            window.location.hash = "b-" + act.targetAlias;
+            highlightHashRow();
+          });
         } else if (act.url) {
           window.location.href = act.url;
         }
       };
     });
 
+    // Lesson/exercises links: store actual target URL + Rule 2 soft guard
     document.querySelectorAll("[data-bm-open-lesson]").forEach((a) => {
-      a.addEventListener("click", () => {
+      a.addEventListener("click", (e) => {
         const alias = a.getAttribute("data-bm-open-lesson");
         const tr = a.closest("tr.bm-row");
         const lsn = tr ? tr.getAttribute("data-lsn") : "";
-        S().recordLessonOpened(alias, lsn);
+        const targetUrl = a.href;
+        const blocker = S().needsNewLabGuard(alias);
+        if (blocker) {
+          e.preventDefault();
+          UX().guardBeforeOpeningNewSurface(alias, lsn, () => {
+            S().recordLessonOpened(alias, lsn, targetUrl);
+            window.location.href = targetUrl;
+          });
+        } else {
+          S().recordLessonOpened(alias, lsn, targetUrl);
+        }
+      });
+    });
+
+    // L0 self-check links: update activeSession/resume WITHOUT incrementing lessonsRead!
+    document.querySelectorAll("[data-bm-open-check]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        const alias = a.getAttribute("data-bm-open-check");
+        const tr = a.closest("tr.bm-row");
+        const lsn = tr ? tr.getAttribute("data-lsn") : "";
+        const targetUrl = a.href;
+        const blocker = S().needsNewLabGuard(alias);
+        if (blocker) {
+          e.preventDefault();
+          UX().guardBeforeOpeningNewSurface(alias, lsn, () => {
+            S().recordCheckOpened(alias, lsn, targetUrl);
+            window.location.href = targetUrl;
+          });
+        } else {
+          S().recordCheckOpened(alias, lsn, targetUrl);
+        }
       });
     });
 
@@ -287,36 +322,172 @@
     });
   }
 
-  /* ================= 5) Failure-Log Saved Entries Page ================= */
+  /* ================= 5) Failure-Log Saved Entries Page (Hybrid Edit/Retrieve/Soft-Archive) ================= */
+  let logFilter = "active";
+  let logQuery = "";
+  let editingId = null;
+
   function renderLogEntries() {
     const app = document.getElementById("rt-log-entries-app");
     if (!app) return;
-    const logs = S().getState().logs || [];
-    if (!logs.length) {
-      app.innerHTML = '<p class="rt-muted">لا توجد محاولات محفوظة بعد. اضغط «أضف محاولة جديدة الآن» أو زر «سجّل» بجانب أي صف في المصفوفة.</p>';
+    const dueSlot = document.getElementById("rt-retrieval-due");
+    const allLogs = S().getState().logs || [];
+    const graph = S().getGraphSync();
+    const base = S().siteBaseUrl();
+
+    if (dueSlot) {
+      const due = S().getRetrievalDueItems();
+      if (due.length) {
+        dueSlot.hidden = false;
+        dueSlot.innerHTML =
+          "<strong>🔁 إعادة الاشتقاق المستحقة اليوم (" + due.length + "):</strong> " +
+          due
+            .slice(0, 6)
+            .map(
+              (e) =>
+                '<button type="button" class="bm-btn" data-log-retrieve="' + e.id + '">✓ ' + esc(e.alias || "#" + e.id) + "</button>"
+            )
+            .join(" ");
+      } else {
+        dueSlot.hidden = true;
+      }
+    }
+
+    const filtered = allLogs.filter((e) => {
+      if (logFilter === "active" && e.archived) return false;
+      if (logFilter === "archived" && !e.archived) return false;
+      if (logFilter === "due" && (e.archived || e.retrievalDone)) return false;
+      if (logQuery) {
+        const q = logQuery.toLowerCase();
+        const hay = [e.alias, e.lsn, e.hypothesis, e.reaction, e.why, e.nextStep].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      app.innerHTML = '<p class="rt-muted">لا توجد محاولات مطابقة لهذا العرض حاليًا.</p>';
       return;
     }
-    const items = logs
-      .map(
-        (e) =>
-          '<div class="rt-log-item">' +
+
+    app.innerHTML = filtered
+      .map((e) => {
+        const meta = e.alias && graph && graph.byAlias ? graph.byAlias[e.alias] : null;
+        const rowLink = e.alias ? '<a class="ux-mini-link" href="' + esc(base + "realistic/blind-matrix.html#b-" + e.alias) + '">↩ صف المصفوفة</a>' : "";
+        const lessonLink = meta ? '<a class="ux-mini-link" href="' + esc(base + meta.lessonUrl) + '">الدرس (' + esc(meta.lsn) + ")</a>" : "";
+
+        if (editingId === e.id) {
+          return (
+            '<div class="rt-log-item is-editing" data-log-id="' + e.id + '">' +
+            '  <div class="rt-log-head"><strong>تعديل محاولة #' + e.id + " · " + esc(e.alias || "عام") + "</strong></div>" +
+            '  <label class="ux-field"><span>الفرضية</span><textarea rows="2" id="edit-hyp-' + e.id + '">' + esc(e.hypothesis) + "</textarea></label>" +
+            '  <label class="ux-field"><span>رد الفعل الخام</span><textarea rows="2" id="edit-react-' + e.id + '">' + esc(e.reaction) + "</textarea></label>" +
+            '  <label class="ux-field"><span>التحليل</span><textarea rows="2" id="edit-why-' + e.id + '">' + esc(e.why) + "</textarea></label>" +
+            '  <label class="ux-field"><span>الخطوة التالية</span><input type="text" id="edit-next-' + e.id + '" value="' + esc(e.nextStep) + '"></label>' +
+            '  <div class="rt-log-actions">' +
+            '    <button type="button" class="bm-btn bm-btn-log" data-log-save-edit="' + e.id + '">حفظ التعديل</button>' +
+            '    <button type="button" class="bm-btn" data-log-cancel-edit="1">إلغاء</button>' +
+            "  </div>" +
+            "</div>"
+          );
+        }
+
+        return (
+          '<div class="rt-log-item' + (e.archived ? " is-archived" : "") + '">' +
           '  <div class="rt-log-head">' +
           "    <strong>#" + e.id + " · " + esc(e.alias || "عام") + (e.lsn ? " (" + esc(e.lsn) + ")" : "") + " · محاولة " + e.attempt + "</strong>" +
-          '    <span class="bm-status is-' + esc(e.statusAfter) + '">' + esc(STATUS_LABEL[e.statusAfter] || e.statusAfter) + "</span>" +
+          '    <span class="bm-status is-' + esc(e.archived ? "stuck" : e.statusAfter) + '">' + esc(e.archived ? "مؤرشفة" : STATUS_LABEL[e.statusAfter] || e.statusAfter) + "</span>" +
           "  </div>" +
-          '  <div class="rt-log-meta">' + esc(e.date) + (e.isLive ? " · هدف حي VDP" : "") + (e.cleanReport ? " · تقرير نظيف" : "") + (e.retrievalDone ? " · إعادة اشتقاق ✅" : "") + "</div>" +
+          '  <div class="rt-log-meta">' +
+          esc(e.date) +
+          (e.editedAt ? " · مُعدَّلة" : "") +
+          (e.isLive ? " · هدف حي VDP" : "") +
+          (e.cleanReport ? " · تقرير نظيف" : "") +
+          (e.retrievalDone ? " · إعادة اشتقاق ✅" : "") +
+          (e.archived && e.archiveReason ? " · سبب الأرشفة: " + esc(e.archiveReason) : "") +
+          "  </div>" +
           (e.hypothesis ? "<div><strong>الفرضية:</strong> " + esc(e.hypothesis) + "</div>" : "") +
           (e.reaction ? "<div><strong>رد الفعل:</strong> " + esc(e.reaction) + "</div>" : "") +
           (e.why ? "<div><strong>التحليل:</strong> " + esc(e.why) + "</div>" : "") +
           (e.nextStep ? "<div><strong>التالي:</strong> " + esc(e.nextStep) + "</div>" : "") +
+          '  <div class="rt-log-actions">' +
+          (!e.archived
+            ? '<button type="button" class="bm-btn' + (e.retrievalDone ? " is-active-ret" : "") + '" data-log-retrieve="' + e.id + '">' + (e.retrievalDone ? "✓ تمت إعادة الاشتقاق" : "تحديد: أعدت الاشتقاق") + "</button>" +
+              '<button type="button" class="bm-btn" data-log-edit="' + e.id + '">تعديل</button>' +
+              '<button type="button" class="bm-btn" data-log-archive="' + e.id + '">أرشفة</button>'
+            : '<button type="button" class="bm-btn bm-btn-log" data-log-restore="' + e.id + '">استعادة</button>') +
+          rowLink +
+          lessonLink +
+          "  </div>" +
           "</div>"
-      )
+        );
+      })
       .join("");
-    app.innerHTML = items;
   }
 
   function initFailureLogPage() {
-    renderLogEntries();
+    const app = document.getElementById("rt-log-entries-app");
+    if (!app) return;
+
+    const searchEl = document.getElementById("rt-log-search");
+    if (searchEl) {
+      searchEl.oninput = () => {
+        logQuery = searchEl.value.trim();
+        renderLogEntries();
+      };
+    }
+
+    document.querySelectorAll("[data-log-filter]").forEach((btn) => {
+      btn.onclick = () => {
+        logFilter = btn.getAttribute("data-log-filter");
+        document.querySelectorAll("[data-log-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        renderLogEntries();
+      };
+    });
+
+    document.addEventListener("click", (e) => {
+      const retBtn = e.target.closest("[data-log-retrieve]");
+      if (retBtn) {
+        S().toggleEntryRetrieval(parseInt(retBtn.getAttribute("data-log-retrieve"), 10));
+        return;
+      }
+      const editBtn = e.target.closest("[data-log-edit]");
+      if (editBtn) {
+        editingId = parseInt(editBtn.getAttribute("data-log-edit"), 10);
+        renderLogEntries();
+        return;
+      }
+      const cancelBtn = e.target.closest("[data-log-cancel-edit]");
+      if (cancelBtn) {
+        editingId = null;
+        renderLogEntries();
+        return;
+      }
+      const saveBtn = e.target.closest("[data-log-save-edit]");
+      if (saveBtn) {
+        const id = parseInt(saveBtn.getAttribute("data-log-save-edit"), 10);
+        S().updateLogEntry(id, {
+          hypothesis: document.getElementById("edit-hyp-" + id).value,
+          reaction: document.getElementById("edit-react-" + id).value,
+          why: document.getElementById("edit-why-" + id).value,
+          nextStep: document.getElementById("edit-next-" + id).value,
+        });
+        editingId = null;
+        return;
+      }
+      const arcBtn = e.target.closest("[data-log-archive]");
+      if (arcBtn) {
+        const id = parseInt(arcBtn.getAttribute("data-log-archive"), 10);
+        const reason = window.prompt("أرشفة المحاولة #" + id + " (لا حذف صامت لتجنّب تصفير 3/3).\nاكتب السبب (مثال: نقرة مكررة / خطأ إدخال):", "نقرة مكررة");
+        if (reason !== null) S().archiveLogEntry(id, reason);
+        return;
+      }
+      const resBtn = e.target.closest("[data-log-restore]");
+      if (resBtn) {
+        S().restoreLogEntry(parseInt(resBtn.getAttribute("data-log-restore"), 10));
+      }
+    });
+
     const dlBtn = document.getElementById("rt-download-failure-log");
     const cpBtn = document.getElementById("rt-copy-failure-log");
     const fb = document.getElementById("rt-copy-feedback");
@@ -337,6 +508,9 @@
         }
       };
     }
+
+    renderLogEntries();
+    S().loadCourseGraph().then(renderLogEntries);
   }
 
   function boot() {

@@ -83,10 +83,36 @@ flowchart TD
 - ارسم التدفق الكامل من البداية للنهاية ودوّن كل خطوة وحقل يخرج من المتصفح في `HTTP History`.
 - ضع قائمة بـ 5 "ثوابت" (`Invariants`) للميزة وجرّب مخالفتها **على حساباتك التجريبية فقط** داخل المختبر (لا تنفذ مشتريات أو خسائر حقيقية في برامج الإنتاج! إذا أظهر برنامج `Bug Bounty` بوابة دفع، اتبع سياسة البطاقات التجريبية أو توقف عند مرحلة ما قبل الخصم/اطلب إرشاد `Triage`).
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وطلبات `HTTP` الخام (`LAB-009` — `PortSwigger`)
 
-1. أكمل الدروس التمهيدية في قسم `Business Logic Vulnerabilities` على `PortSwigger Academy` (`LAB-009`).
-2. اختر ميزة واحدة (تسجيل، اشتراك، سلة شراء) واكتب لها جدولًا من 3 أعمدة: `خطوة التدفق | الحقل المرسل | الثابت الأمني المطلوب بالخادم`.
+1. حلّ مختبرات قسم `Business Logic Vulnerabilities` المحددة في [LAB-009](../../../02_labs/remote/LAB-009/brief.md) (`Solved`) — ابدأ بـ **`Low-level logic flaw`** (`Integer Overflow`) و**`High-level logic flaw`** (`Negative Quantity`) و**`Flawed enforcement of business rules`** (`Coupon Reuse`).
+2. **أمثلة طلبات `HTTP` خام لنمذجة الفرضيات في `Repeater` (داخل المختبر المصرح به فقط):**
+
+```http
+# 1) كمية سالبة لموازنة سعر منتج باهظ في السلة:
+POST /cart HTTP/1.1
+Host: lab.web-security-academy.net
+Content-Type: application/x-www-form-urlencoded
+
+productId=2&redir=PRODUCT&quantity=-5
+
+# 2) تجاوز خطوة الدفع بالقفز مباشرة لصفحة التأكيد (Workflow Skip):
+GET /cart/order-confirmation?order-confirmed=true HTTP/1.1
+Host: lab.web-security-academy.net
+Cookie: session=LAB_SESSION
+
+# 3) كسر حد القسيمة بالتبديل بين قسيمتين (A ثم B ثم A):
+POST /cart/coupon HTTP/1.1
+Host: lab.web-security-academy.net
+Content-Type: application/x-www-form-urlencoded
+
+csrf=LAB_CSRF&coupon=NEWCUST5
+```
+
+3. **تجاوز `32-bit Signed Integer Overflow` في `Low-level logic flaw`:** عند إضافة كمية متكررة حتى يتجاوز إجمالي السعر `2,147,483,647` سنتًا، يلتف المجموع إلى قيمة سالبة، فتُعِدّل الإضافة اللاحقة المجموع إلى قيمة موجبة صغيرة بين `0` و`store credit`. استخدم **`Intruder`** (`Null payloads`) لتكرار طلب الإضافة بسرعة ثم أعد الإضافة بوحدات صغيرة حتى يصبح المجموع ضمن رصيدك في المختبر.
+4. **عكس الترتيب والتدفقات متعددة الخطوات (`Rollback & State Abuse`):** اختبر ثلاث حركات على أي اشتراك/سلة في حسابيك التجريبيين: (أ) ترقية الخطة → استخدام ميزة مدفوعة/تصدير → إلغاء فوري وطلب استرداد، (ب) إنشاء دعوة فريق → سحب الصلاحية → إعادة استخدام رابط الدعوة القديم، (ج) تغيير `currency=USD` إلى عملة أقل قيمة أو إرسال `email` به اقتباس/تباين محلل (`"a"@x.invalid`) ومقارنة التحقق بالتسجيل الفعلي.
+5. **أفكار تقارير حقيقية (`Disclosed Reports`):** راجع أنماط تقارير مثل `Lovable VDP #3591764` (استغلال ثغرة في منطق الحدود/المسار) و`Tucows #3255473` (تجاوز قواعد تدفق العمل) لاستيعاب كيف يصيغ الصيّادون الأثر المالي أو الصلاحياتي بصورة كمية (`\$ / credits / tier bypass`) دون مبالغة.
+6. **مزالق `Triage`:** لا تقدّم «أستطيع إرسال `quantity=0` فيعود `200 OK`» دون إثبات كسر ثابت مالي أو وظيفي (`Store Credit`, `Free Tier Bypass`, `Unpaid Fulfillment`)؛ وإلّا أُغلق التقرير `Informative`. كما يُحظَر تجربة بطاقات غير تجريبية أو استرداد أموال حقيقية في الإنتاج — توقّف عند أقل `PoC` قابل للتحقق أو `Sandbox`.
 
 ## المختبر ورابطه وطريقة تشغيله
 
@@ -110,10 +136,10 @@ flowchart TD
 
 ## مصادر مرجعية محققة
 
-- `SRC-0023`: [OWASP Top 10:2025](http://owasp.org/Top10/2025).
+- `SRC-0023`: [OWASP Top 10:2025](https://owasp.org/Top10/2025).
 - `SRC-0025`: [OWASP ASVS 5.0.0](https://asvs.owasp.org/).
 - `SRC-0076`: [PortSwigger Business Logic Vulnerabilities](https://portswigger.net/web-security/logic-flaws).
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) استخراج 4 `Invariants` لتدفق دفع أو دعوات غير مألوف، (2) شرح كيف تحمي آلة الحالات وإعادة التحقق عند `Commit` ضد `Workflow Skip`، و(3) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) حلّ مختبرين على الأقل من [LAB-009](../../../02_labs/remote/LAB-009/brief.md) (`Solved`) والتقاط طلبات `HTTP` الخام المُثبتة للاستغلال، (2) استخراج 4 `Invariants` لمتجر أو نظام اشتراكات غير مألوف مع فرضية اختبار محددة لكل ثابت، (3) كتابة تقرير موجز يوضح الأثر الكمي بالعملة/الصلاحية (`<= 1` صفحة) *(اقتراح الإصلاح المعماري إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

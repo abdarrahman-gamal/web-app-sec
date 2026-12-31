@@ -8,13 +8,14 @@ concepts: [graphql, dvga, introspection, query-cost]
 labs: [LAB-013]
 assessment: ASM-004
 sources: [SRC-0014, SRC-0051, SRC-0068]
-status: blocked
-verified: 2026-12-30
+status: manual_pull_required
+verified: 2026-12-31
 ---
 
 # دليل تشغيل المختبر المحلي `LAB-013` — Damn Vulnerable GraphQL Application (DVGA) Local Lab
 
-> **الحالة الحالية (`blocked` — `GAP-001`):** تعذّر تشغيل `docker compose up -d` آليًا لأن محرك `Docker Desktop` متوقف في بيئة البناء (`EV-003`). لم تُختلَق أي `image digests`. شغّل `Docker Desktop` واتبع الخطوات أدناه.
+> **الحالة الحالية (`manual_pull_required` — `GAP-001`):** يعمل `Docker Desktop` (`Server 28.4.0`) واجتاز `docker-compose.yml` فحص الصياغة (`EV-014`). لم تُسحب الصورة تلقائيًا — اسحبها يدويًا وفق الخطوات أدناه.
+> **تنبيه `verify.sh`:** يفحص المنفذ فقط (`HTTP 200..399`)؛ أجرِ فحص `GraphQL` الوظيفي أدناه للتأكد من عمل الخادم فعليًا.
 
 ## المهارة المستهدفة
 تقييم مخططات GraphQL ومقارنة ضوابط العمق والتكلفة وField Suggestions محليًا.
@@ -31,8 +32,9 @@ verified: 2026-12-30
    أضف `@sha256:...` الفعلي إلى `image:` داخل [docker-compose.yml](docker-compose.yml).
 2. **التحقق من التكوين والتشغيل:**
    `docker compose config && docker compose up -d`
-3. **التحقق من الجهوزية:**
-   `bash verify.sh` (يجب أن يستجيب `http://127.0.0.1:5013`).
+3. **التحقق من الجهوزية + فحص `GraphQL` الوظيفي:**
+   - `bash verify.sh` (يتحقق من المنفذ `127.0.0.1:5013` فقط).
+   - فحص `GraphQL Introspection`: `curl -s -X POST http://127.0.0.1:5013/graphql -H "Content-Type: application/json" -d '{"query":"{__typename}"}'` (يجب أن يعيد `{"data":{"__typename":"Query"}}`).
 4. **الإيقاف وإعادة الضبط:**
    `bash reset.sh` أو `docker compose down -v`.
 

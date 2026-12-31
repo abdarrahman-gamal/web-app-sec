@@ -161,7 +161,7 @@ flowchart TD
 ## مصادر مرجعية محققة
 
 - `SRC-0018`: [MDN — Same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy).
-- `SRC-0022`: [MDN — Window.postMessage()](http://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage).
+- `SRC-0022`: [MDN — Window.postMessage()](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage).
 - `SRC-0031`: [OWASP DOM based XSS Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet).
 
 ## شرط الإتقان القابل للقياس

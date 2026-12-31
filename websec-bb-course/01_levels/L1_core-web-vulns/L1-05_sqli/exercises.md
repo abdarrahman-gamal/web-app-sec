@@ -1,45 +1,35 @@
 ---
 id: EX-017
-title: Tiered Exercises for LSN-017 (SQL Injection)
+title: Hunting-First Exercises for LSN-017 (SQL Injection)
 level: 1
 module: MOD-02
 prereqs: [LSN-017]
-concepts: [sqli, cwe-89, parameterized-queries, allowlist]
+concepts: [sqli, union-attack, blind-sqli, raw-http, repeater]
 labs: [LAB-005]
 assessment: ASM-002
-sources: [SRC-0029]
+sources: [SRC-0029, SRC-0063]
 status: complete
-verified: 2026-12-30
+verified: 2026-12-31
 ---
 
-# تمارين الدرس `LSN-017` (`SQL Injection`)
+# تمارين الصيد للدرس `LSN-017` (`SQL Injection`)
 
 > لا توجد حلول في هذا الملف. الحلول المعزولة في [SOL-L1-05.md](../../../04_solutions/SOL-L1-05.md).
 
-## المستوى 1 — تمرين موجّه (`Guided`)
+## المهمة 1 — استغلال فعلي داخل **`LAB-005`** (`PortSwigger`)
+حلّ المختبرات الثلاثة فعليًا (`Solved`) واحفظ طلب واستجابة **`HTTP` الخام** لكل مختبر:
+1. **`WHERE clause`:** أثبت استرجاع العناصر المخفية عبر `' OR 1=1--`.
+2. **`Login bypass`:** تجاوز الدخول بحساب المسؤول عبر `administrator'--`.
+3. **`UNION attack`:** حدّد عدد الأعمدة أولًا بـ `' ORDER BY 1--`, `2--`, `3--` أو `' UNION SELECT NULL,NULL--`.
 
-قارن بين الفئات الأربع (`In-Band`, `Error-Based`, `Blind Boolean`, `Blind Time`) من حيث: كيف يميّز المحلّل وجود السلوك، وأي فئة تتطلب حذرًا إضافيًا في برامج الإنتاج حفاظًا على توفر الخدمة؟
+## المهمة 2 — تشخيص أعمى (`Symptom → Hypothesis`)
+اختبرت معامل `category` في متجر مختبري فأعاد التالي:
+- `GET /filter?category=Gifts` → `200 OK` (14,200 بايت، 8 منتجات).
+- `GET /filter?category=Gifts'` → **`500 Internal Server Error`** (980 بايت).
+- `GET /filter?category=Gifts''` → `200 OK` (14,200 بايت، 8 منتجات).
+1. ما الفرضية الأولى؟ وما الطلب التفاضلي التالي لإثبات `Boolean-Based` من دون الاعتماد على رسالة الخطأ؟
+2. لاحقًا اكتشفت أن `ORDER BY` يقبل `?sort=price`. أي حمولة غير مدمّرة تختبر إن كان `sort` مدمجًا نصيًا؟
 
-## المستوى 2 — تمرين مستقل بتلميحات محدودة (`Limited Hints`)
-
-انظر إلى دالة `Python` التالية:
-
-```python
-def search_notes(user_id, term, sort_dir):
-    sql = f"SELECT id, title FROM notes WHERE owner_id = ? AND title LIKE '%{term}%' ORDER BY created_at {sort_dir}"
-    return db.execute(sql, (user_id,)).fetchall()
-```
-
-- **تلميح محدود:** انتبه أن `user_id` معاملي بينما `term` و`sort_dir` مدمجان نصيًا.
-- **المطلوب:** حدد موضعي الخلل المختلفين، وأعد كتابة الدالة بأسلوب آمن تمامًا.
-
-## المستوى 3 — تمرين بلا تلميحات (`No Hints`)
-
-اشرح المقصود بـ **`Second-Order SQL Injection`** بمثال معماري نظيف (دون كتابة حمولات هجومية)، ووضّح لماذا قد تنجح عملية إدخال البيانات الأولى وتفشل الطبقة الثانية لاحقًا.
-
-## المستوى 4 — تمرين مركّب وتطبيق على هدف غير مألوف (`Composite & Unfamiliar Target`)
-
-أبلغ مطوّر أن فريقه منع `SQL Injection` عبر: (1) تشغيل `WAF` يحظر كلمة `SELECT`، و(2) إضافة `escape_quotes()` على بعض الحقول فقط. أثناء مراجعتك للنظام، وجدت أيضًا أن حساب قاعدة البيانات للتطبيق يعمل بصلاحية `db_admin`.
-1. قيّم كلًا من الإجراءين الدفاعيين المقترحين (لماذا هما غير كافيين جذريًا؟).
-2. صمّم خطة إصلاح متعددة الطبقات متوافقة مع `OWASP SQLi Prevention` (`SRC-0029`).
-3. اكتب فقرة توضح حدود الإثبات الآمن لو أُبلِغ عن خلل مماثل في برنامج `Bug Bounty`.
+## المهمة 3 — `Second-Order SQLi` وتقرير `Triage`
+افترض أنك سجّلت حساب اختبار باسم `probe'test` في مختبر محلي، لم يظهر خطأ عند التسجيل، لكن عند فتح صفحة «تصدير سجل النشاط» ظهر `500 SQL syntax error`.
+- اكتب **ملخص تقرير من 4 أسطر** + **خطوات إعادة الإنتاج المرقمة** + **تقييم خطورة منطقي** *(ملاحظة بونص اختيارية: اقترح إصلاحًا بـ `Parameterized Query` وتحديد `ALLOWED_SORTS`)*.

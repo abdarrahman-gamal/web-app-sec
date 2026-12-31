@@ -84,14 +84,31 @@ sequenceDiagram
 - **في مراجعة الكود (`CAP-01`):** ابحث عن مكتبات `SAML` وإصداراتها وإعداداتها (`strict`, `wantAssertionsSigned`, `wantMessagesSigned`, `audience`, `rejectDeprecatedAlgorithm`).
 - **في الفحص المصرح به:** افحص على حسابك التجريبي فقط (لا تحاول انتحال مستخدمين حقيقيين!) هل الرسالة تمر عبر `HTTPS`، وهل تحتوي `InResponseTo` و`NotOnOrAfter` و`Audience`، ولاحظ أي معلمة `RelayState` قد تسبب `Open Redirect` إن لم تُفحَص!
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وسير عمل **`SAML Raider`**
 
-1. راجع ورقة `OWASP SAML Security Cheat Sheet` (`SRC-0047`) واستخلص قائمة تحقق من 8 بنود لتهيئة `SP`.
-2. قارن في `exercises.md` بين `XSW` و`Audience Mismatch` و`Replay` وكيف يُغلق كل منها.
+1. **إعداد الفحص في `Burp Suite`:** ثبّت إضافة **`SAML Raider`** من `BApp Store` (وتكملها إضافة `SAML Decoder` لقراءة الحمولات تلقائيًا). عند اعتراض `POST /acs` أو `/saml/login` الذي يحوي `SAMLResponse=...`:
+
+```http
+POST /acs HTTP/1.1
+Host: sp.target.invalid
+Content-Type: application/x-www-form-urlencoded
+
+SAMLResponse=PHNhbWxwOlJlc3BvbnNlIC4uLg==&RelayState=https%3A%2F%2Fsp.target.invalid%2Fdashboard
+```
+
+2. **مصفوفة اختبارات `SAML` القياسية على حسابك التجريبي فقط (لا تنتحل بريد موظف حقيقي أبدًا!):**
+   - **إزالة التوقيع (`Signature Stripping`):** زر **`Remove Signatures`** في `SAML Raider` + تعديل `NameID` من `test1@your-domain.invalid` إلى `test2@your-domain.invalid` (حسابك التجريبي الثاني). إذا قَبِل `SP` الرسالة فالتوقيع غير إلزامي!
+   - **توقيع ذاتي / استبدال `KeyInfo`:** إنشاء شهادة مزورة في تبويب **`SAML Raider Certificates`** وتوقيع الرسالة بها لاختبار هل يثق `SP` بالشهادة المرفقة داخل الرسالة بدل شهادة `IdP` المثبتة محليًا!
+   - **`XML Signature Wrapping (XSW1–XSW8)`:** قائمة `XSW Attacks` في `SAML Raider` تولّد نسخًا قياسية تُبقي العنصر الموقّع سليمًا داخل المستند وتُدرج عنصر `Assertion` مزيفًا في موضع آخر (أول/آخر/ابن) لاختبار هل يتحقق الخادم من عنصر ويقرأ `NameID` من عنصر مختلف!
+   - **حقن تعليق `XML` داخل `NameID` (مشهور في `CVE-2017-11427` وأمثاله):** اختبر بـ `test@your-domain.invalid<!--junk-->.attacker.invalid` أو العكس على بيئة محلية؛ بعض المحللات غير المطبَّعة تبتر القراءة عند أول تعليق!
+   - **إعادة التشغيل (`Replay`) والتوقيت:** أعد إرسال نفس `SAMLResponse` الصالح في `Repeater` بعد دقيقتين ثم بعد تسجيل الخروج؛ تحقق إن كان `SP` يرفض `Assertion ID` المكرّر — راجع التقرير الحقيقي **`HackerOne #888930`** (`SAML Response Reuse` عبر عدم تتبّع `Assertion ID` المستهلك!).
+   - **`XXE` و`RelayState`:** اختبر `<!DOCTYPE>` مع `Collaborator` (للتأكد من تعطيل الكيانات الخارجية في مكتبة الـ `XML`) وغيّر `RelayState=https://canary.oastify.com` لاختبار `Open Redirect` (أو `javascript:` في `SP` قديم).
+
+3. **مزلقة `Triage`:** إزالة التوقيع أو `XSW` ضد حسابك الثاني غير الموجود فعليًا يعيد أحيانًا `User not found`؛ هذا وحده **لا يُثبت** الدخول لحساب قائم، بل التقط الفرق بين خطأ `Invalid Signature` وخطأ `User not found`، وإذا أكّد الحساب الثاني المملوك لك (`test2@your-domain.invalid`) تسجيل الدخول فعليًا فالدليل مكتمل وقاطع دون المساس بمستخدم حقيقي!
 
 ## المختبر ورابطه وطريقة تشغيله
 
-- **المختبر المرتبط:** `LAB-012` (ممارسة تحليل `SAML` عبر مراجعة الإعدادات ومستندات `SRC-0047`؛ توجد مختبرات `SAML` مجتمعية خارجية منفصلة غير مدرجة هنا لتعذر تحقق حالتها المباشر، ونعتمد `PortSwigger` و`SRC-0047` كأساس موثّق).
+- **المختبر المرتبط:** `LAB-012` + مراجعة `SRC-0047` وتجربة `SAML Raider` على حسابين تجريبيين أو بيئة `IdP/SP` محلية. راجع كذلك تقرير **`HackerOne #888930`** (`SAML Response Reuse`) ونموذج `XSW1–XSW8` المدمج في `SAML Raider` لفهم تشريح الرسالة عمليًا.
 
 ## التمارين
 
@@ -117,4 +134,4 @@ sequenceDiagram
 
 ## شرط الإتقان القابل للقياس
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) رسم تدفق `SAML SSO` بين `IdP` و`SP`، (2) سرد 5 ضوابط تحقق إلزامية في نقطة `ACS`، (3) شرح `XSW` و`Audience Mismatch` و`RelayState`، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا لهذا الدرس (`Hunting-First`) إذا استطعت: (1) تثبيت `SAML Raider` وتشريح `SAMLResponse` خام (`Response` مقابل `Assertion`, `Reference URI`, `NameID`, `Audience`, `RelayState`)، (2) سرد وتجربة خطوات `Signature Stripping` و`XSW1–XSW8` و`Comment Truncation` و`Replay` (`#888930`) على بيئة تجريبية أو حسابيك المملوكين فقط، (3) كتابة تقرير موجز يفرق بين `Invalid Signature` و`User not found` *(ضوابط `ACS` الخمسة إضافة اختيارية +1)*، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).

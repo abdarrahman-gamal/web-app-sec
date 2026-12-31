@@ -14,7 +14,7 @@ verified: 2026-12-30
 
 # `LSN-017`: حقن `SQL` (`SQL Injection` — `CWE-89`)
 
-بعد هذا الدرس ستستطيع شرح السبب الجذري المعماري لحقن `SQL` (خلط البيانات مع بنية الاستعلام)، وتمييز الفئات المفاهيمية الرئيسية (`In-Band`, `Error-Based`, `Blind/Boolean`, `Time-Based`) دون الحاجة لحفظ حمولات هجومية مسلحة، والتحقق الآمن غير المدمّر داخل مختبر مرخص، وتطبيق الدفاعات الأربعة المعتمدة من `OWASP`.
+بعد هذا الدرس ستستطيع **اكتشاف وإثبات حقن `SQL` يدويًا** داخل مختبر `LAB-005` (`PortSwigger`) باستخدام علامات التحقق القياسية (`'`, `' OR 1=1--`, `administrator'--`, `UNION SELECT NULL--`, `Blind Boolean/Time`)، والتقاط زوج `HTTP` خام يثبت تغيّر منطق الاستعلام (`Before/After`)، وتحديد المواضع التي تفلت من `ORM` (`ORDER BY`, `raw()`, `Second-Order SQLi`). *(الإصلاح بـ `Prepared Statements` بونص اختياري).*
 
 ## الهدف التعليمي
 
@@ -94,11 +94,17 @@ rows = db.execute(
 - **في المختبرات (`LAB-005`):** راقب تغيّر السلوك عند اختبار مدخلات غير قياسية بحسابك التجريبي فقط ضمن `PortSwigger Academy` أو `Juice Shop` محليًا.
 - **تنبيه سلامة صارم:** لا تشغّل أدوات استخراج جماعي آلية أو أوامر تعديل/حذف (`DROP`/`UPDATE`/`DELETE`) أو سحب قواعد بيانات على أي برنامج خارج مختبرك المحلي. في `Bug Bounty` يكفي أقل إثبات غير مُدمّر (مثل سلوك منطقي قابل للتكرار أو استعلام قراءة غير حساس لإصدار النظام عند السماح) ثم التوقف فورًا.
 
-## خطوات التطبيق العملية
+## خطوات التطبيق العملية وطلبات `HTTP` الخام (`LAB-005` — مختبر معزول فقط)
 
-1. أكمل الدروس التمهيدية في قسم `SQL Injection` على `PortSwigger Web Security Academy` (`LAB-005`).
-2. اكتب دالة `Python` صغيرة تقارن بصريًا استعلامًا مدمجًا نصيًا واستعلامًا معامليًا (`sqlite3` محليًا مع `?`).
-3. أضف مثال `ORDER BY` محميًا بقائمة بيضاء (`ALLOWED_SORT`).
+1. حلّ مختبرات `SQLi` المحددة في [LAB-005](../../../02_labs/remote/LAB-005/brief.md) (`Solved`).
+2. **طلب `HTTP` خام لاكتشاف وكسر `WHERE` (`PortSwigger`):**
+```http
+GET /filter?category=Gifts'+OR+1=1-- HTTP/1.1
+Host: YOUR-LAB-ID.web-security-academy.net
+```
+*(في `Login bypass`: مرّر `username=administrator'--` — وفي `UNION`: ابدأ بـ `' ORDER BY 1--`, `' ORDER BY 2--`, `' ORDER BY 3--` أو `' UNION SELECT NULL,NULL--` لتحديد عدد الأعمدة قبل سحب البيانات التجريبية).*
+3. **إثبات `Boolean-Based Blind` الآمن:** قارن `' AND 1=1--` (مطابق لـ `Baseline`) مقابل `' AND 1=2--` (يختفي المحتوى أو يتغير الحجم/الرمز)؛ وفي `Time-Based` جرّب تأخيرًا واحدًا قصيرًا فقط إن سمح `ROE` (`SELECT pg_sleep(3)` في مختبر `PostgreSQL`).
+4. **تقارير حقيقية للتشريح:** [IBM #1527284](https://hackerone.com/reports/1527284) (`SQLi` داخل مسار الرابط `URL Path`).
 
 ## المختبر ورابطه وطريقة تشغيله
 
@@ -123,11 +129,11 @@ rows = db.execute(
 
 ## مصادر مرجعية محققة
 
-- `SRC-0023`: [OWASP Top 10:2025](http://owasp.org/Top10/2025).
+- `SRC-0023`: [OWASP Top 10:2025](https://owasp.org/Top10/2025).
 - `SRC-0025`: [OWASP ASVS 5.0.0](https://asvs.owasp.org/).
 - `SRC-0029`: [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html).
 - `SRC-0063`: [PortSwigger Web Security Academy](https://portswigger.net/web-security/all-materials).
 
-## شرط الإتقان القابل للقياس
+## شرط الإتقان القابل للقياس (`Hunting-First`)
 
-تُعد متقنًا لهذا الدرس إذا استطعت: (1) شرح السبب الجذري لـ `SQLi` ولماذا تقضي عليه `Prepared Statements`، (2) تحديد 3 مواضع يتسلل منها `SQLi` رغم استخدام `ORM`، (3) إصلاح دالة `ORDER BY` غير آمنة بقائمة بيضاء، و(4) تحقيق `>= 4/5` في [self-check.md](self-check.md).
+تُعد متقنًا عند: **(1)** حل المختبرات الثلاثة المحددة في `LAB-005` (`WHERE`, `Login bypass`, `UNION columns`) فعليًا (`Solved`)، **(2)** التقاط زوج `HTTP` خام يثبت تغيّر الاستجابة بين `1=1` و`1=2` أو `Gifts'`، و**(3)** تحقيق `>= 4/5` في [self-check.md](self-check.md). *(الإصلاح بونص اختياري).*

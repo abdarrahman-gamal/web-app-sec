@@ -110,10 +110,10 @@ flowchart LR
 
 ## مصادر مرجعية محققة
 
-- `SRC-0023`: [OWASP Top 10:2025](http://owasp.org/Top10/2025).
+- `SRC-0023`: [OWASP Top 10:2025](https://owasp.org/Top10/2025).
 - `SRC-0025`: [OWASP ASVS 5.0.0](https://asvs.owasp.org/).
 - `SRC-0042`: [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet).
-- `SRC-0080`: [PortSwigger File Upload Vulnerabilities](http://portswigger.net/web-security/file-upload).
+- `SRC-0080`: [PortSwigger File Upload Vulnerabilities](https://portswigger.net/web-security/file-upload).
 
 ## شرط الإتقان القابل للقياس
 
