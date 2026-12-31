@@ -754,6 +754,8 @@
     updateR4OpsecWarning();
     updateR4LiveWarning();
 
+    const clDrawer = document.getElementById("ux-checklist-drawer");
+    if (clDrawer) clDrawer.classList.remove("is-open");
     const drawer = document.getElementById("ux-r4-drawer");
     drawer.classList.add("is-open");
     setTimeout(() => {
@@ -1058,6 +1060,20 @@
       S().update((s) => {
         if (willBeDone) s.completedPages[rel] = true;
         else delete s.completedPages[rel];
+        // Strictly isolated sync: mirror to Structured checklist ONLY when user is in Structured mode.
+        if (s.mode === "structured" && s.checklists && s.checklists.structured) {
+          const g = S().getGraphSync();
+          const m = S().findLessonByPath(g, rel);
+          if (m && m.part === "lesson" && m.lesson && m.lesson.lsn) {
+            const tid = "s:lsn:" + m.lesson.lsn;
+            if (willBeDone) {
+              s.checklists.structured.doneIds[tid] = new Date().toISOString();
+              delete s.checklists.structured.skippedIds[tid];
+            } else {
+              delete s.checklists.structured.doneIds[tid];
+            }
+          }
+        }
       }, "toggle-done");
       if (willBeDone) {
         const nextBtn = document.getElementById("ux-primary-next");

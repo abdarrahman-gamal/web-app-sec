@@ -121,9 +121,14 @@
             body: "ابحث بالعربية أو الإنجليزية. مجلد <code>04_solutions/</code> مستبعد عمدًا من نتائج البحث لحماية تدريبك.",
           },
           {
+            target: "#ux-checklist-trigger",
+            title: "قائمة المهام المتدرّجة — منفصلة لكل مسار",
+            body: "كبسولة <strong>المهام (%)</strong> تفتح طابورًا منفصلًا 100% للمنهجي (<code>97</code> مهمة) وللواقعي (<code>91</code> مهمة). تظهر <strong>5 مهام فقط</strong>: الأولى مفعّلة و<strong>#2–#5 مقفلة رمادية</strong> حتى تُنجز ما قبلها — مع زر تخطٍّ في <code>L0</code>/<code>DIAG-01</code> وقائمة التخصصات الـ <code>12</code> دون فقدان أي تخصص سابق.",
+          },
+          {
             target: "#rt-floating-toggle",
             title: "مبدّل الوضع مع حفظ موضعك",
-            body: "يحفظ آخر صفحة وموضع تمرير ومحاولة عند التبديل بين المنهجي والواقعي، ويعيدك إليها فورًا عند الرجوع.",
+            body: "يحفظ آخر صفحة وموضع تمرير ومحاولة عند التبديل بين المنهجي والواقعي، ويعيدك إليها فورًا — ويبدّل لون وقائمة زر <strong>المهام</strong> تلقائيًا.",
           },
         ],
       };
@@ -148,6 +153,11 @@
             target: "#rt-hunting-pillars + .grid.cards",
             title: "محطات الصيد الجديدة في موضعها بالرحلة",
             body: "<strong>L1:</strong> <code>Playbook</code> + <code>TeamDesk-Noisy</code> · <strong>L2:</strong> مختبرات الباني + التخصصات الـ 12 · <strong>L3/L4:</strong> <code>Stack 2026</code> + <code>Delta Recon</code> · <strong>L5/CAP-03:</strong> 54 تقريرًا + المجتمعات البشرية (4 مراجعات).",
+          },
+          {
+            target: "#ux-checklist-trigger",
+            title: "تابع رحلة الـ 90 يومًا من زر المهام (%)",
+            body: "قائمة <strong>الواقعي</strong> مستقلة تمامًا (<code>91</code> مهمة بلا حرق عناوين!). تفتح <strong>5 مهام</strong> فقط بالترتيب، وتتيح تخطي ما تتقنه في <code>L0</code> والتبديل بين أكثر من تخصص من الـ <code>12</code> دون فقدان ملاحظاتك.",
           },
         ],
       };
@@ -302,6 +312,11 @@
           target: searchSel,
           title: "بحث فوري (الحلول مستبعدة)",
           body: "ابحث بالعربية أو الإنجليزية دون ظهور ملفات <code>04_solutions/</code> (ابحث عن <code>Stack 2026</code> أو <code>TeamDesk-Noisy</code> أو <code>Autorize</code>).",
+        },
+        {
+          target: "#ux-checklist-trigger",
+          title: "زر المهام (%): دليلك خطوة بخطوة",
+          body: "يفتح قائمة مهام المسار الحالي فقط (منفصلة 100% بين المنهجي والواقعي): <strong>#1 مفعّلة و#2–#5 مقفلة</strong> مع مبدّل تخصصات متعدد يحفظ كل ملاحظاتك.",
         },
         {
           target: "#rt-floating-toggle",

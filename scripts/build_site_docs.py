@@ -788,6 +788,7 @@ extra_javascript:
   - javascripts/state.js
   - javascripts/nav-ux.js
   - javascripts/realistic.js
+  - javascripts/checklists.js
   - javascripts/tour.js
 
 {nav_yaml}"""

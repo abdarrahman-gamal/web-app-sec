@@ -45,6 +45,22 @@
       activeSession: null,
       completedPages: {},
       gateRubrics: {},
+      checklists: {
+        structured: {
+          doneIds: {},
+          skippedIds: {},
+          seenTrigger: false,
+          activeSpec: null,
+          specializations: {},
+        },
+        realistic: {
+          doneIds: {},
+          skippedIds: {},
+          seenTrigger: false,
+          activeSpec: null,
+          specializations: {},
+        },
+      },
       rows: {},
       logs: [],
       lessonsOpened: [],
@@ -94,13 +110,40 @@
     }
   }
 
+  function defaultChecklistBucket() {
+    return {
+      doneIds: {},
+      skippedIds: {},
+      seenTrigger: false,
+      activeSpec: null,
+      specializations: {},
+    };
+  }
+
+  function normalizeChecklistBucket(raw) {
+    const base = defaultChecklistBucket();
+    const r = raw && typeof raw === "object" ? raw : {};
+    return {
+      doneIds: r.doneIds && typeof r.doneIds === "object" ? r.doneIds : base.doneIds,
+      skippedIds: r.skippedIds && typeof r.skippedIds === "object" ? r.skippedIds : base.skippedIds,
+      seenTrigger: Boolean(r.seenTrigger),
+      activeSpec: typeof r.activeSpec === "string" && r.activeSpec ? r.activeSpec : null,
+      specializations: r.specializations && typeof r.specializations === "object" ? r.specializations : base.specializations,
+    };
+  }
+
   function normalizeStateObject(existing) {
     const base = defaultState();
+    const rawCl = existing && existing.checklists && typeof existing.checklists === "object" ? existing.checklists : {};
     return Object.assign(base, existing || {}, {
       returnContext: Object.assign(base.returnContext, (existing && existing.returnContext) || {}),
       draft: Object.assign(base.draft, (existing && existing.draft) || {}),
       gate: Object.assign(base.gate, (existing && existing.gate) || {}),
       gateRubrics: (existing && existing.gateRubrics) || {},
+      checklists: {
+        structured: normalizeChecklistBucket(rawCl.structured),
+        realistic: normalizeChecklistBucket(rawCl.realistic),
+      },
       manualScoreAdjust: Object.assign(base.manualScoreAdjust, (existing && existing.manualScoreAdjust) || {}),
       timer: Object.assign(base.timer, (existing && existing.timer) || {}),
       completedPages: (existing && existing.completedPages) || {},
@@ -708,6 +751,85 @@
     return cache;
   }
 
+  function getChecklistBucket(track) {
+    const key = track === "realistic" ? "realistic" : "structured";
+    if (!cache.checklists || typeof cache.checklists !== "object") {
+      cache.checklists = { structured: defaultChecklistBucket(), realistic: defaultChecklistBucket() };
+    }
+    if (!cache.checklists[key]) cache.checklists[key] = defaultChecklistBucket();
+    return cache.checklists[key];
+  }
+
+  function markChecklistSeen(track) {
+    const b = getChecklistBucket(track);
+    if (!b.seenTrigger) {
+      b.seenTrigger = true;
+      save("checklist-seen");
+    }
+  }
+
+  function setChecklistTaskState(track, taskId, status) {
+    const b = getChecklistBucket(track);
+    if (status === "done") {
+      b.doneIds[taskId] = new Date().toISOString();
+      delete b.skippedIds[taskId];
+    } else if (status === "skipped") {
+      b.skippedIds[taskId] = new Date().toISOString();
+      delete b.doneIds[taskId];
+    } else {
+      delete b.doneIds[taskId];
+      delete b.skippedIds[taskId];
+    }
+    save("checklist-task");
+  }
+
+  function selectChecklistSpecialization(track, specId) {
+    const b = getChecklistBucket(track);
+    if (!specId) {
+      b.activeSpec = null;
+      save("checklist-spec");
+      return;
+    }
+    if (!b.specializations[specId]) {
+      b.specializations[specId] = {
+        startedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        note: "",
+        done: false,
+      };
+    } else {
+      b.specializations[specId].updatedAt = new Date().toISOString();
+    }
+    b.activeSpec = specId;
+    save("checklist-spec");
+  }
+
+  function updateChecklistSpecialization(track, specId, patch) {
+    const b = getChecklistBucket(track);
+    if (!specId) return;
+    if (!b.specializations[specId]) {
+      b.specializations[specId] = {
+        startedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        note: "",
+        done: false,
+      };
+    }
+    const rec = b.specializations[specId];
+    if (patch && typeof patch.note === "string") rec.note = patch.note;
+    if (patch && typeof patch.done === "boolean") rec.done = patch.done;
+    rec.updatedAt = new Date().toISOString();
+    save("checklist-spec-update");
+  }
+
+  function resetChecklist(track) {
+    const key = track === "realistic" ? "realistic" : "structured";
+    if (!cache.checklists) cache.checklists = {};
+    cache.checklists[key] = defaultChecklistBucket();
+    cache.checklists[key].seenTrigger = true;
+    save("checklist-reset");
+  }
+
   function gateCount() {
     const keys = ["g1", "g2", "g3", "g4", "g5", "g6"];
     return {
@@ -768,6 +890,12 @@
     downloadFile,
     exportStateJSON,
     importStateJSON,
+    getChecklistBucket,
+    markChecklistSeen,
+    setChecklistTaskState,
+    selectChecklistSpecialization,
+    updateChecklistSpecialization,
+    resetChecklist,
     gateCount,
     needsBackupNotice,
   };
