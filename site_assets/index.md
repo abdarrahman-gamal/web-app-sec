@@ -120,7 +120,7 @@ hide:
 
 ---
 
-## ركائز الصيد الحقيقي المضافة (`Hunting-First`)
+## ركائز الصيد الحقيقي المضافة (`Hunting-First`) {: #home-hunting-pillars }
 
 <div class="grid cards" markdown>
 

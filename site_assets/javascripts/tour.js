@@ -52,6 +52,7 @@
     if (p.includes("/realistic/live-gate-and-rules")) return "realistic_gate";
     if (p.includes("/realistic/failure-log")) return "realistic_log";
     if (p.includes("/realistic/")) return "realistic_index";
+    if (p.includes("/03_assessments/gates/")) return "gate";
     if (p.includes("/04_solutions/")) return "solutions";
     if (p.endsWith("/exercises.html") || p.endsWith("/self-check.html")) return "exercises";
     if (p.endsWith("/lesson.html")) return "lesson";
@@ -96,28 +97,28 @@
 
     if (pageType === "home") {
       return {
-        badge: "جولة البداية",
+        badge: "جولة البداية (محدّثة)",
         nextChain: { label: "أكمل بجولة المسار الواقعي", chainKey: "realistic_index", url: base + "realistic/index.html" },
         steps: [
           {
             target: null,
-            title: "مرحبًا بك في منصة web-app-sec",
-            body: "هذه الجولة <strong>اختيارية تمامًا</strong> ولا تُفتح تلقائيًا بعد الآن. يمكنك البدء من المسار المنهجي (L0–L6) أو المسار الواقعي (90 يومًا: طبّق ← افشل ← اقرأ).",
+            title: "مرحبًا بك في منصة web-app-sec (منهج الصيد الفعلي)",
+            body: "هذه الجولة <strong>اختيارية تمامًا</strong> ولا تُفتح تلقائيًا. تحوّل الكورس إلى <strong>Hunting-First</strong>: طلبات <code>HTTP</code> خام، مختبرات محددة، <code>Rubric 0–18</code>، وتخرّج <code>CAP-03</code> يشترط قبول خلل حي واحد على الأقل.",
           },
           {
             target: "#ux-topbar",
-            title: "شريط السياق والمؤقت العابر للصفحات",
-            body: "يُريك وضعك الحالي دائمًا، ومؤقت الجلسة الحي الذي لا يصفّر عند التنقل، وزر فتح درج <strong>سجل الفشل (R4)</strong> من أي صفحة.",
+            title: "شريط السياق + المؤقت + سؤال AI (10د)",
+            body: "يُريك وضعك الحالي والمؤقت العابر للصفحات، وزر <strong>سؤال AI (10د)</strong> مع فحص <code>OPSEC</code> تلقائي قبل النسخ، ودرج <strong>سجل الفشل (R4)</strong> من أي صفحة.",
+          },
+          {
+            target: ["#home-hunting-pillars + .grid.cards", "#hunting-first + .grid.cards"],
+            title: "ركائز الصيد الجديدة المدمجة في المسارين",
+            body: "تصل مباشرةً إلى <strong>التخصصات الـ 12</strong>، <strong>Stack 2026</strong> (<code>RSC</code>/<code>Federation</code>/<code>SCIM</code>/<code>AI</code>)، <strong>مختبرات الباني</strong> و<code>Playbook</code> الأدوات، <strong>مكتبة 54 تقريرًا</strong>، <strong>المجتمعات البشرية</strong>، و<strong>TeamDesk-Noisy</strong>.",
           },
           {
             target: searchSel,
             title: "بحث فوري (دون حرق الحلول)",
             body: "ابحث بالعربية أو الإنجليزية. مجلد <code>04_solutions/</code> مستبعد عمدًا من نتائج البحث لحماية تدريبك.",
-          },
-          {
-            target: paletteSel,
-            title: "الوضع الفاتح والداكن",
-            body: "بدّل المظهر لراحة القراءة الطويلة.",
           },
           {
             target: "#rt-floating-toggle",
@@ -135,13 +136,18 @@
         steps: [
           {
             target: "#rt-timer-app",
-            title: "مؤقت 45/10/5 بنهايات وظيفية",
-            body: "نهاية <strong>45د</strong> تفتح درج السجل مُعبّأ تلقائيًا، ونهاية <strong>10د</strong> تعرض رابط الدرس المصطدم به، ونهاية <strong>5د</strong> تفتح إعادة الاشتقاق.",
+            title: "مؤقت 45/10/5 — دورة الـ 90 يومًا بوضوح",
+            body: "<strong>90 يومًا</strong> هي دورة التأسيس للوصول للصيد الأعمى وأول <code>VDP</code> مقبول (وليست وعدًا بدخل). نهاية <strong>45د</strong> تفتح <code>R4</code> مُعبّأ تلقائيًا، و<strong>10د</strong> تعرض الدرس المصطدم به، و<strong>5د</strong> تفتح إعادة الاشتقاق.",
           },
           {
             target: "#rt-scorecard-app",
             title: "المقياس الأسبوعي المشتق تلقائيًا",
-            body: "كل محاولة تحفظها في درج <code>R4</code> تحدّث هذه العدّادات دون إدخال مزدوج — والتصحيح اليدوي للاستثناء فقط.",
+            body: "كل محاولة في <code>R4</code> تحدّث هذه العدّادات دون إدخال مزدوج. كما أن فتح الفحص الذاتي التشخيصي في <code>L0</code> يحدّث بطاقة الاستئناف دون زيادة عدّاد دروس الاصطدام.",
+          },
+          {
+            target: "#rt-hunting-pillars + .grid.cards",
+            title: "محطات الصيد الجديدة في موضعها بالرحلة",
+            body: "<strong>L1:</strong> <code>Playbook</code> + <code>TeamDesk-Noisy</code> · <strong>L2:</strong> مختبرات الباني + التخصصات الـ 12 · <strong>L3/L4:</strong> <code>Stack 2026</code> + <code>Delta Recon</code> · <strong>L5/CAP-03:</strong> 54 تقريرًا + المجتمعات البشرية (4 مراجعات).",
           },
         ],
       };
@@ -155,12 +161,17 @@
           {
             target: "#bm-toolbar",
             title: "تصفية وبحث سريعان بالرمز الموحد",
-            body: "ابحث بـ <code>L1-B04</code> أو <code>LSN-016</code>، وصفِّ الصفوف حسب الحالة (لم يبدأ / محاولة / عالق / أُنجز).",
+            body: "ابحث بـ <code>L1-B04</code> أو <code>LSN-016</code>، وصفِّ الصفوف حسب الحالة (لم يبدأ / محاولة / عالق / أُنجز) مع تصدير/استيراد JSON.",
           },
           {
             target: "tr.bm-row",
-            title: "حالة لكل صف + زر سجّل + التالي الآلي",
-            body: "كل صف له رابط دائم <code>#b-...</code> وعدّاد <code>x/3</code>. عند بلوغ 3 محاولات تتحول الحالة إلى <strong>عالق</strong> ويقترح عليك الدرس المطابق.",
+            title: "حالة لكل صف + حارس مرن + مسودة مشتركة",
+            body: "كل صف له رابط دائم <code>#b-...</code> وعدّاد <code>x/3</code>. قبل فتح مختبر جديد دون ملاحظة يظهر <strong>حارس مرن</strong> (تذكير + تجاوز بالسبب)، ومسودة <code>R4</code> مشتركة لحماية ملاحظاتك.",
+          },
+          {
+            target: "#ux-open-ai-helper",
+            title: "قاعدة 10 دقائق قبل AI (+ OPSEC)",
+            body: "إذا علقت عند <code>3/3</code> فهذا الزر ينسّق فرضيتك، ويذكّرك بقاعدة الـ 10 دقائق مع فحص <code>OPSEC</code> تلقائي لمنع تسريب بيانات البرامج الحية.",
           },
         ],
       };
@@ -173,13 +184,13 @@
         steps: [
           {
             target: ".rt-gate-head",
-            title: "شريط تقدّم البوابة الجزئي",
-            body: "يعرض حالتك الحقيقية (<code>x / 6</code>) ويحفظها تلقائيًا في متصفحك مع تصدير/استيراد JSON.",
+            title: "شريط التقدّم + تحذير مرن قبل VDP",
+            body: "يعرض حالتك (<code>x / 6</code>) ويحفظها تلقائيًا. إن علّمت خيار <strong>«هدف حي (VDP)»</strong> في <code>R4</code> قبل <bdi dir=\"ltr\">6 / 6</bdi> يظهر تحذير مرن يسمح بالتسجيل ويذكّرك بالأمان.",
           },
           {
             target: ".rt-gate-list .rt-gate-item",
-            title: "كل شرط ومعه «لماذا هذا الشرط؟»",
-            body: "علّم الشرط فقط بعد تنفيذه فعليًا، وعند <bdi dir=\"ltr\"><strong>6 / 6</strong></bdi> تظهر بطاقة «ما تغيّر الآن» ورابط صفوف L4.",
+            title: "كل شرط + TeamDesk-Noisy + الانطلاق المركّز",
+            body: "الشرط <code>g6</code> يشمل الآن <strong>TeamDesk-Noisy</strong> ضد الإنذارات الكاذبة. عند <bdi dir=\"ltr\"><strong>6 / 6</strong></bdi> تُفتح بطاقة الانتقال نحو شريحة تخصص واحدة مع <code>Stack 2026</code> و<code>Delta Recon</code>.",
           },
         ],
       };
@@ -193,12 +204,17 @@
           {
             target: ".rt-actions-row",
             title: "إضافة محاولة أو تصدير السجل",
-            body: "اضغط <strong>أضف محاولة</strong> لفتح الدرج <code>R4</code>، أو نزّل السجل كـ Markdown أو نسخة JSON كاملة.",
+            body: "اضغط <strong>أضف محاولة</strong> لفتح الدرج <code>R4</code> (بفحص <code>OPSEC</code> ومسودة مشتركة)، أو نزّل السجل كـ Markdown أو نسخة JSON كاملة.",
+          },
+          {
+            target: ".rt-log-toolbar",
+            title: "بحث وتصفية ومراجعات اليوم التالي",
+            body: "صفِّ محاولاتك بين <strong>النشطة</strong> و<strong>تحتاج إعادة اشتقاق</strong> و<strong>المؤرشفة</strong>. عند وجود مراجعات مستحقة يظهر تنبيه أعلى السجل تلقائيًا.",
           },
           {
             target: "#rt-log-entries-app",
-            title: "سجلك الحي المربوط بالمصفوفة",
-            body: "تظهر هنا جميع محاولاتك المرتبطة بأكواد المصفوفة والمقياس الأسبوعي.",
+            title: "سجل يحمي النزاهة بلا حذف صامت",
+            body: "يمكنك <strong>تعديل</strong> النص وتفعيل <strong>إعادة الاشتقاق</strong> على نفس المحاولة، أو الأرشفة مع سبب (لا حذف صامت لتصفير <code>3/3</code>). قارن محاولاتك العالقة بمكتبة <strong>54 تقريرًا</strong> والمجتمعات.",
           },
         ],
       };
@@ -206,20 +222,68 @@
 
     if (pageType === "lesson") {
       return {
-        badge: realistic ? "جولة الدرس (واقعي)" : "جولة الدرس",
+        badge: realistic ? "جولة الدرس (واقعي)" : "جولة الدرس (محدّثة)",
         nextChain: null,
         steps: [
           {
             target: "#ux-topbar",
-            title: realistic ? "شريط السياق يمنع طردك من الواقعي" : "الموضع الحالي والمؤقت",
+            title: realistic ? "شريط السياق + AI (10د) + رجوع للمصفوفة" : "الموضع الحالي + المؤقت + AI (10د)",
             body: realistic
-              ? "يُريك رقم محاولتك الحالية ورابط الرجوع المباشر إلى صفك في المصفوفة — لم تعد تغادر الوضع الواقعي."
-              : "يتتبع موضعك داخل المنهج ويمنحك المؤقت ودرج السجل في كل صفحة.",
+              ? "يُريك رقم محاولتك ورابط الرجوع المباشر إلى صفك، مع المؤقت وزر <strong>سؤال AI (10د)</strong> المفحوص أمنيًا ودرج <code>R4</code>."
+              : "يتتبع موضعك داخل المنهج (ودروس <code>L2</code>/<code>L3</code> الآن معمّقة بنهج <code>Hunting-First</code> بـ <code>HTTP</code> خام وأدوات وتقارير حقيقية).",
+          },
+          {
+            target: "#ux-hyp-banner",
+            title: "لافتة فرضيتك السابقة",
+            body: "تذكّرك بما اختبرته قبل فتح الدرس لتقرأ موضع الاصطدام فقط (5 دقائق) ثم تحدّث تصورك وترجع للمصفوفة.",
           },
           {
             target: "#ux-action-footer",
-            title: "شريط التنقل الختامي المسمّى + أنجزت",
-            body: "«السابقة» تعود دائمًا للدرس السابق نفسه لا لفحصه الذاتي، و«التالية» تذكر اسم الوجهة والموضع، وزر <strong>أنجزت</strong> يملأ علامتك في القائمة الجانبية.",
+            title: "تنقل مسمّى يمر بالبوابات + أنجزت",
+            body: "«السابقة» تعود للدرس السابق نفسه، و«التالية» تذكر اسم الوجهة وتمرّ ببوابات <code>G-L0..G-L5</code> دون تخطيها، وزر <strong>أنجزت</strong> يحفظ تقدمك الفعلي.",
+          },
+        ],
+      };
+    }
+
+    if (pageType === "exercises") {
+      return {
+        badge: realistic ? "جولة التمارين (واقعي)" : "جولة التمارين",
+        nextChain: null,
+        steps: [
+          {
+            target: "#ux-hyp-banner",
+            title: "لافتة فرضية مصغّرة من سطر واحد",
+            body: "في الوضع الواقعي تظهر هنا نسختها المصغّرة: رمز السطح والمحاولة وزر <strong>رجوع للمصفوفة</strong> و<strong>سجّل (R4)</strong> دون إزعاج أثناء التطبيق.",
+          },
+          {
+            target: "#ux-topbar",
+            title: "طبّق أولًا ثم التقط الدليل الخام",
+            body: "التمارين الأساسية الآن بنهج <strong>استغل في المختبر ← التقط الدليل الخام ← اكتب ملخص Triage</strong> (الإصلاح بونص اختياري)، ومعك زر <strong>سؤال AI (10د)</strong> إذا علقت.",
+          },
+          {
+            target: "#ux-action-footer",
+            title: "العودة للشرح أو الفحص الذاتي",
+            body: "تنقّل مباشرةً بين الدرس والتمارين والفحص الذاتي مع حفظ موضعك.",
+          },
+        ],
+      };
+    }
+
+    if (pageType === "gate") {
+      return {
+        badge: "جولة البوابة (Rubric 0–18)",
+        nextChain: null,
+        steps: [
+          {
+            target: "#ux-action-footer",
+            title: "نموذج Rubric 0–18 التفاعلي (Hunting-First)",
+            body: "الاكتشاف (<code>0–6</code>، حد أدنى 4) + الدليل الخام (<code>0–6</code>، حد أدنى 4) = <strong>12/18</strong>، السلامة = <code>2</code>، والاجتياز <strong>≥ 14/18</strong>. <strong>الإصلاح بونص اختياري بلا نقض!</strong>",
+          },
+          {
+            target: "#ux-topbar",
+            title: "بعد الاجتياز: نحو التحديات الواقعية",
+            body: "بعد <code>G-L1</code> انتقل إلى <strong>TeamDesk-Noisy</strong>. وعند التخرّج في <code>CAP-03</code> يلزم برنامج واحد، ميزتان، <code>30+</code> ساعة، <strong>تقرير حي واحد مقبول</strong>، و4 مراجعات أقران لمختبرات محلية.",
           },
         ],
       };
@@ -231,13 +295,13 @@
       steps: [
         {
           target: "#ux-topbar",
-          title: "شريط الوضع والمؤقت وسجل الفشل",
-          body: "يعرض وضعك الحالي دائمًا والمؤقت المستمر عبر الصفحات وزر فتح درج <code>R4</code>.",
+          title: "شريط الوضع + المؤقت + AI (10د) + R4",
+          body: "يعرض وضعك الحالي والمؤقت المستمر، مع <strong>سؤال AI (10د)</strong> بفحص <code>OPSEC</code> وزر فتح درج <code>R4</code>.",
         },
         {
           target: searchSel,
           title: "بحث فوري (الحلول مستبعدة)",
-          body: "ابحث بالعربية أو الإنجليزية دون ظهور ملفات <code>04_solutions/</code>.",
+          body: "ابحث بالعربية أو الإنجليزية دون ظهور ملفات <code>04_solutions/</code> (ابحث عن <code>Stack 2026</code> أو <code>TeamDesk-Noisy</code> أو <code>Autorize</code>).",
         },
         {
           target: "#rt-floating-toggle",
