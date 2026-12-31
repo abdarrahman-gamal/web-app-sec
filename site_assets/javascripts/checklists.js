@@ -51,6 +51,50 @@
   let currentGraph = null;
   let completedOpen = false;
   let toastTimer = null;
+  let realityPopupTimer = null;
+  let realityPopupState = null;
+
+  const DAY_MS = 86400000;
+  const REALITY_COOLDOWN_MS = 5 * DAY_MS;
+  const REALITY_SNOOZE_MS = 7 * DAY_MS;
+
+  function buildRealityVariants(base) {
+    return [
+      {
+        key: "reports",
+        badge: "تذكير واقعي · بناء العين الصيّادة",
+        title: "لا تُصنع المهارة من 54 تقريرًا فقط",
+        lead: "إنهاء الكورس يضعك على البداية ولا يخرّج مخترقًا متمكّنًا وحده. التمكّن يأتي من:",
+        highlightIdx: 1,
+        ctaLabel: "افتح مكتبة التقارير (نقطة البداية)",
+        ctaUrl: base + "websec-bb-course/07_reference/disclosed-reports-library.html",
+      },
+      {
+        key: "hours",
+        badge: "تذكير واقعي · ساعات الميدان",
+        title: "الكورس يعطيك الخريطة… الميدان يعطيك الحدس",
+        lead: "اجتياز الدروس والمختبرات خطوة أولى فقط — لا مخترقًا متمكّنًا بعد. التمكّن يأتي من:",
+        highlightIdx: 0,
+        ctaLabel: "اختر شريحة من التخصصات الـ 12",
+        ctaUrl: base + "websec-bb-course/07_reference/specializations-and-edge-cases.html",
+      },
+      {
+        key: "friction",
+        badge: "تذكير واقعي · الاحتكاك بالسوق",
+        title: "الـ Duplicate وInformative وقود الصيّاد المتمكّن",
+        lead: "حتى أول تقرير مقبول هو مجرد دخول للسوق. التمكّن الحقيقي يأتي من:",
+        highlightIdx: 2,
+        ctaLabel: "دليل المجتمعات وTriage",
+        ctaUrl: base + "websec-bb-course/06_recon-and-bb/communities-and-peer-review.html",
+      },
+    ];
+  }
+
+  const REALITY_BULLETS = [
+    "مئات الساعات على أهداف حية ومتغيرة بعد انتهاء الكورس.",
+    "قراءة مئات التقارير المفصح عنها (لا 10–15 ولا 54 فقط).",
+    "احتكاك حقيقي مستمر مع Triagers وDuplicates وInformative وتطوير أدواتك وأنماطك الخاصة.",
+  ];
 
   function esc(str) {
     return String(str || "")
@@ -1079,6 +1123,7 @@
   function closeDrawer() {
     const drawer = document.getElementById("ux-checklist-drawer");
     if (drawer) drawer.classList.remove("is-open");
+    if (currentGraph) scheduleRealityCheck(500);
   }
 
   function buildSpecOptionsHtml(selectedId, bucket) {
@@ -1468,12 +1513,143 @@
     }
   }
 
+  function stageToRealityVariant(activeTask) {
+    if (!activeTask) return 2;
+    const stg = String(activeTask.stage || "");
+    if (/L5|L6|التخرج|81–90|السوق|البشرية|CAP-|القبول/.test(stg)) return 2;
+    if (/L3|L4|Stack 2026|Delta Recon|61–80|التخصص/.test(stg)) return 1;
+    return 0;
+  }
+
+  function findNewlyPassedGate(track, st, rr) {
+    const seen = (rr && rr.seenGates) || {};
+    if (track === "structured" && st.gateRubrics) {
+      const keys = Object.keys(st.gateRubrics);
+      for (let i = 0; i < keys.length; i += 1) {
+        const k = keys[i];
+        const tag = "s:" + k;
+        if (st.gateRubrics[k] && st.gateRubrics[k].passed && !seen[tag]) return tag;
+      }
+    }
+    if (track === "realistic" && S().gateCount().done === 6 && !seen["r:live-gate"]) {
+      return "r:live-gate";
+    }
+    return null;
+  }
+
+  function evaluateRealityTrigger(track, graph) {
+    if (!graph) return null;
+    const st = S().getState();
+    const rr = st.realityReminder || { lastShownAt: null, lastShownCount: 0, lastVariant: -1, snoozeUntil: null, seenGates: {} };
+    const now = Date.now();
+    if (rr.snoozeUntil && now < rr.snoozeUntil) return null;
+
+    const tasks = getTasksForTrack(track, graph);
+    const prog = computeProgress(tasks, track, st);
+    // Skip first-time zero-progress visit so it never collides with "هل أنت تائه؟"
+    if (prog.doneCount === 0) return null;
+
+    const newGate = findNewlyPassedGate(track, st, rr);
+    const countDue = prog.doneCount >= 10 && prog.doneCount >= (rr.lastShownCount || 0) + 10;
+    const timeDue = rr.lastShownAt ? now - rr.lastShownAt >= REALITY_COOLDOWN_MS : prog.doneCount >= 5;
+
+    if (!newGate && !countDue && !timeDue) return null;
+
+    let variant = stageToRealityVariant(prog.remaining[0] || null);
+    if (!newGate && variant === rr.lastVariant) {
+      variant = (variant + 1) % 3;
+    }
+    return { variant, doneCount: prog.doneCount, gateKey: newGate };
+  }
+
+  function dismissRealityPopup(snoozeWeek) {
+    const popup = document.getElementById("ux-reality-popup");
+    if (popup) popup.classList.remove("is-open");
+    if (!realityPopupState) return;
+    const now = Date.now();
+    const patch = {
+      lastShownAt: now,
+      lastShownCount: realityPopupState.doneCount,
+      lastVariant: realityPopupState.variant,
+      snoozeUntil: snoozeWeek ? now + REALITY_SNOOZE_MS : null,
+    };
+    if (realityPopupState.gateKey) patch.markGate = realityPopupState.gateKey;
+    realityPopupState = null;
+    S().updateRealityReminder(patch);
+  }
+
+  function showRealityPopup(variantIdx, meta) {
+    const base = S().siteBaseUrl();
+    const track = getTrack();
+    const variants = buildRealityVariants(base);
+    const idx = Math.max(0, Math.min(variants.length - 1, parseInt(variantIdx, 10) || 0));
+    const v = variants[idx];
+    const doneCount = meta && typeof meta.doneCount === "number" ? meta.doneCount : 0;
+    const gateKey = meta && meta.gateKey ? meta.gateKey : null;
+
+    let popup = document.getElementById("ux-reality-popup");
+    if (!popup) {
+      popup = document.createElement("aside");
+      popup.id = "ux-reality-popup";
+      popup.className = "ux-reality-popup";
+      popup.setAttribute("role", "dialog");
+      popup.setAttribute("aria-modal", "false");
+      popup.setAttribute("aria-live", "polite");
+      document.body.appendChild(popup);
+    }
+
+    popup.classList.toggle("is-realistic", track === "realistic");
+    const bulletsHtml = REALITY_BULLETS.map((text, i) => {
+      return '<li class="' + (i === v.highlightIdx ? "is-highlight" : "") + '">' + esc(text) + "</li>";
+    }).join("");
+
+    popup.innerHTML =
+      '<div class="ux-rp-head">' +
+      '  <span class="ux-rp-badge">' + esc(v.badge) + "</span>" +
+      '  <button type="button" class="ux-rp-close" id="ux-rp-close" aria-label="إغلاق التذكير">×</button>' +
+      "</div>" +
+      '<h4 class="ux-rp-title">' + esc(v.title) + "</h4>" +
+      '<p class="ux-rp-lead">' + esc(v.lead) + "</p>" +
+      '<ul class="ux-rp-list">' + bulletsHtml + "</ul>" +
+      '<div class="ux-rp-actions">' +
+      '  <button type="button" class="ux-btn ux-btn-primary" id="ux-rp-ok">فهمت — كمّل</button>' +
+      '  <button type="button" class="ux-btn ux-btn-ghost" id="ux-rp-snooze">ذكّرني بعد أسبوع</button>' +
+      '  <a class="ux-rp-link" id="ux-rp-cta" href="' + esc(v.ctaUrl) + '">' + esc(v.ctaLabel) + " ←</a>" +
+      "</div>";
+
+    realityPopupState = { variant: idx, doneCount, gateKey };
+    popup.classList.add("is-open");
+
+    document.getElementById("ux-rp-ok").onclick = () => dismissRealityPopup(false);
+    document.getElementById("ux-rp-close").onclick = () => dismissRealityPopup(false);
+    document.getElementById("ux-rp-snooze").onclick = () => dismissRealityPopup(true);
+    document.getElementById("ux-rp-cta").onclick = () => dismissRealityPopup(false);
+  }
+
+  function scheduleRealityCheck(delayMs) {
+    if (realityPopupTimer) clearTimeout(realityPopupTimer);
+    realityPopupTimer = setTimeout(() => {
+      realityPopupTimer = null;
+      if (!currentGraph) return;
+      const openPopup = document.getElementById("ux-reality-popup");
+      if (openPopup && openPopup.classList.contains("is-open")) return;
+      const drawer = document.getElementById("ux-checklist-drawer");
+      if (drawer && drawer.classList.contains("is-open")) return;
+      const r4 = document.getElementById("ux-r4-drawer");
+      if (r4 && r4.classList.contains("is-open")) return;
+      const hit = evaluateRealityTrigger(getTrack(), currentGraph);
+      if (hit) showRealityPopup(hit.variant, hit);
+    }, typeof delayMs === "number" ? delayMs : 900);
+  }
+
   function refreshAll() {
     if (!currentGraph) return;
     updateTriggerButton(currentGraph);
     const drawer = document.getElementById("ux-checklist-drawer");
     if (drawer && drawer.classList.contains("is-open")) {
       renderDrawer();
+    } else {
+      scheduleRealityCheck(1000);
     }
   }
 
@@ -1503,6 +1679,13 @@
     open: openDrawer,
     close: closeDrawer,
     refresh: refreshAll,
+    showRealityReminder: (idx) => {
+      if (!currentGraph) return;
+      const st = S().getState();
+      const prog = computeProgress(getTasksForTrack(getTrack(), currentGraph), getTrack(), st);
+      const v = typeof idx === "number" ? idx : stageToRealityVariant(prog.remaining[0] || null);
+      showRealityPopup(v, { doneCount: prog.doneCount, gateKey: null });
+    },
   };
 
   if (typeof document$ !== "undefined" && document$.subscribe) {

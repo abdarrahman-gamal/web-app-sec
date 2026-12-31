@@ -65,6 +65,13 @@
           specializations: {},
         },
       },
+      realityReminder: {
+        lastShownAt: null,
+        lastShownCount: 0,
+        lastVariant: -1,
+        snoozeUntil: null,
+        seenGates: {},
+      },
       rows: {},
       logs: [],
       lessonsOpened: [],
@@ -140,9 +147,20 @@
     };
   }
 
+  function defaultRealityReminder() {
+    return {
+      lastShownAt: null,
+      lastShownCount: 0,
+      lastVariant: -1,
+      snoozeUntil: null,
+      seenGates: {},
+    };
+  }
+
   function normalizeStateObject(existing) {
     const base = defaultState();
     const rawCl = existing && existing.checklists && typeof existing.checklists === "object" ? existing.checklists : {};
+    const rawRr = existing && existing.realityReminder && typeof existing.realityReminder === "object" ? existing.realityReminder : {};
     return Object.assign(base, existing || {}, {
       returnContext: Object.assign(base.returnContext, (existing && existing.returnContext) || {}),
       draft: Object.assign(base.draft, (existing && existing.draft) || {}),
@@ -152,6 +170,9 @@
         structured: normalizeChecklistBucket(rawCl.structured),
         realistic: normalizeChecklistBucket(rawCl.realistic),
       },
+      realityReminder: Object.assign(defaultRealityReminder(), rawRr, {
+        seenGates: rawRr.seenGates && typeof rawRr.seenGates === "object" ? rawRr.seenGates : {},
+      }),
       manualScoreAdjust: Object.assign(base.manualScoreAdjust, (existing && existing.manualScoreAdjust) || {}),
       timer: Object.assign(base.timer, (existing && existing.timer) || {}),
       completedPages: (existing && existing.completedPages) || {},
@@ -856,6 +877,20 @@
     save("checklist-reset");
   }
 
+  function updateRealityReminder(patch) {
+    if (!cache.realityReminder || typeof cache.realityReminder !== "object") {
+      cache.realityReminder = defaultRealityReminder();
+    }
+    const rr = cache.realityReminder;
+    if (!rr.seenGates || typeof rr.seenGates !== "object") rr.seenGates = {};
+    if (patch && typeof patch.lastShownAt === "number") rr.lastShownAt = patch.lastShownAt;
+    if (patch && typeof patch.lastShownCount === "number") rr.lastShownCount = patch.lastShownCount;
+    if (patch && typeof patch.lastVariant === "number") rr.lastVariant = patch.lastVariant;
+    if (patch && (patch.snoozeUntil === null || typeof patch.snoozeUntil === "number")) rr.snoozeUntil = patch.snoozeUntil;
+    if (patch && typeof patch.markGate === "string" && patch.markGate) rr.seenGates[patch.markGate] = true;
+    save("reality-reminder");
+  }
+
   function gateCount() {
     const keys = ["g1", "g2", "g3", "g4", "g5", "g6"];
     return {
@@ -924,6 +959,7 @@
     selectChecklistSpecialization,
     updateChecklistSpecialization,
     resetChecklist,
+    updateRealityReminder,
     gateCount,
     needsBackupNotice,
   };
