@@ -1,21 +1,17 @@
-/* Interactive RTL Spotlight Product Tour for MkDocs Material (zero dependencies).
- * Works across ALL pages, adapts to Realistic Track mode, supports multi-page chaining,
- * mobile fallback selectors, keyboard navigation (RTL arrows + Escape), and light/dark themes.
+/* Optional RTL Spotlight Tour (never auto-opens, zero overlap positioning).
+ * Launched strictly via the floating `؟` button or `.wt-start-tour` buttons.
  */
 (function () {
   "use strict";
 
   const KEYS = {
     mode: "websec_track_mode",
-    homeDone: "websec_tour_home_v1_done",
-    realisticDone: "websec_tour_realistic_v1_done",
-    generalDone: "websec_tour_general_v1_done",
-    chain: "websec_tour_chain_v1",
+    chain: "websec_tour_chain_v2",
   };
 
-  let active = null; // { tourKey, doneKey, steps, idx, badge, nextChain }
-  let pendingStartTimer = null;
+  let active = null;
   let rafId = null;
+  let syncTimers = [];
 
   function safeGet(store, key) {
     try {
@@ -24,13 +20,11 @@
       return null;
     }
   }
-
   function safeSet(store, key, val) {
     try {
       store.setItem(key, val);
     } catch (_) {}
   }
-
   function safeRemove(store, key) {
     try {
       store.removeItem(key);
@@ -38,6 +32,7 @@
   }
 
   function siteBaseUrl() {
+    if (window.WebSecState) return window.WebSecState.siteBaseUrl();
     const p = window.location.pathname;
     if (p.includes("/realistic/")) return window.location.origin + p.split("/realistic/")[0] + "/";
     if (p.includes("/websec-bb-course/")) return window.location.origin + p.split("/websec-bb-course/")[0] + "/";
@@ -46,11 +41,13 @@
   }
 
   function isRealisticMode() {
+    if (window.WebSecState) return window.WebSecState.getState().mode === "realistic";
     return window.location.pathname.includes("/realistic/") || safeGet(localStorage, KEYS.mode) === "realistic";
   }
 
   function detectPageType() {
     const p = window.location.pathname;
+    if (p === "/" || p.endsWith("/index.html") && !p.includes("/realistic/") && !p.includes("/websec-bb-course/")) return "home";
     if (p.includes("/realistic/blind-matrix")) return "realistic_blind";
     if (p.includes("/realistic/live-gate-and-rules")) return "realistic_gate";
     if (p.includes("/realistic/failure-log")) return "realistic_log";
@@ -59,27 +56,23 @@
     if (p.endsWith("/exercises.html") || p.endsWith("/self-check.html")) return "exercises";
     if (p.endsWith("/lesson.html")) return "lesson";
     if (p.includes("youtube-guide")) return "youtube";
-    if (p.includes("/02_labs/")) return "labs";
-    if (p.includes("/03_assessments/")) return "assessments";
-    if (p.includes("/05_capstones/")) return "capstones";
-    if (p.includes("/websec-bb-course/")) return "course_doc";
-    return "home";
+    return "general";
   }
 
   function isVisible(el) {
     if (!el) return false;
     const r = el.getBoundingClientRect();
     const cs = window.getComputedStyle(el);
-    return cs.display !== "none" && cs.visibility !== "hidden" && cs.opacity !== "0" && r.width > 4 && r.height > 4;
+    return cs.display !== "none" && cs.visibility !== "hidden" && cs.opacity !== "0" && r.width > 8 && r.height > 8;
   }
 
   function resolveTarget(target) {
     if (!target) return null;
     const list = Array.isArray(target) ? target : [target];
     for (let i = 0; i < list.length; i += 1) {
-      const candidates = document.querySelectorAll(list[i]);
-      for (let j = 0; j < candidates.length; j += 1) {
-        if (isVisible(candidates[j])) return candidates[j];
+      const els = document.querySelectorAll(list[i]);
+      for (let j = 0; j < els.length; j += 1) {
+        if (isVisible(els[j])) return els[j];
       }
     }
     return null;
@@ -99,55 +92,37 @@
     const base = siteBaseUrl();
     const realistic = isRealisticMode();
     const searchSel = [".md-search__form", 'label[for="__search"]', ".md-search"];
-    const tabsSel = [".md-tabs", 'label[for="__drawer"]', ".md-header"];
     const paletteSel = ['form.md-header__option[data-md-component="palette"]', ".md-header__option"];
-    const tocSel = [".md-sidebar--secondary .md-nav", ".md-sidebar--secondary"];
-    const sidebarSel = [".md-sidebar--primary", 'label[for="__drawer"]'];
 
     if (pageType === "home") {
       return {
-        tourKey: "home",
-        doneKey: KEYS.homeDone,
         badge: "جولة البداية",
-        nextChain: {
-          label: "أكمل بجولة المسار الواقعي",
-          chainKey: "realistic_index",
-          url: base + "realistic/index.html",
-        },
+        nextChain: { label: "أكمل بجولة المسار الواقعي", chainKey: "realistic_index", url: base + "realistic/index.html" },
         steps: [
           {
             target: null,
-            title: "مرحبًا بك في كورس أمن تطبيقات الويب و Bug Bounty",
-            body:
-              "هذه جولة سريعة (60 ثانية) ترشدك لأهم أدوات الموقع. هنا يوجد مساران للدراسة: " +
-              "<strong>المسار المنهجي</strong> (L0 إلى L6 بالترتيب)، و<strong>المسار الواقعي (90 يومًا)</strong> (طبّق ← افشل ← اقرأ). " +
-              "المختبرات المحلية تعمل على Docker في جهازك فقط.",
+            title: "مرحبًا بك في منصة web-app-sec",
+            body: "هذه الجولة <strong>اختيارية تمامًا</strong> ولا تُفتح تلقائيًا بعد الآن. يمكنك البدء من المسار المنهجي (L0–L6) أو المسار الواقعي (90 يومًا: طبّق ← افشل ← اقرأ).",
+          },
+          {
+            target: "#ux-topbar",
+            title: "شريط السياق والمؤقت العابر للصفحات",
+            body: "يُريك وضعك الحالي دائمًا، ومؤقت الجلسة الحي الذي لا يصفّر عند التنقل، وزر فتح درج <strong>سجل الفشل (R4)</strong> من أي صفحة.",
           },
           {
             target: searchSel,
-            title: "بحث فوري عربي وإنجليزي (بدون حرق الحلول)",
-            body:
-              "ابحث عن أي مصطلح أو أمر أو درس فورًا. لاحظ أن مجلد <code>04_solutions/</code> " +
-              "<strong>مستبعد عمدًا من البحث</strong> حتى لا تظهر لك الإجابة قبل المحاولة.",
-          },
-          {
-            target: tabsSel,
-            title: "خريطة الأقسام الرئيسية",
-            body:
-              "من هنا تنتقل بين: <strong>المسار الواقعي</strong>، <strong>المنهج (78 درسًا)</strong>، " +
-              "<strong>المختبرات (20)</strong>، <strong>التقييمات والبوابات</strong>، <strong>مشاريع التخرج</strong>، و<strong>دليل يوتيوب</strong>.",
+            title: "بحث فوري (دون حرق الحلول)",
+            body: "ابحث بالعربية أو الإنجليزية. مجلد <code>04_solutions/</code> مستبعد عمدًا من نتائج البحث لحماية تدريبك.",
           },
           {
             target: paletteSel,
-            title: "تبديل الوضع الفاتح والداكن",
-            body: "بدّل المظهر في أي لحظة لراحة عينيك أثناء القراءة والتطبيق العملي.",
+            title: "الوضع الفاتح والداكن",
+            body: "بدّل المظهر لراحة القراءة الطويلة.",
           },
           {
             target: "#rt-floating-toggle",
-            title: "أهم زر في الموقع: التبديل بين المسارين",
-            body:
-              "هذا الزر العائم يرافقك في <strong>كل صفحة</strong> للتبديل الفوري بين «المسار المنهجي» و«المسار الواقعي». " +
-              "وبجانبه زر <strong>؟</strong> لإعادة الجولة التفاعلية المخصَّصة لأي صفحة تقف فيها.",
+            title: "مبدّل الوضع مع حفظ موضعك",
+            body: "يحفظ آخر صفحة وموضع تمرير ومحاولة عند التبديل بين المنهجي والواقعي، ويعيدك إليها فورًا عند الرجوع.",
           },
         ],
       };
@@ -155,42 +130,18 @@
 
     if (pageType === "realistic_index") {
       return {
-        tourKey: "realistic_index",
-        doneKey: KEYS.realisticDone,
-        badge: "جولة المسار الواقعي (1/4)",
-        nextChain: {
-          label: "التالي: المصفوفة العمياء",
-          chainKey: "realistic_blind",
-          url: base + "realistic/blind-matrix.html",
-        },
+        badge: "جولة الواقعي (1/4)",
+        nextChain: { label: "التالي: المصفوفة العمياء", chainKey: "realistic_blind", url: base + "realistic/blind-matrix.html" },
         steps: [
           {
-            target: null,
-            title: "أهلًا بك في المسار الواقعي (طبّق ← افشل ← اقرأ)",
-            body:
-              "الهدف هنا كسر وهم الفهم الناتج عن القراءة المتسلسلة. تُقرأ نواة الأمان من <code>L5</code> أولًا، " +
-              "ثم تصبح المختبرات هي الامتحان والدروس مرجعًا عند الاصطدام فقط.",
-          },
-          {
             target: "#rt-timer-app",
-            title: "مؤقت الجلسة المقفل (45 + 10 + 5 دقيقة)",
-            body:
-              "ساعة تركيز يومية واحدة: <strong>45د على الهدف</strong> (بلا فيديوهات)، " +
-              "<strong>10د لتوثيق سجل الفشل</strong>، و<strong>5د للدرس عند الاصطدام فقط</strong>.",
+            title: "مؤقت 45/10/5 بنهايات وظيفية",
+            body: "نهاية <strong>45د</strong> تفتح درج السجل مُعبّأ تلقائيًا، ونهاية <strong>10د</strong> تعرض رابط الدرس المصطدم به، ونهاية <strong>5د</strong> تفتح إعادة الاشتقاق.",
           },
           {
             target: "#rt-scorecard-app",
-            title: "المقياس الأسبوعي الواقعي",
-            body:
-              "تُحفظ أرقامك محليًا داخل متصفحك. إذا ارتفعت الدروس المقروءة وبقيت الفرضيات والتقارير وإعادة الاشتقاق = 0، " +
-              "سيظهر لك تنبيه صريح بأنك تتفرج لا تتدرب.",
-          },
-          {
-            target: "#rt-tour-trigger",
-            title: "زر ؟ لإعادة الجولة في أي صفحة",
-            body:
-              "في كل صفحة داخل الموقع (بما فيها الدروس والمختبرات) يمكنك الضغط على <strong>؟</strong> " +
-              "لتشغيل جولة سياقية تراعي وضع المسار الواقعي.",
+            title: "المقياس الأسبوعي المشتق تلقائيًا",
+            body: "كل محاولة تحفظها في درج <code>R4</code> تحدّث هذه العدّادات دون إدخال مزدوج — والتصحيح اليدوي للاستثناء فقط.",
           },
         ],
       };
@@ -198,28 +149,18 @@
 
     if (pageType === "realistic_blind") {
       return {
-        tourKey: "realistic_blind",
-        doneKey: KEYS.realisticDone,
-        badge: "جولة المسار الواقعي (2/4)",
-        nextChain: {
-          label: "التالي: بوابة الهدف الحي",
-          chainKey: "realistic_gate",
-          url: base + "realistic/live-gate-and-rules.html",
-        },
+        badge: "جولة الواقعي (2/4)",
+        nextChain: { label: "التالي: بوابة الهدف الحي", chainKey: "realistic_gate", url: base + "realistic/live-gate-and-rules.html" },
         steps: [
           {
-            target: null,
-            title: "مصفوفة البدء العكسي (78 درسًا بلا حرق عناوين)",
-            body:
-              "كل الدروس هنا بأكواد معمّاة حتى لا يفضح عنوان الدرس نوع الثغرة قبل أن تختبر فرضيتك بنفسك. " +
-              "الاستثناء الوحيد هو <strong>نواة L5 المبكرة</strong> لحمايتك القانونية والعملية.",
+            target: "#bm-toolbar",
+            title: "تصفية وبحث سريعان بالرمز الموحد",
+            body: "ابحث بـ <code>L1-B04</code> أو <code>LSN-016</code>، وصفِّ الصفوف حسب الحالة (لم يبدأ / محاولة / عالق / أُنجز).",
           },
           {
-            target: ".blind-spoiler",
-            title: "افتح الدرس فقط عند الاصطدام",
-            body:
-              "بعد المحاولة الأولى والفشل الصادق وتوثيق الفرضية، اضغط على " +
-              "<strong>??? اصطدمت — افتح الدرس</strong> للانتقال مباشرةً للدرس والتمارين (بعد إغلاق الجولة).",
+            target: "tr.bm-row",
+            title: "حالة لكل صف + زر سجّل + التالي الآلي",
+            body: "كل صف له رابط دائم <code>#b-...</code> وعدّاد <code>x/3</code>. عند بلوغ 3 محاولات تتحول الحالة إلى <strong>عالق</strong> ويقترح عليك الدرس المطابق.",
           },
         ],
       };
@@ -227,29 +168,18 @@
 
     if (pageType === "realistic_gate") {
       return {
-        tourKey: "realistic_gate",
-        doneKey: KEYS.realisticDone,
-        badge: "جولة المسار الواقعي (3/4)",
-        nextChain: {
-          label: "التالي: سجل الفشل",
-          chainKey: "realistic_log",
-          url: base + "realistic/failure-log.html",
-        },
+        badge: "جولة الواقعي (3/4)",
+        nextChain: { label: "التالي: سجل الفشل", chainKey: "realistic_log", url: base + "realistic/failure-log.html" },
         steps: [
           {
-            target: "#rt-gate-app",
-            title: "بوابة الأمان التفاعلية قبل أي هدف حي",
-            body:
-              "لا تبدأ أي اختبار نشط على برنامج <code>VDP</code> أو <code>BBP</code> حتى تكمل البنود الستة " +
-              "(<code>Scope/ROE</code> + <code>OPSEC</code> + عزل المتصفح + اجتياز <code>L1</code>). " +
-              "حالتك تُحفظ محليًا في متصفحك.",
+            target: ".rt-gate-head",
+            title: "شريط تقدّم البوابة الجزئي",
+            body: "يعرض حالتك الحقيقية (<code>x / 6</code>) ويحفظها تلقائيًا في متصفحك مع تصدير/استيراد JSON.",
           },
           {
-            target: ".md-content__inner",
-            title: "القواعد الست الصارمة",
-            body:
-              "أبرزها: <strong>10 دقائق قبل الـ AI</strong> (وممنوع لصق بيانات برامج خاصة)، " +
-              "<strong>قاعدة 3 محاولات</strong>، و<strong>إعادة الاشتقاق من الذاكرة في اليوم التالي</strong>.",
+            target: ".rt-gate-list .rt-gate-item",
+            title: "كل شرط ومعه «لماذا هذا الشرط؟»",
+            body: "علّم الشرط فقط بعد تنفيذه فعليًا، وعند <bdi dir=\"ltr\"><strong>6 / 6</strong></bdi> تظهر بطاقة «ما تغيّر الآن» ورابط صفوف L4.",
           },
         ],
       };
@@ -257,169 +187,62 @@
 
     if (pageType === "realistic_log") {
       return {
-        tourKey: "realistic_log",
-        doneKey: KEYS.realisticDone,
-        badge: "جولة المسار الواقعي (4/4)",
+        badge: "جولة الواقعي (4/4)",
         nextChain: null,
         steps: [
           {
             target: ".rt-actions-row",
-            title: "نزّل أو انسخ قالب failure-log.md",
-            body:
-              "احتفظ بالملف محليًا خارج أي مستودع عام، واستخدمه خلال الـ 10 دقائق الأخيرة من كل جلسة لتسجيل " +
-              "الفرضية والمتغير الوحيد ورد فعل النظام.",
+            title: "إضافة محاولة أو تصدير السجل",
+            body: "اضغط <strong>أضف محاولة</strong> لفتح الدرج <code>R4</code>، أو نزّل السجل كـ Markdown أو نسخة JSON كاملة.",
           },
           {
-            target: "#rt-floating-toggle",
-            title: "انتهت جولة المسار الواقعي — ابدأ التطبيق الآن",
-            body:
-              "يمكنك التبديل في أي وقت بين المسارين من هذا الزر، أو إعادة أي جولة من زر <strong>؟</strong>. " +
-              "ابدأ الآن بالأيام 1–3 أو افتح التقييم التشخيصي.",
+            target: "#rt-log-entries-app",
+            title: "سجلك الحي المربوط بالمصفوفة",
+            body: "تظهر هنا جميع محاولاتك المرتبطة بأكواد المصفوفة والمقياس الأسبوعي.",
           },
         ],
       };
     }
 
     if (pageType === "lesson") {
-      const steps = [
-        {
-          target: null,
-          title: realistic ? "أنت في وضع المسار الواقعي داخل درس" : "كيف تذاكر هذا الدرس بأعلى فائدة",
-          body: realistic
-            ? "تذكّر القاعدة: <strong>لا تقرأ الدرس كاملًا مقدمًا.</strong> اقفز لموضع الاصطدام فقط، ثم أغلقه وأعد اشتقاق السبب الجذري والإصلاح من الذاكرة غدًا."
-            : "اقرأ الفهم المعماري والسبب الجذري والمخططات أولًا، ثم انتقل للتمارين دون فتح مجلد الحلول قبل المحاولة.",
-        },
-        {
-          target: tocSel,
-          title: realistic ? "فهرس العناوين: اقفز لموضع الاصطدام مباشرةً" : "فهرس عناوين الدرس",
-          body: realistic
-            ? "استخدم هذا الفهرس للقفز فورًا للقسم الذي اصطدمت به (مثل <code>موضع الخلل وسببه</code> أو <code>الأخطاء الشائعة</code>) دون تشتيت."
-            : "يتنقل بك بسرعة بين الشرح النظري والمخططات وخطوات التطبيق والأخطاء الشائعة.",
-        },
-        {
-          target: ".md-typeset pre",
-          title: "نسخ الأوامر والمخططات",
-          body: "كتل الأوامر والـ <code>Mermaid</code> معروضة باتجاه <code>LTR</code> مع زر نسخ جاهز؛ طبّق فقط داخل بيئة مصرح بها أو <code>127.0.0.1</code>.",
-        },
-        {
-          target: searchSel,
-          title: "بحث سريع (بدون كشف الحلول)",
-          body: "ابحث عن أي مصطلح عربي أو إنجليزي؛ ملفات <code>04_solutions/</code> مستبعدة من نتائج البحث لحماية تدريبك.",
-        },
-        {
-          target: "#rt-floating-toggle",
-          title: realistic ? "ارجع للمسار الواقعي ومؤقت 45/10/5" : "جرّب الوضع العكسي (المسار الواقعي)",
-          body: realistic
-            ? "بعد 5 دقائق قراءة سريعة، اضغط هنا للعودة لخطة الـ 90 يومًا أو سجل الفشل."
-            : "إذا شعرت أنك تقرأ أكثر مما تطبّق، اضغط هنا لتبديل الموقع إلى نظام <strong>طبّق ← افشل ← اقرأ</strong>.",
-        },
-      ];
       return {
-        tourKey: "lesson",
-        doneKey: KEYS.generalDone,
-        badge: realistic ? "جولة درس (وضع واقعي)" : "جولة صفحة الدرس",
-        nextChain: null,
-        steps,
-      };
-    }
-
-    if (pageType === "exercises") {
-      return {
-        tourKey: "exercises",
-        doneKey: KEYS.generalDone,
-        badge: realistic ? "جولة التمارين (وضع واقعي)" : "جولة صفحة التمارين",
+        badge: realistic ? "جولة الدرس (واقعي)" : "جولة الدرس",
         nextChain: null,
         steps: [
           {
-            target: ".md-content__inner",
-            title: "اكتب محاولتك أولًا قبل أي تلميح",
+            target: "#ux-topbar",
+            title: realistic ? "شريط السياق يمنع طردك من الواقعي" : "الموضع الحالي والمؤقت",
             body: realistic
-              ? "اضبط مؤقت 45 دقيقة، واكتب فرضيتك في <code>failure-log.md</code>. قاعدة <strong>10 دقائق قبل الـ AI</strong> و<strong>ممنوع لصق بيانات برامج خاصة</strong>."
-              : "التمارين متدرجة من الموجّه إلى المركّب غير المألوف. لا تفتح ملف الحلول في <code>04_solutions/</code> قبل تدوين إجابتك الكاملة.",
+              ? "يُريك رقم محاولتك الحالية ورابط الرجوع المباشر إلى صفك في المصفوفة — لم تعد تغادر الوضع الواقعي."
+              : "يتتبع موضعك داخل المنهج ويمنحك المؤقت ودرج السجل في كل صفحة.",
           },
           {
-            target: "#rt-floating-toggle",
-            title: "التبديل وإعادة الجولة",
-            body: "استعمل الزر للعودة إلى المسار الواقعي (وسجل الفشل والمؤقت) أو اضغط <strong>؟</strong> لإعادة الجولة.",
+            target: "#ux-action-footer",
+            title: "شريط التنقل الختامي المسمّى + أنجزت",
+            body: "«السابقة» تعود دائمًا للدرس السابق نفسه لا لفحصه الذاتي، و«التالية» تذكر اسم الوجهة والموضع، وزر <strong>أنجزت</strong> يملأ علامتك في القائمة الجانبية.",
           },
         ],
       };
     }
 
-    if (pageType === "solutions") {
-      return {
-        tourKey: "solutions",
-        doneKey: KEYS.generalDone,
-        badge: "جولة الحلول المعزولة",
-        nextChain: null,
-        steps: [
-          {
-            target: ".md-content__inner",
-            title: "قواعد استخدام الحلول المعزولة",
-            body: realistic
-              ? "تأكّد أنك كتبت محاولتك كاملة أولًا. بعد قراءة الحل، أغلقه تمامًا و<strong>أعد اشتقاق الخطوة الحاسمة والإصلاح من الذاكرة غدًا</strong>."
-              : "قارن بين تبريرك والسبب الجذري هنا — ركّز على <strong>لماذا</strong> حدث الخلل وكيف يمنعه الإصلاح المعماري.",
-          },
-          {
-            target: "#rt-floating-toggle",
-            title: "تابع خطتك من هنا",
-            body: "بدّل بين المسارين في أي وقت من الزر العائم بجانب أيقونة <strong>؟</strong>.",
-          },
-        ],
-      };
-    }
-
-    if (pageType === "youtube") {
-      return {
-        tourKey: "youtube",
-        doneKey: KEYS.generalDone,
-        badge: "جولة دليل قنوات يوتيوب",
-        nextChain: null,
-        steps: [
-          {
-            target: ".md-content__inner",
-            title: realistic ? "تحذير: لا تجعله فخ استهلاك!" : "دليل القنوات المتخصصة العربية والإنجليزية",
-            body: realistic
-              ? "في المسار الواقعي، هذا الدليل <strong>مؤجَّل حتى الأسبوع 8</strong>. استخدمه فقط كمرجع بعد تطبيقك العملي لا كبديل عن اللابات."
-              : "تجد هنا تقييمًا موثقًا لـ 24 قناة عربية وإنجليزية مرتبة حسب العمق والتخصص والعمل العملي.",
-          },
-          {
-            target: "#rt-floating-toggle",
-            title: "ارجع للمسار العملي",
-            body: "اضغط على <strong>المسار الواقعي</strong> لتنفيذ جلسة عملية مركّزة الآن.",
-          },
-        ],
-      };
-    }
-
-    // General course doc / labs / assessments / capstones
     return {
-      tourKey: "general",
-      doneKey: KEYS.generalDone,
-      badge: realistic ? "جولة سياقية (وضع واقعي)" : "جولة سياقية",
+      badge: realistic ? "جولة سياقية (واقعي)" : "جولة سياقية",
       nextChain: null,
       steps: [
         {
-          target: sidebarSel,
-          title: "القائمة الجانبية الكاملة",
-          body: "تتيح لك التنقل السريع بين المستويات والمختبرات والتقييمات ومشاريع التخرج والحلول المعزولة.",
+          target: "#ux-topbar",
+          title: "شريط الوضع والمؤقت وسجل الفشل",
+          body: "يعرض وضعك الحالي دائمًا والمؤقت المستمر عبر الصفحات وزر فتح درج <code>R4</code>.",
         },
         {
           target: searchSel,
           title: "بحث فوري (الحلول مستبعدة)",
-          body: "ابحث بالعربية أو الإنجليزية عن أي درس أو مختبر أو مصطلح دون تسريب ملفات <code>04_solutions/</code>.",
-        },
-        {
-          target: ".md-content__inner",
-          title: realistic ? "مراعاة وضع المسار الواقعي" : "محتوى الصفحة الحالية",
-          body: realistic
-            ? "أنت في <strong>وضع المسار الواقعي</strong>: افتح هذا المرجع عند الحاجة فقط، ووثّق فرضياتك أو اختبر داخل بيئة محلية/مصرح بها."
-            : "اقرأ المتطلبات والروابط المرجعية هنا؛ ويمكنك دائمًا التحول إلى المسار الواقعي للتطبيق العكسي.",
+          body: "ابحث بالعربية أو الإنجليزية دون ظهور ملفات <code>04_solutions/</code>.",
         },
         {
           target: "#rt-floating-toggle",
-          title: "بدّل المسار أو أعد الجولة في أي وقت",
-          body: "الزر العائم ينقلك بين المسار المنهجي والمسار الواقعي، وزر <strong>؟</strong> يعيد تشغيل الجولة المناسبة للصفحة الحالية.",
+          title: "بدّل المسار مع حفظ موضعك",
+          body: "ينقلك إلى المسار الآخر ويعيدك لنفس النقطة عند الرجوع.",
         },
       ],
     };
@@ -444,7 +267,7 @@
       '  <div class="wt-body" id="wt-body"></div>' +
       '  <div class="wt-dots" id="wt-dots"></div>' +
       '  <div class="wt-actions">' +
-      '    <button type="button" class="wt-btn wt-btn-ghost" id="wt-skip">تخطّي</button>' +
+      '    <button type="button" class="wt-btn wt-btn-ghost" id="wt-skip">إغلاق</button>' +
       '    <div class="wt-nav-btns">' +
       '      <button type="button" class="wt-btn wt-btn-ghost" id="wt-prev">السابق</button>' +
       '      <button type="button" class="wt-btn wt-btn-primary" id="wt-next">التالي</button>' +
@@ -453,8 +276,8 @@
       "</div>";
     document.body.appendChild(root);
 
-    document.getElementById("wt-close").onclick = () => closeTour(true);
-    document.getElementById("wt-skip").onclick = () => closeTour(true);
+    document.getElementById("wt-close").onclick = () => closeTour(false);
+    document.getElementById("wt-skip").onclick = () => closeTour(false);
     document.getElementById("wt-prev").onclick = () => moveStep(-1);
     document.getElementById("wt-next").onclick = () => {
       if (!active) return;
@@ -463,10 +286,10 @@
       } else if (active.nextChain) {
         const ch = active.nextChain;
         safeSet(sessionStorage, KEYS.chain, ch.chainKey);
-        closeTour(false);
+        closeTour(true);
         window.location.href = ch.url;
       } else {
-        closeTour(true);
+        closeTour(false);
       }
     };
 
@@ -478,34 +301,28 @@
 
   function onKeyDown(e) {
     if (!active) return;
-    if (e.key === "Escape") {
-      closeTour(true);
-    } else if (e.key === "ArrowLeft") {
-      // RTL: left arrow moves forward
+    if (e.key === "Escape") closeTour(false);
+    else if (e.key === "ArrowLeft" && active.idx < active.steps.length - 1) {
       e.preventDefault();
-      if (active.idx < active.steps.length - 1) moveStep(1);
-    } else if (e.key === "ArrowRight") {
-      // RTL: right arrow moves backward
+      moveStep(1);
+    } else if (e.key === "ArrowRight" && active.idx > 0) {
       e.preventDefault();
-      if (active.idx > 0) moveStep(-1);
+      moveStep(-1);
     }
   }
 
-  function closeTour(markDone) {
-    if (pendingStartTimer) {
-      clearTimeout(pendingStartTimer);
-      pendingStartTimer = null;
-    }
+  function clearSyncTimers() {
+    syncTimers.forEach((id) => clearTimeout(id));
+    syncTimers = [];
+  }
+
+  function closeTour(keepChain) {
+    clearSyncTimers();
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
-    if (markDone && active && active.doneKey) {
-      safeSet(localStorage, active.doneKey, "1");
-    }
-    if (markDone) {
-      safeRemove(sessionStorage, KEYS.chain);
-    }
+    if (!keepChain) safeRemove(sessionStorage, KEYS.chain);
     active = null;
     const root = document.getElementById("wt-root");
     if (root) root.classList.remove("is-open");
@@ -519,6 +336,7 @@
     });
   }
 
+  /* Zero-overlap placement: tests Below, Above, Right, Left, then docks cleanly to viewport corner. */
   function positionCurrent() {
     if (!active) return;
     const step = active.steps[active.idx];
@@ -530,18 +348,19 @@
     const el = resolveTarget(step.target);
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const pad = 8;
+    const pad = 6;
+    const gap = 14;
+    const margin = 12;
 
-    // Reset tooltip size constraints before measuring
-    tip.style.maxWidth = Math.min(360, vw - 24) + "px";
+    tip.style.maxWidth = Math.min(350, vw - margin * 2) + "px";
 
     if (!el) {
       spot.style.display = "none";
       dim.style.display = "block";
       const tw = tip.offsetWidth;
       const th = tip.offsetHeight;
-      tip.style.top = Math.max(12, Math.round((vh - th) / 2)) + "px";
-      tip.style.left = Math.max(12, Math.round((vw - tw) / 2)) + "px";
+      tip.style.top = Math.max(margin, Math.round((vh - th) / 2)) + "px";
+      tip.style.left = Math.max(margin, Math.round((vw - tw) / 2)) + "px";
       return;
     }
 
@@ -553,6 +372,8 @@
     const sLeft = Math.max(4, rect.left - pad);
     const sWidth = Math.min(vw - sLeft - 4, rect.width + pad * 2);
     const sHeight = Math.min(vh - sTop - 4, rect.height + pad * 2);
+    const sBottom = sTop + sHeight;
+    const sRight = sLeft + sWidth;
 
     spot.style.top = sTop + "px";
     spot.style.left = sLeft + "px";
@@ -561,28 +382,43 @@
 
     const tw = tip.offsetWidth;
     const th = tip.offsetHeight;
-    const gap = 14;
+    const centerX = Math.max(margin, Math.min(vw - tw - margin, sLeft + sWidth / 2 - tw / 2));
+    const centerY = Math.max(margin, Math.min(vh - th - margin, sTop + sHeight / 2 - th / 2));
 
-    // Prefer below, else above, else centered vertically clamped
-    let top;
-    if (sTop + sHeight + gap + th <= vh - 12) {
-      top = sTop + sHeight + gap;
-    } else if (sTop - gap - th >= 12) {
-      top = sTop - gap - th;
-    } else {
-      top = Math.max(12, Math.min(vh - th - 12, (vh - th) / 2));
+    let placed = null;
+    // 1. Below
+    if (sBottom + gap + th <= vh - margin) {
+      placed = { top: sBottom + gap, left: centerX };
+    }
+    // 2. Above
+    else if (sTop - gap - th >= margin) {
+      placed = { top: sTop - gap - th, left: centerX };
+    }
+    // 3. Right side (outside target horizontally)
+    else if (sRight + gap + tw <= vw - margin) {
+      placed = { top: centerY, left: sRight + gap };
+    }
+    // 4. Left side (outside target horizontally)
+    else if (sLeft - gap - tw >= margin) {
+      placed = { top: centerY, left: sLeft - gap - tw };
+    }
+    // 5. Fallback for very large targets covering the viewport: dock compactly at bottom corner
+    // If target itself exceeds 62% of viewport height, keep tooltip neatly at bottom above floating dock
+    else {
+      const dockRight = sLeft < vw / 2;
+      placed = {
+        top: Math.max(margin, vh - th - 72),
+        left: vw < 520 ? Math.max(margin, Math.round((vw - tw) / 2)) : (dockRight ? vw - tw - margin : margin),
+      };
     }
 
-    // Align horizontally toward target center, strictly clamped inside viewport
-    let left = sLeft + sWidth / 2 - tw / 2;
-    left = Math.max(12, Math.min(vw - tw - 12, left));
-
-    tip.style.top = Math.round(top) + "px";
-    tip.style.left = Math.round(left) + "px";
+    tip.style.top = Math.round(placed.top) + "px";
+    tip.style.left = Math.round(placed.left) + "px";
   }
 
   function renderStep() {
     if (!active) return;
+    clearSyncTimers();
     const step = active.steps[active.idx];
     const total = active.steps.length;
 
@@ -601,21 +437,25 @@
 
     const prevBtn = document.getElementById("wt-prev");
     const nextBtn = document.getElementById("wt-next");
-    prevBtn.disabled = active.idx === 0;
     prevBtn.style.visibility = active.idx === 0 ? "hidden" : "visible";
-
-    if (active.idx === total - 1) {
-      nextBtn.textContent = active.nextChain ? active.nextChain.label : "إنهاء الجولة";
-    } else {
-      nextBtn.textContent = "التالي";
-    }
+    nextBtn.textContent = active.idx === total - 1 ? (active.nextChain ? active.nextChain.label : "إنهاء") : "التالي";
 
     const el = resolveTarget(step.target);
     if (el && !isFixedOrSticky(el)) {
       try {
-        el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+        const vh = window.innerHeight;
+        const r = el.getBoundingClientRect();
+        const headerEl = document.querySelector(".md-header");
+        const headerH = headerEl ? headerEl.getBoundingClientRect().height : 56;
+        // On narrow screens or tall targets, scroll near top so the tooltip fits cleanly below without overlap
+        if (window.innerWidth <= 640 || r.height > vh * 0.2 || vh < 720) {
+          const targetTop = Math.max(0, window.scrollY + r.top - headerH - 18);
+          window.scrollTo({ top: targetTop, behavior: "auto" });
+        } else {
+          el.scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+        }
       } catch (_) {}
-      setTimeout(positionCurrent, 280);
+      [60, 180, 360].forEach((ms) => syncTimers.push(setTimeout(positionCurrent, ms)));
     }
     positionCurrent();
   }
@@ -628,69 +468,32 @@
     renderStep();
   }
 
-  function startTourForCurrentPage(force) {
-    const pageType = detectPageType();
-    const cfg = buildTour(pageType);
-
-    // Filter out steps whose explicit target selector is hidden/missing on this viewport
+  function startTourForCurrentPage() {
+    const cfg = buildTour(detectPageType());
     const visibleSteps = cfg.steps.filter((s) => s.target === null || resolveTarget(s.target) !== null);
-    if (visibleSteps.length === 0) return;
-
-    if (!force && cfg.doneKey && safeGet(localStorage, cfg.doneKey) === "1") {
-      return;
-    }
-
+    if (!visibleSteps.length) return;
     ensureOverlay();
-    active = {
-      tourKey: cfg.tourKey,
-      doneKey: cfg.doneKey,
-      badge: cfg.badge,
-      nextChain: cfg.nextChain,
-      steps: visibleSteps,
-      idx: 0,
-    };
-
-    const root = document.getElementById("wt-root");
-    root.classList.add("is-open");
+    active = { badge: cfg.badge, nextChain: cfg.nextChain, steps: visibleSteps, idx: 0 };
+    document.getElementById("wt-root").classList.add("is-open");
     renderStep();
   }
 
-  function onClickDelegate(e) {
+  document.addEventListener("click", (e) => {
     const trigger = e.target.closest("#rt-tour-trigger, .wt-start-tour");
     if (!trigger) return;
     e.preventDefault();
     closeTour(false);
-    startTourForCurrentPage(true);
-  }
+    startTourForCurrentPage();
+  });
 
   function bootTour() {
-    // Close any open tour overlay from previous instant-navigation page
-    if (active) {
-      active = null;
-      const root = document.getElementById("wt-root");
-      if (root) root.classList.remove("is-open");
-    }
-    if (pendingStartTimer) {
-      clearTimeout(pendingStartTimer);
-      pendingStartTimer = null;
-    }
-
-    const pageType = detectPageType();
+    closeTour(true);
     const chained = safeGet(sessionStorage, KEYS.chain);
-    if (chained && chained === pageType) {
+    if (chained && chained === detectPageType()) {
       safeRemove(sessionStorage, KEYS.chain);
-      pendingStartTimer = setTimeout(() => startTourForCurrentPage(true), 320);
-      return;
-    }
-
-    // Auto-start Spotlight tour on first visit per context (Home, Realistic Track, General/Lesson)
-    const cfg = buildTour(pageType);
-    if (cfg.doneKey && safeGet(localStorage, cfg.doneKey) !== "1") {
-      pendingStartTimer = setTimeout(() => startTourForCurrentPage(false), 450);
+      syncTimers.push(setTimeout(startTourForCurrentPage, 250));
     }
   }
-
-  document.addEventListener("click", onClickDelegate);
 
   if (typeof document$ !== "undefined" && document$.subscribe) {
     document$.subscribe(bootTour);

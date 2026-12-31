@@ -37,7 +37,6 @@ theme:
     - navigation.tabs.sticky
     - navigation.path
     - navigation.top
-    - navigation.footer
     - navigation.indexes
     - search.suggest
     - search.highlight
@@ -80,16 +79,18 @@ extra_css:
   - stylesheets/tour.css
 
 extra_javascript:
+  - javascripts/state.js
+  - javascripts/nav-ux.js
   - javascripts/realistic.js
   - javascripts/tour.js
 
 nav:
   - "الرئيسية": "index.md"
   - "المسار الواقعي (90 يومًا)":
-    - "خطة الـ 90 يومًا والمؤقت": "realistic/index.md"
-    - "مصفوفة البدء العكسي (بلا حرق)": "realistic/blind-matrix.md"
+    - "لوحة المسار الواقعي والمؤقت": "realistic/index.md"
+    - "المصفوفة العمياء (R2)": "realistic/blind-matrix.md"
     - "بوابة الهدف الحي والقواعد الست": "realistic/live-gate-and-rules.md"
-    - "سجل الفشل والفرضيات (failure-log)": "realistic/failure-log.md"
+    - "سجل الفشل والفرضيات (R4)": "realistic/failure-log.md"
   - "البدء والخريطة":
     - "ابدأ من هنا": "websec-bb-course/00_START_HERE.md"
     - "خريطة الكورس": "websec-bb-course/COURSE_MAP.md"
@@ -97,6 +98,7 @@ nav:
     - "قاموس المصطلحات": "websec-bb-course/GLOSSARY.md"
     - "تقرير التسليم النهائي": "websec-bb-course/DELIVERY_REPORT.md"
   - "المنهج الدراسي (L0–L6)":
+    - "websec-bb-course/01_levels/index.md"
     - "L0 — الأساسيات (12 درسًا)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L0_foundations/_module.md"
       - "LSN-001: بروتوكول HTTP وHTTPS ودلالات الطلب والاستجابة":
@@ -147,6 +149,7 @@ nav:
         - "الشرح": "websec-bb-course/01_levels/L0_foundations/L0-12_reading-source-code/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L0_foundations/L0-12_reading-source-code/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L0_foundations/L0-12_reading-source-code/self-check.md"
+      - "البوابة: بوابة L0 (ASM-001)": "websec-bb-course/03_assessments/gates/G-L0_ASM-001.md"
     - "L1 — ثغرات الويب الأساسية (16 درسًا)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L1_core-web-vulns/_module.md"
       - "LSN-013: الاستطلاع المنهجي داخل المختبر المصرّح به":
@@ -213,6 +216,7 @@ nav:
         - "الشرح": "websec-bb-course/01_levels/L1_core-web-vulns/L1-16_ssrf/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-16_ssrf/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-16_ssrf/self-check.md"
+      - "البوابة: بوابة L1 (ASM-002)": "websec-bb-course/03_assessments/gates/G-L1_ASM-002.md"
     - "L2 — ثغرات الويب المتقدمة (20 درسًا)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L2_advanced-web/_module.md"
       - "LSN-029: ثغرات منطق العمل (Business Logic Vulnerabilities)":
@@ -295,6 +299,7 @@ nav:
         - "الشرح": "websec-bb-course/01_levels/L2_advanced-web/L2-20_xss-contexts-waf/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-20_xss-contexts-waf/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-20_xss-contexts-waf/self-check.md"
+      - "البوابة: بوابة L2 (ASM-003)": "websec-bb-course/03_assessments/gates/G-L2_ASM-003.md"
     - "L3 — أمن API (7 دروس)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L3_api-security/_module.md"
       - "LSN-049: أمن REST APIs وملفات OpenAPI/Swagger":
@@ -325,6 +330,7 @@ nav:
         - "الشرح": "websec-bb-course/01_levels/L3_api-security/L3-07_grpc-basics/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L3_api-security/L3-07_grpc-basics/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L3_api-security/L3-07_grpc-basics/self-check.md"
+      - "البوابة: بوابة L3 (ASM-004)": "websec-bb-course/03_assessments/gates/G-L3_ASM-004.md"
     - "L4 — البحث والاستطلاع (8 دروس)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L4_advanced-research/_module.md"
       - "LSN-056: اكتشاف الأصول المصرح به (Asset Discovery)":
@@ -359,6 +365,7 @@ nav:
         - "الشرح": "websec-bb-course/01_levels/L4_advanced-research/L4-08_code-assisted-testing/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-08_code-assisted-testing/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-08_code-assisted-testing/self-check.md"
+      - "البوابة: بوابة L4 (ASM-005)": "websec-bb-course/03_assessments/gates/G-L4_ASM-005.md"
     - "L5 — عمليات Bug Bounty (12 درسًا)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L5_bb-operations/_module.md"
       - "LSN-064 — المنصات ونماذج برامج Bug Bounty":
@@ -409,6 +416,7 @@ nav:
         - "الشرح": "websec-bb-course/01_levels/L5_bb-operations/L5-12_methodology-loop/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-12_methodology-loop/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-12_methodology-loop/self-check.md"
+      - "البوابة: بوابة L5 (ASM-006)": "websec-bb-course/03_assessments/gates/G-L5_ASM-006.md"
     - "L6 — مشاريع التخرج (3 أدلة)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L6_capstones/_module.md"
       - "LSN-076 — دليل مشروع التخرج CAP-01 (مراجعة كود مصدري)":
@@ -423,6 +431,7 @@ nav:
         - "الشرح": "websec-bb-course/01_levels/L6_capstones/L6-03_cap-03-live-program-guide/lesson.md"
         - "التمارين": "websec-bb-course/01_levels/L6_capstones/L6-03_cap-03-live-program-guide/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L6_capstones/L6-03_cap-03-live-program-guide/self-check.md"
+      - "البوابة: تقييم التخرج النهائي (CAP-03)": "websec-bb-course/03_assessments/practical/ASM-008_cap-03-graduation.md"
   - "المختبرات":
     - "سجل المختبرات": "websec-bb-course/02_labs/registry.md"
     - "المختبرات المحلية (Docker)":
