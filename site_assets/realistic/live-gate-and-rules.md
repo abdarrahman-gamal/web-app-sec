@@ -67,7 +67,7 @@ title: بوابة الهدف الحي والقواعد الست الصارمة
     <div class="rt-gate-item">
       <label class="rt-check">
         <input type="checkbox" data-gate="g6">
-        <span class="rt-check-text">أتممتُ <strong>L1</strong> (عبر <code>Mystery Labs</code> أو <code>Juice Shop</code> بلاك-بوكس) مع تقرير واحد على الأقل خالٍ من التضخيم.</span>
+        <span class="rt-check-text">أتممتُ <strong>L1</strong> (عبر <code>Mystery Labs</code> أو <code>Juice Shop</code> بلاك-بوكس) وتحدي <a href="../websec-bb-course/03_assessments/practical/G-L1_NOISY_TeamDesk.html">TeamDesk-Noisy</a> مع تقرير واحد على الأقل خالٍ من التضخيم.</span>
       </label>
       <details class="rt-why"><summary>لماذا هذا الشرط؟</summary><p>يضمن قدرتك على صياغة فرضية وتفريق الخلل الحقيقي عن الإنذار الكاذب قبل لمس خوادم إنتاج حقيقية.</p></details>
     </div>
@@ -78,8 +78,9 @@ title: بوابة الهدف الحي والقواعد الست الصارمة
   <div class="rt-gate-unlocked-card" id="rt-gate-unlocked-card" hidden>
     <h4>✅ ما تغيّر الآن بعد اجتياز البوابة (<bdi dir="ltr">6 / 6</bdi>)</h4>
     <ul>
-      <li>أصبح بإمكانك الانتقال من التصفّح السلبي إلى <strong>اختبار فرضيات هادئ ومصرح به</strong> على برنامج <code>VDP</code> مختار.</li>
+      <li>أصبح بإمكانك الانتقال من التصفّح السلبي إلى <strong>اختبار فرضيات هادئ ومصرح به</strong> على برنامج <code>VDP</code> مختار (ركّز على شريحة واحدة من <a href="../websec-bb-course/07_reference/specializations-and-edge-cases.html">التخصصات الـ 12</a> مع <a href="../websec-bb-course/06_recon-and-bb/quiet-automation-and-delta-recon.html">Delta Recon</a> هادئ).</li>
       <li>في المصفوفة العمياء، فعّل خيار <strong>«هدف حي (VDP)»</strong> عند التسجيل في درج <code>R4</code> ليُحتسب تلقائيًا في المقياس الأسبوعي.</li>
+      <li>أثناء صيدك للثغرات، راقب ميزات <a href="../websec-bb-course/06_modern-stack-2026/index.html">Stack 2026</a> (<code>RSC</code> / <code>Federation</code> / <code>SCIM</code> / <code>AI</code>) فهي الأقل ازدحامًا.</li>
     </ul>
     <a class="md-button md-button--primary" href="blind-matrix.html#b-L4-F01">انتقل مباشرةً إلى صفوف L4 الحية</a>
   </div>
@@ -114,7 +115,7 @@ title: بوابة الهدف الحي والقواعد الست الصارمة
 
 ### القاعدة 5 — اختبار الصندوق الأسود الحقيقي + بناء `RelayDesk` الجزئي الاختياري
 - في `CAP-02` ([spec-and-architecture.md](../websec-bb-course/05_capstones/CAP-02_bespoke-target/spec-and-architecture.md))، الوثيقة تذكر العيوب الـ `12` بالفعل؛ لذا اعتمد **`Juice Shop` و`crAPI` و`VAmPI` كاختبار أعمى حقيقي** دون فتح لوحة التحديات أو `OpenAPI`.
-- اختياريًا (بعد الأسبوع 5)، ابنِ **ميزة واحدة فقط** من `RelayDesk` (مثل الفواتير + التصدير بلغة `Python/Flask` التي تعرف أساسياتها) ثم راجعها بعقلية المهاجم بعد أسبوع — دون إهدار أسابيع في بناء `Redis`/`CDN`/`JWT` كاملة.
+- اختياريًا (بعد الأسبوع 5)، نفّذ مشروعًا واحدًا على الأقل من **[مختبرات عقلية الباني](../websec-bb-course/02_labs/builder-labs/README.md)** أو ابنِ **ميزة واحدة فقط** من `RelayDesk` (مثل الفواتير + التصدير بلغة `Python/Flask` التي تعرف أساسياتها) ثم راجعها بعقلية المهاجم بعد أسبوع — دون إهدار أسابيع في بناء `Redis`/`CDN`/`JWT` كاملة.
 
 ### القاعدة 6 — ابدأ `Portfolio` الستة من الشهر الأول + إعادة الاشتقاق من الذاكرة
 - لا تؤجّل التقارير إلى `L6`. اكتب تقريرًا واحدًا على الأقل كل أسبوع من المختبرات المحلية أو `Open Source` أو `VDP` (مع الالتزام التام بعدم نشر أي تقرير خاص علنًا بلا إذن مكتوب).
@@ -124,7 +125,7 @@ title: بوابة الهدف الحي والقواعد الست الصارمة
 
 ## 3) مراجعة أسبوعية مع شريك أو مجتمع (بأمان)
 
-توصية المسار الواقعي: راجع **تقريرًا واحدًا أسبوعيًا** مع شريك تعلّم أو مجتمع أمن تطبيقات محترم لتحصل على نقد خارجي يكسر انحيازك الشخصي.
+توصية المسار الواقعي: راجع **تقريرًا واحدًا أسبوعيًا** مع شريك تعلّم أو مجتمع أمن تطبيقات محترم لتحصل على نقد خارجي يكسر انحيازك الشخصي (مطلوب **`4` مراجعات** قبل التخرج وفق `GRADUATION_STANDARD.md`). راجع القائمة الموصى بها وطريقة الصياغة الآمنة في **[دليل المجتمعات والتغذية الراجعة البشرية](../websec-bb-course/06_recon-and-bb/communities-and-peer-review.md)**.
 
 - **ما يُسمح بمشاركته فقط:** تقارير مختبرات محلية (`Juice Shop`/`crAPI`/`VAmPI`)، مراجعات مشاريع مفتوحة المصدر، أو تقارير عامة مفصح عنها بإذن رسمي.
 - **ما يُحظر مشاركته:** أي مسار أو طلب أو لقطة شاشة من برنامج `VDP`/`BBP` لم يُفصح عنه علنًا بعد.

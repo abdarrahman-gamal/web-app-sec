@@ -398,23 +398,23 @@ def generate_blind_matrix(graph: dict) -> None:
             lambda item: f'<a class="bm-start-link" data-bm-open-check="{item["alias"]}" href="../{item["selfCheckUrl"]}">افتح الفحص الذاتي</a>',
         ),
         "L1_core-web-vulns": (
-            "افتح [Mystery Labs](https://portswigger.net/web-security/) أو `Juice Shop` (`LAB-003`) **صندوقًا أسود** بلا عنوان. اضغط `سجّل` بعد كل محاولة.",
+            "افتح [Mystery Labs](https://portswigger.net/web-security/) أو `Juice Shop` (`LAB-003`) **صندوقًا أسود** بلا عنوان. استعن بـ [Playbook الأدوات](../websec-bb-course/07_reference/cheatsheets/hunting-toolkit-playbook.md) واضغط `سجّل` بعد كل محاولة، وعند إنهاء `L1` اجتز تحدي [TeamDesk-Noisy](../websec-bb-course/03_assessments/practical/G-L1_NOISY_TeamDesk.md) ضد الإنذارات الكاذبة.",
             lambda item: "Mystery Lab / LAB-003",
         ),
         "L2_advanced-web": (
-            "**لا تقرأ هذه الدروس مقدمًا.** افتح الصف المطابق فقط عند اصطدام حقيقي، وإذا بدا الدرس (`900` كلمة) مختصرًا فارجع إلى [PortSwigger Research](https://portswigger.net/research).",
+            "**لا تقرأ هذه الدروس مقدمًا.** افتح الصف المطابق فقط عند اصطدام حقيقي (أصبحت دروس `L2` معمّقة بـ `HTTP` خام ومختبرات محددة)، وارجع عند الحاجة إلى [مكتبة التقارير المفصح عنها](../websec-bb-course/07_reference/disclosed-reports-library.md) و[مختبرات الباني](../websec-bb-course/02_labs/builder-labs/README.md) و[PortSwigger Research](https://portswigger.net/research).",
             lambda item: "Mystery Lab / VDP عند الاصطدام",
         ),
         "L3_api-security": (
-            "طبّق على `crAPI` (`LAB-016`) و`VAmPI` (`LAB-017`) و`DVGA` (`LAB-013`) **بلاك-بوكس** دون فتح `OpenAPI` مسبقًا.",
+            "طبّق على `crAPI` (`LAB-016`) و`VAmPI` (`LAB-017`) و`DVGA` (`LAB-013`) **بلاك-بوكس** دون فتح `OpenAPI` مسبقًا — ثم اختر شريحة واحدة من [التخصصات الـ 12](../websec-bb-course/07_reference/specializations-and-edge-cases.md) وراجع [وحدة Stack 2026](../websec-bb-course/06_modern-stack-2026/README.md).",
             lambda item: "crAPI / VAmPI / DVGA",
         ),
         "L4_advanced-research": (
-            "نفّذ على برنامج `VDP` مصرح به بعد اجتياز [بوابة الهدف الحي](live-gate-and-rules.md) (`6/6`).",
+            "نفّذ على برنامج `VDP` مصرح به بعد اجتياز [بوابة الهدف الحي](live-gate-and-rules.md) (`6/6`)، ووظّف [الأتمتة الهادئة وDelta Recon](../websec-bb-course/06_recon-and-bb/quiet-automation-and-delta-recon.md) (`RPS=1`).",
             lambda item: "VDP مصرح به (حي)",
         ),
         "L5_bb-operations": (
-            "تُفتح هذه الدروس الثمانية بعد خوض تجربة فعلية مع `VDP` والفرضيات والتقارير الأولى (أيام `81–90`).",
+            "تُفتح هذه الدروس الثمانية بعد خوض تجربة فعلية مع `VDP` والفرضيات والتقارير الأولى (أيام `81–90`) — مع [حسابات السوق والـ AI](../websec-bb-course/06_recon-and-bb/market-math-ai-and-private-programs.md) و[المجتمعات البشرية](../websec-bb-course/06_recon-and-bb/communities-and-peer-review.md).",
             lambda item: "مراجعة بعد أول تقارير VDP",
         ),
         "L6_capstones": (
@@ -541,10 +541,12 @@ def generate_blind_matrix(graph: dict) -> None:
     lines.extend([
         "---",
         "",
-        "## مصادر تعمّق أصلية عند الاصطدام (خصوصًا في `L2`)",
-        "- [PortSwigger Research](https://portswigger.net/research) — أبحاث أصلية متعمّقة (مثل HTTP Request Smuggling وCache Poisoning وPrototype Pollution).",
-        "- [PortSwigger Web Security Academy](https://portswigger.net/web-security/) — وميزة **`Mystery Labs`** العشوائية لإخفاء العنوان والتصنيف.",
-        "- [OWASP WSTG](https://owasp.org/projects/web-security-testing-guide) و[OWASP ASVS 5.0.0](https://asvs.owasp.org/).",
+        "## مصادر تعمّق وأنماط حقيقية عند الاصطدام (مرتّبة حسب الحاجة)",
+        "- [دليل أدوات الصيد (Playbook)](../websec-bb-course/07_reference/cheatsheets/hunting-toolkit-playbook.md) — `Autorize`, `Turbo Intruder`, `Param Miner`, `Collaborator`, `subfinder → httpx → nuclei`.",
+        "- [مكتبة 54 تقريرًا مفصحًا عنه](../websec-bb-course/07_reference/disclosed-reports-library.md) — للمقارنة بعد كل محاولة عالقة (`3/3`).",
+        "- [التخصصات الـ 12 وحالات الحافة](../websec-bb-course/07_reference/specializations-and-edge-cases.md) · [وحدة Stack 2026](../websec-bb-course/06_modern-stack-2026/README.md) · [مختبرات عقلية الباني](../websec-bb-course/02_labs/builder-labs/README.md).",
+        "- [الأتمتة الهادئة وDelta Recon](../websec-bb-course/06_recon-and-bb/quiet-automation-and-delta-recon.md) · [حسابات السوق والـ AI](../websec-bb-course/06_recon-and-bb/market-math-ai-and-private-programs.md) · [المجتمعات البشرية](../websec-bb-course/06_recon-and-bb/communities-and-peer-review.md).",
+        "- [PortSwigger Research](https://portswigger.net/research) · [Mystery Labs](https://portswigger.net/web-security/) · [OWASP WSTG](https://owasp.org/projects/web-security-testing-guide) · [OWASP ASVS 5.0.0](https://asvs.owasp.org/).",
         "",
         "[:octicons-arrow-left-24: لوحة المسار الواقعي](index.md){ .md-button } [:material-shield-check-outline: بوابة الهدف الحي](live-gate-and-rules.md){ .md-button }",
         "",
@@ -599,6 +601,18 @@ def build_nav() -> str:
             _, gate_title, gate_html = LEVEL_GATES[lvl_dir.name]
             gate_md = gate_html.replace(".html", ".md")
             lines.append(nav_entry(f"البوابة: {gate_title}", gate_md, 3))
+        if lvl_dir.name == "L1_core-web-vulns":
+            lines.append(nav_entry("تحدي ضوضاء: TeamDesk-Noisy", "websec-bb-course/03_assessments/practical/G-L1_NOISY_TeamDesk.md", 3))
+        elif lvl_dir.name == "L2_advanced-web":
+            lines.append(nav_entry("مختبرات عقلية الباني (4 مشاريع)", "websec-bb-course/02_labs/builder-labs/README.md", 3))
+        elif lvl_dir.name == "L3_api-security":
+            lines.append(nav_entry("وحدة Stack 2026 الحديثة", "websec-bb-course/06_modern-stack-2026/README.md", 3))
+            lines.append(nav_entry("التخصصات الـ 12 وحالات الحافة", "websec-bb-course/07_reference/specializations-and-edge-cases.md", 3))
+        elif lvl_dir.name == "L4_advanced-research":
+            lines.append(nav_entry("الأتمتة الهادئة وDelta Recon", "websec-bb-course/06_recon-and-bb/quiet-automation-and-delta-recon.md", 3))
+        elif lvl_dir.name == "L5_bb-operations":
+            lines.append(nav_entry("حسابات السوق والـ AI والدعوات", "websec-bb-course/06_recon-and-bb/market-math-ai-and-private-programs.md", 3))
+            lines.append(nav_entry("المجتمعات والتغذية الراجعة البشرية", "websec-bb-course/06_recon-and-bb/communities-and-peer-review.md", 3))
 
     lines.append("  - \"التخصصات وStack 2026\":")
     lines.append(nav_entry("التخصصات الـ 12 وحالات الحافة", "websec-bb-course/07_reference/specializations-and-edge-cases.md", 2))

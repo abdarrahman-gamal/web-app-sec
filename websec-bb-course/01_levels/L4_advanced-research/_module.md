@@ -29,6 +29,7 @@ verified: 2026-12-30
 | `LSN-062` | [تصميم `PoC` جديد آمن وغير مُدمّر](L4-07_safe-poc/lesson.md) | `LAB-019` | مكتمل |
 | `LSN-063` | [الاختبار بمساعدة الكود (`Code-Assisted Testing`)](L4-08_code-assisted-testing/lesson.md) | `LAB-019` | مكتمل |
 
-## بوابة الاجتياز (`G-L4`)
+## بوابة الاجتياز (`G-L4`) ومحطة الأتمتة الهادئة
 
-تُجتاز هذه الوحدة بعد إكمال الدروس الثمانية واجتياز [بوابة `G-L4` (`ASM-005`)](../../03_assessments/gates/G-L4_ASM-005.md) بدرجة `>= 14/18` دون أي بُعد `< 2`.
+- **الاجتياز:** إكمال الدروس الثمانية واجتياز [بوابة `G-L4` (`ASM-005`)](../../03_assessments/gates/G-L4_ASM-005.md) بدرجة `>= 14/18` دون أي بُعد `< 2`.
+- **محطة عملية مدمجة:** طبّق قوالب **[الأتمتة الهادئة و`Delta Recon` و`JS Diffing`](../../06_recon-and-bb/quiet-automation-and-delta-recon.md)** (`RPS=1`) مع [Playbook أدوات الصيد](../../07_reference/cheatsheets/hunting-toolkit-playbook.md) على هدف مصرح به أو `localhost` لاكتساب السبق الزمني دون إزعاج.

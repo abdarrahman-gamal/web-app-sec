@@ -217,6 +217,7 @@ nav:
         - "التمارين": "websec-bb-course/01_levels/L1_core-web-vulns/L1-16_ssrf/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L1_core-web-vulns/L1-16_ssrf/self-check.md"
       - "البوابة: بوابة L1 (ASM-002)": "websec-bb-course/03_assessments/gates/G-L1_ASM-002.md"
+      - "تحدي ضوضاء: TeamDesk-Noisy": "websec-bb-course/03_assessments/practical/G-L1_NOISY_TeamDesk.md"
     - "L2 — ثغرات الويب المتقدمة (20 درسًا)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L2_advanced-web/_module.md"
       - "LSN-029: ثغرات منطق العمل (Business Logic Vulnerabilities)":
@@ -300,6 +301,7 @@ nav:
         - "التمارين": "websec-bb-course/01_levels/L2_advanced-web/L2-20_xss-contexts-waf/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L2_advanced-web/L2-20_xss-contexts-waf/self-check.md"
       - "البوابة: بوابة L2 (ASM-003)": "websec-bb-course/03_assessments/gates/G-L2_ASM-003.md"
+      - "مختبرات عقلية الباني (4 مشاريع)": "websec-bb-course/02_labs/builder-labs/README.md"
     - "L3 — أمن API (7 دروس)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L3_api-security/_module.md"
       - "LSN-049: أمن REST APIs وملفات OpenAPI/Swagger":
@@ -331,6 +333,8 @@ nav:
         - "التمارين": "websec-bb-course/01_levels/L3_api-security/L3-07_grpc-basics/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L3_api-security/L3-07_grpc-basics/self-check.md"
       - "البوابة: بوابة L3 (ASM-004)": "websec-bb-course/03_assessments/gates/G-L3_ASM-004.md"
+      - "وحدة Stack 2026 الحديثة": "websec-bb-course/06_modern-stack-2026/README.md"
+      - "التخصصات الـ 12 وحالات الحافة": "websec-bb-course/07_reference/specializations-and-edge-cases.md"
     - "L4 — البحث والاستطلاع (8 دروس)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L4_advanced-research/_module.md"
       - "LSN-056: اكتشاف الأصول المصرح به (Asset Discovery)":
@@ -366,6 +370,7 @@ nav:
         - "التمارين": "websec-bb-course/01_levels/L4_advanced-research/L4-08_code-assisted-testing/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L4_advanced-research/L4-08_code-assisted-testing/self-check.md"
       - "البوابة: بوابة L4 (ASM-005)": "websec-bb-course/03_assessments/gates/G-L4_ASM-005.md"
+      - "الأتمتة الهادئة وDelta Recon": "websec-bb-course/06_recon-and-bb/quiet-automation-and-delta-recon.md"
     - "L5 — عمليات Bug Bounty (12 درسًا)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L5_bb-operations/_module.md"
       - "LSN-064 — المنصات ونماذج برامج Bug Bounty":
@@ -417,6 +422,8 @@ nav:
         - "التمارين": "websec-bb-course/01_levels/L5_bb-operations/L5-12_methodology-loop/exercises.md"
         - "الفحص الذاتي": "websec-bb-course/01_levels/L5_bb-operations/L5-12_methodology-loop/self-check.md"
       - "البوابة: بوابة L5 (ASM-006)": "websec-bb-course/03_assessments/gates/G-L5_ASM-006.md"
+      - "حسابات السوق والـ AI والدعوات": "websec-bb-course/06_recon-and-bb/market-math-ai-and-private-programs.md"
+      - "المجتمعات والتغذية الراجعة البشرية": "websec-bb-course/06_recon-and-bb/communities-and-peer-review.md"
     - "L6 — مشاريع التخرج (3 أدلة)":
       - "نظرة عامة على الوحدة": "websec-bb-course/01_levels/L6_capstones/_module.md"
       - "LSN-076 — دليل مشروع التخرج CAP-01 (مراجعة كود مصدري)":

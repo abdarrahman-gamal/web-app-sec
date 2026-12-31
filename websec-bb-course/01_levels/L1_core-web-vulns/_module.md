@@ -49,6 +49,8 @@ verified: 2026-12-30
 | `LSN-027` | [`Open Redirect`](L1-15_open-redirect/lesson.md) | `LAB-008` | مكتمل |
 | `LSN-028` | [`SSRF`](L1-16_ssrf/lesson.md) | `LAB-009` | مكتمل |
 
-## بوابة الاجتياز (`G-L1`)
+## بوابة الاجتياز (`G-L1`) ومحطات الصيد المرافقة
 
-تُجتاز هذه المرحلة بعد إكمال الدروس الستة عشر واجتياز [بوابة `G-L1` (`ASM-002`)](../../03_assessments/gates/G-L1_ASM-002.md) بدرجة `>= 14/18` دون أي بُعد `< 2`.
+- **الاجتياز الأساسي:** إكمال الدروس الستة عشر واجتياز [بوابة `G-L1` (`ASM-002` — `TeamDesk` التأسيسي)](../../03_assessments/gates/G-L1_ASM-002.md) بدرجة `>= 14/18` دون أي بُعد `< 2`.
+- **الخطوة التالية الإلزامية قبل `L2`/`VDP`:** تحدّي الضوضاء **[`TeamDesk-Noisy`](../../03_assessments/practical/G-L1_NOISY_TeamDesk.md)** (فرز `200 OK` الخادع والإنذارات الكاذبة و`Negative Testing`).
+- **الأدوات والأنماط المرافقة:** [Playbook أدوات الصيد](../../07_reference/cheatsheets/hunting-toolkit-playbook.md) · [مختبرات عقلية الباني (المشاريع 1–2)](../../02_labs/builder-labs/README.md) · [مكتبة 54 تقريرًا مفصحًا عنه](../../07_reference/disclosed-reports-library.md).

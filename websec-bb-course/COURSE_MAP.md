@@ -139,6 +139,16 @@ flowchart LR
 - `LSN-077` ← `CAP-02`: تحليل وتوثيق هدف تدريبي محلي مبني خصيصًا (`Docker` + ≥ 10 عائلات ثغرات موثقة معماريًا)
 - `LSN-078` ← `CAP-03`: دورة عمل كاملة على برنامج `VDP` أو `Bug Bounty` مصرح به
 
+## ركائز الصيد الحقيقي المضافة وموضعها داخل الرحلة (`L1`–`L6`)
+
+| المرحلة | الركيزة المضافة | لماذا في هذه اللحظة تحديدًا؟ |
+|---|---|---|
+| `L1` (مع/بعد الدروس) | [Playbook أدوات الصيد](07_reference/cheatsheets/hunting-toolkit-playbook.md) + [TeamDesk-Noisy](03_assessments/practical/G-L1_NOISY_TeamDesk.md) + [مكتبة 54 تقريرًا](07_reference/disclosed-reports-library.md) | طلاقة الأدوات الحقيقية وفلترة الإنذارات الكاذبة قبل التقدم لـ `L2` |
+| `L2` (مع/بعد الدروس) | [مختبرات عقلية الباني](02_labs/builder-labs/README.md) + [مكتبة 54 تقريرًا](07_reference/disclosed-reports-library.md) | فهم سبب الثغرة من منظور الباني (`Build → Attack → Fix`) وربط الدروس بتقارير حقيقية |
+| `L3` (بعد `L3` وقبل `L4`) | [وحدة `Stack 2026`](06_modern-stack-2026/README.md) + [التخصصات الـ 12 وحالات الحافة](07_reference/specializations-and-edge-cases.md) | تغطية الأسطح الحديثة (`RSC`, `Federation`, `SCIM`, `Passkeys`, `AI/RAG/MCP`) واختيار شريحة واحدة ضيّقة |
+| `L4` (مع الدروس) | [الأتمتة الهادئة و`Delta Recon`](06_recon-and-bb/quiet-automation-and-delta-recon.md) | تحويل الاستطلاع اليدوي إلى سبق زمني هادئ (`JS Diffing`, `RPS=1`) |
+| `L5` و`L6` (`CAP-03`) | [حسابات السوق والـ AI والدعوات الخاصة](06_recon-and-bb/market-math-ai-and-private-programs.md) + [المجتمعات والتغذية الراجعة البشرية](06_recon-and-bb/communities-and-peer-review.md) | واقع السوق، بناء سمعة `VDP → Private`، و`4` مراجعات أقران قبل التخرج |
+
 ## تصنيف الأدلة العلمية المستخدمة في الكورس
 
 يلتزم الكورس بالفصل الصريح بين أربعة مستويات من المعلومة:

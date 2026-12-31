@@ -41,6 +41,8 @@ verified: 2026-12-30
 | `LSN-047` | [`Subdomain Takeover`](L2-19_subdomain-takeover/lesson.md) | `LAB-015` | مكتمل |
 | `LSN-048` | [سياقات `XSS` ومفاهيم `WAF` الدفاعية](L2-20_xss-contexts-waf/lesson.md) | `LAB-014` | مكتمل |
 
-## بوابة الاجتياز (`G-L2`)
+## بوابة الاجتياز (`G-L2`) ومحطات الصيد المرافقة
 
-تُجتاز هذه الوحدة بعد إكمال الدروس العشرين واجتياز [بوابة `G-L2` (`ASM-003`)](../../03_assessments/gates/G-L2_ASM-003.md) بدرجة `>= 14/18` دون أي بُعد `< 2`.
+- **الاجتياز:** إكمال الدروس العشرين (المعمّقة بنهج `Hunting-First` وطلبات `HTTP`/`XML`/`GraphQL`/`JWT` خام) واجتياز [بوابة `G-L2` (`ASM-003`)](../../03_assessments/gates/G-L2_ASM-003.md) بدرجة `>= 14/18` دون أي بُعد `< 2`.
+- **التطبيق والأنماط المرافقة:** [مختبرات عقلية الباني (4 مشاريع)](../../02_labs/builder-labs/README.md) · [Playbook أدوات الصيد](../../07_reference/cheatsheets/hunting-toolkit-playbook.md) · [مكتبة 54 تقريرًا مفصحًا عنه](../../07_reference/disclosed-reports-library.md).
+- **اختيار المسار العميق بعد `G-L2`:** ابدأ بقراءة [التخصصات الـ 12 وحالات الحافة](../../07_reference/specializations-and-edge-cases.md) لتختار شريحة واحدة تركّز عليها في `L3`–`CAP-03`.

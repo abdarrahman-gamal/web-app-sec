@@ -40,4 +40,4 @@ verified: 2026-12-30
 5. **سؤال نقلي — الفرز (`Triage`):**
    لماذا قد تُرفَض أو تُصنَّف ملاحظة `not_owner` مقابل `missing` كمعلوماتية في بعض البرامج، بينما يُقبَل غياب فحص العضوية حسب `format` كخلل عالي الأثر؟
 
-**قرار الانتقال إلى `L5`:** لا تنتقل حتى تحقق `>= 14/18` دون أي بُعد `< 2` في [progress-log.md](../../08_templates/progress-log.md).
+**قرار الانتقال إلى `L5`:** لا تنتقل حتى تحقق `>= 14/18` في [progress-log.md](../../08_templates/progress-log.md)، وطبّق بعدها قوالب [الأتمتة الهادئة و`Delta Recon`](../../06_recon-and-bb/quiet-automation-and-delta-recon.md) (`RPS=1`) مع متابعة [وحدة `Stack 2026`](../../06_modern-stack-2026/README.md) في استطلاعك.

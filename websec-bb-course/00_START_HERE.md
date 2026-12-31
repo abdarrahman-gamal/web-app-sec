@@ -62,6 +62,14 @@ flowchart TD
 | [07_reference/sources-index.md](07_reference/sources-index.md) | فهرس المصادر الرسمية المحققة والبدائل الداخلية | للتحقق والتعمق الإضافي |
 | [08_templates/](08_templates/progress-log.md) | القوالب التشغيلية الستة مع أمثلة تعبئة | بشكل يومي أثناء التعلم والفحص |
 | [09_qa/qa-log.md](09_qa/qa-log.md) | سجل الأدلة والفحوص الآلية | لمراجعة ما تم التحقق منه فعليًا |
+| [07_reference/specializations-and-edge-cases.md](07_reference/specializations-and-edge-cases.md) | التخصصات الـ `12` وحالات الحافة | بعد `L2`/`L3` لاختيار شريحة واحدة عميقة قبل `CAP-03` |
+| [06_modern-stack-2026/README.md](06_modern-stack-2026/README.md) | وحدة `Stack 2026` (`RSC`, `Federation`, `SCIM`, `Passkeys`, `AI/RAG/MCP`) | أثناء `L3` وقبل اختبار الأهداف الحديثة في `L4` |
+| [02_labs/builder-labs/README.md](02_labs/builder-labs/README.md) | مختبرات عقلية الباني (`4` مشاريع `Build → Attack → Fix`) | أثناء `L1`/`L2` لترسيخ كيف تُبنى الثغرة وتُكسر |
+| [07_reference/cheatsheets/hunting-toolkit-playbook.md](07_reference/cheatsheets/hunting-toolkit-playbook.md) | دليل أدوات الصيد (`Autorize`, `Turbo Intruder`, `Param Miner`, `Collaborator`, `subfinder → httpx → nuclei`) | منذ بداية `L1` طوال مسار المختبرات والصيد |
+| [07_reference/disclosed-reports-library.md](07_reference/disclosed-reports-library.md) | مكتبة `54` تقريرًا حقيقيًا مفصحًا عنه | أثناء `L1`–`L5` لبناء مكتبة أنماط وتجنّب `N/A` |
+| [06_recon-and-bb/communities-and-peer-review.md](06_recon-and-bb/communities-and-peer-review.md) | المجتمعات الموثوقة والتغذية الراجعة البشرية (`4` مراجعات قبل التخرج) | أثناء `L5` و`CAP-03` (لمختبرات محلية فقط!) |
+| [06_recon-and-bb/quiet-automation-and-delta-recon.md](06_recon-and-bb/quiet-automation-and-delta-recon.md) | الأتمتة الهادئة و`Delta Recon` و`JS Diffing` | أثناء `L4` للسبق الزمني بمعدل `RPS=1` |
+| [06_recon-and-bb/market-math-ai-and-private-programs.md](06_recon-and-bb/market-math-ai-and-private-programs.md) | حسابات السوق والتنافس و`AI` والدعوات الخاصة | أثناء `L5` وقبل الدخول في `CAP-03` |
 
 ## قاعدة ذهبية أثناء حل التمارين
 

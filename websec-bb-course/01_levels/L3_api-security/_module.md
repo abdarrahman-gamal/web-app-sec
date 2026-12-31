@@ -28,6 +28,9 @@ verified: 2026-12-30
 | `LSN-054` | [أمن `GraphQL` المتقدم](L3-06_graphql-advanced/lesson.md) | `LAB-013` | مكتمل |
 | `LSN-055` | [أساسيات أمن `gRPC`](L3-07_grpc-basics/lesson.md) | `LAB-018` | مكتمل |
 
-## بوابة الاجتياز (`G-L3`)
+## بوابة الاجتياز (`G-L3`) ومحطات التحديث الحديث (`2026`)
 
-تُجتاز هذه الوحدة بعد إكمال الدروس السبعة واجتياز [بوابة `G-L3` (`ASM-004`)](../../03_assessments/gates/G-L3_ASM-004.md) بدرجة `>= 14/18` دون أي بُعد `< 2`.
+- **الاجتياز:** إكمال الدروس السبعة واجتياز [بوابة `G-L3` (`ASM-004`)](../../03_assessments/gates/G-L3_ASM-004.md) بدرجة `>= 14/18` دون أي بُعد `< 2`.
+- **إلزامي قبل الانتقال لـ `L4`:**
+  1. [وحدة `Stack 2026`](../../06_modern-stack-2026/README.md) (`Next.js/RSC`, `CVE-2025-29927`, `GraphQL Federation`, `SCIM`, `Passkeys`, `Edge`, و`AI/RAG/MCP`).
+  2. حسم شريحتك التخصصية الواحدة من [التخصصات الـ 12 وحالات الحافة](../../07_reference/specializations-and-edge-cases.md).
