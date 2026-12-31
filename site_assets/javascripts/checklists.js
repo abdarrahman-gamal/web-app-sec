@@ -1,14 +1,18 @@
-/* Dual-Track Progressive Onboarding Checklist (Sliding Window of 5 Tasks).
- * - Structured track (97 quests) and Realistic track (91 quests) are 100% independent.
+/* Dual-Track Progressive Onboarding Checklist v2 (Full-Site Coverage + Sliding Window of 5).
+ * - Structured track and Realistic track are 100% independent.
  * - Task #1 is active/unlocked; Tasks #2–#5 are strictly disabled/grayed out until #1 completes.
  * - Skip button ("أتقنها بالفعل — تخطَّها") appears strictly on L0 and DIAG-01 tasks.
+ * - Evidence-gated completion (proof note >= 12 chars + OPSEC scan) on critical hunting/lab/capstone milestones.
+ * - Inline secondary quick-links keep exercises, self-checks, and templates 1 click away inside Card #1.
  * - Multi-specialization selector covers all 12 verticals without losing earlier specialization progress/notes.
+ * - Floating non-blocking prompt "هل أنت تائه؟ ابدأ بالمهام" above the dock trigger.
  */
 (function () {
   "use strict";
 
   const S = () => window.WebSecState;
   const WINDOW_SIZE = 5;
+  const MIN_PROOF_LEN = 12;
 
   const SPECIALIZATIONS = [
     { id: "spec-01", short: "Multi-Tenant SaaS AuthZ", label: "1. Multi-Tenant SaaS AuthZ & Business Logic" },
@@ -30,12 +34,18 @@
     return acc;
   }, {});
 
-  const EARLY_L5_ORDER = [
-    { slug: "L5-02_scope-and-roe", hint: "حدود التصريح وSafe Harbor قبل أي فحص حي" },
-    { slug: "L5-10_opsec-and-data-protection", hint: "عزل المتصفح وحماية الأسرار والبيانات" },
-    { slug: "__playbook__", isCustom: true },
-    { slug: "L5-04_program-selection-matrix", hint: "اختيار برنامج VDP مناسب بلا ازدحام" },
-    { slug: "L5-08_acceptable-reporting", hint: "قالب التقرير منذ الشهر الأول" },
+  const BUILDER_LABS = [
+    { num: 1, title: "Builder Lab #1 — Multi-Tenant Invoices + RBAC + Invite Flow", hint: "ابنِ العيب → اكسره بـ Autorize/IDOR → أصلحه في Flask/SQLite." },
+    { num: 2, title: "Builder Lab #2 — Coupons + Wallet + Idempotent Checkout", hint: "ابنِ السباق → اكسره بـ Turbo Intruder → أصلحه بـ Atomic UPDATE/UNIQUE." },
+    { num: 3, title: "Builder Lab #3 — File Upload + Presigned Export + Webhook", hint: "ابنِ المعالجة → اكسر SSRF/SVG/Path → أصلحها بالتحقق والعزل." },
+    { num: 4, title: "Builder Lab #4 — Minimal OAuth / Session Flow", hint: "ابنِ ربط الحساب → اكسر state/redirect_uri → أصلحها بـ PKCE/Exact Match." },
+  ];
+
+  const REPORT_BATCHES = [
+    { num: 1, range: "1–14", hint: "تقارير IDOR/AuthZ وSQLi/XSS/SSRF لبناء أول مكتبة أنماط." },
+    { num: 2, range: "15–28", hint: "تقارير OAuth/SAML/JWT وWebSockets وHost Header وCache." },
+    { num: 3, range: "29–42", hint: "تقارير Request Smuggling وRace Conditions وGraphQL وAPI." },
+    { num: 4, range: "43–54", hint: "تقارير DOM Clobbering وPrototype Pollution وpostMessage وTakeover." },
   ];
 
   let currentGraph = null;
@@ -61,7 +71,7 @@
     el.textContent = text;
     el.classList.add("is-open");
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("is-open"), 3600);
+    toastTimer = setTimeout(() => el.classList.remove("is-open"), 3800);
   }
 
   function lessonsByLevel(graph, levelSlug) {
@@ -72,39 +82,90 @@
     return (graph && graph.lessons ? graph.lessons : []).find((l) => l.slug === slug) || null;
   }
 
+  function localLabUrl(base, labId) {
+    return base + "websec-bb-course/02_labs/local/" + labId + "/runbook.html";
+  }
+
+  function remoteLabUrl(base, labId) {
+    return base + "websec-bb-course/02_labs/remote/" + labId + "/brief.html";
+  }
+
+  function addStructuredLessonLinks(base, l) {
+    const links = [];
+    if (l.exercisesUrl) links.push({ label: "التمارين", url: base + l.exercisesUrl });
+    if (l.selfCheckUrl) links.push({ label: "الفحص الذاتي", url: base + l.selfCheckUrl });
+    return links;
+  }
+
   function buildStructuredTasks(graph) {
     const tasks = [];
     const base = S().siteBaseUrl();
-    const push = (t) => tasks.push(Object.assign({ track: "structured", canSkip: false, autoKind: null }, t));
+    const push = (t) =>
+      tasks.push(Object.assign({ track: "structured", canSkip: false, requireProof: false, autoKind: null, links: [] }, t));
 
-    // Stage 0: Start & Diagnostic (2)
+    // Stage 0: Start, Templates, Diagnostic, Core Cheatsheets
     push({
       id: "s:start",
       stage: "البداية",
       title: "اقرأ دليل البدء وقواعد السلامة (00_START_HERE)",
-      hint: "أول 30 دقيقة: خريطة الكورس، قواعد Scope/ROE، وقالب التقدم.",
+      hint: "أول 30 دقيقة: خريطة الكورس، قواعد Scope/ROE، وقواعد الإثبات غير المدمّر.",
       url: base + "websec-bb-course/00_START_HERE.html",
+      links: [{ label: "خريطة الكورس", url: base + "websec-bb-course/COURSE_MAP.html" }],
+    });
+    push({
+      id: "s:templates-setup",
+      stage: "البداية",
+      title: "جهّز قوالب التتبّع اليومية (progress-log وbudget-tracker)",
+      hint: "انسخ القوالب إلى ملاحظاتك الخاصة لتتبّع ساعاتك ونتائجك من اليوم الأول.",
+      url: base + "websec-bb-course/08_templates/progress-log.html",
+      links: [{ label: "budget-tracker", url: base + "websec-bb-course/08_templates/budget-tracker.html" }],
     });
     push({
       id: "s:diag",
       stage: "التشخيص",
       title: "أجرِ التقييم التشخيصي (DIAG-01)",
-      hint: "حدّد نقاط ضعفك في الأساسيات — ويمكنك تخطي ما تتقنه في L0.",
+      hint: "حدّد فجوات الأساسيات — ويمكنك تخطي ما تتقنه في L0 فقط.",
       url: base + "websec-bb-course/03_assessments/diagnostic/DIAG-01.html",
       canSkip: true,
     });
+    push({
+      id: "s:cs-http",
+      stage: "المراجع السريعة",
+      title: "احتفظ بورقة HTTP والرؤوس + Burp/Caido وLinux",
+      hint: "مرجع يومي سريع للأوامر والترويسات أثناء كل مختبر.",
+      url: base + "websec-bb-course/07_reference/cheatsheets/http-and-headers-cheatsheet.html",
+      links: [{ label: "Burp/Caido & Linux", url: base + "websec-bb-course/07_reference/cheatsheets/burp-caido-and-linux-cheatsheet.html" }],
+    });
 
-    // Stage 1: L0 (12 lessons + G-L0 = 13)
+    // Stage 1: L0 (12 lessons + LAB-001/002 + G-L0)
     lessonsByLevel(graph, "L0_foundations").forEach((l) => {
       push({
         id: "s:lsn:" + l.lsn,
         stage: "L0 الأساسيات",
         title: l.lsn + " — " + l.shortTitle,
-        hint: "افهم الدرس ونفّذ التمرين والفحص الذاتي (≥ 4/5).",
+        hint: "اقرأ الشرح ثم افتح التمارين والفحص الذاتي (≥ 4/5) بالأسفل.",
         url: base + l.lessonUrl,
+        links: addStructuredLessonLinks(base, l),
         lsn: l.lsn,
         canSkip: true,
       });
+    });
+    push({
+      id: "s:lab:LAB-001",
+      stage: "L0 مختبر محلي",
+      title: "شغّل LAB-001 محليًا (Docker خفيف — 127.0.0.1)",
+      hint: "اتبع runbook.md ثم verify.sh، وتذكّر أن المختبر معزول على localhost فقط.",
+      url: localLabUrl(base, "LAB-001"),
+      links: [{ label: "سجل المختبرات", url: base + "websec-bb-course/02_labs/registry.html" }],
+      requireProof: true,
+    });
+    push({
+      id: "s:lab:LAB-002",
+      stage: "L0 مختبر محلي",
+      title: "شغّل LAB-002 محليًا (المتصفح، Cookies، وDOM)",
+      hint: "اتبع runbook.md وتحقّق من الاستجابة في DevTools/Proxy.",
+      url: localLabUrl(base, "LAB-002"),
+      requireProof: true,
     });
     push({
       id: "s:gate:G-L0",
@@ -116,13 +177,18 @@
       gateKey: "websec-bb-course/03_assessments/gates/G-L0_ASM-001.html",
     });
 
-    // Stage 2: L1 (Playbook + 16 lessons + G-L1 + TeamDesk-Noisy = 19)
+    // Stage 2: L1 (Playbook + Cheatsheet + 16 lessons + LAB-003 + LAB-004..009 + G-L1 + TeamDesk-Noisy)
     push({
       id: "s:playbook",
       stage: "L1 الأدوات",
       title: "جهّز Playbook أدوات الصيد الفعلية",
       hint: "ثبّت Autorize وTurbo Intruder وParam Miner وCollaborator/Interactsh وffuf.",
       url: base + "websec-bb-course/07_reference/cheatsheets/hunting-toolkit-playbook.html",
+      links: [
+        { label: "OWASP Cheatsheet", url: base + "websec-bb-course/07_reference/cheatsheets/owasp-web-and-api-cheatsheet.html" },
+        { label: "finding-note", url: base + "websec-bb-course/08_templates/finding-note.html" },
+      ],
+      requireProof: true,
     });
     lessonsByLevel(graph, "L1_core-web-vulns").forEach((l) => {
       push({
@@ -131,7 +197,33 @@
         title: l.lsn + " — " + l.shortTitle,
         hint: "استغلّ في المختبر ← التقط الدليل الخام ← اكتب ملخص Triage.",
         url: base + l.lessonUrl,
+        links: addStructuredLessonLinks(base, l),
         lsn: l.lsn,
+      });
+    });
+    push({
+      id: "s:lab:LAB-003",
+      stage: "L1 مختبر محلي",
+      title: "شغّل LAB-003 (Juice Shop) وحلّ تحديات L1 يدويًا",
+      hint: "حالة الصورة manual_pull_required: اسحبها يدويًا من runbook.md ثم وثّق دليلًا خامًا.",
+      url: localLabUrl(base, "LAB-003"),
+      requireProof: true,
+    });
+    [
+      ["LAB-004", "المصادقة والجلسات وJWT (PortSwigger)"],
+      ["LAB-005", "SQLi وXSS المحددة (PortSwigger)"],
+      ["LAB-006", "SSTI وCommand Injection (PortSwigger)"],
+      ["LAB-007", "NoSQLi وPath Traversal وFile Upload (PortSwigger)"],
+      ["LAB-008", "CSRF وCORS وClickjacking وOpen Redirect (PortSwigger)"],
+      ["LAB-009", "SSRF وBusiness Logic (PortSwigger)"],
+    ].forEach(([id, label]) => {
+      push({
+        id: "s:lab:" + id,
+        stage: "L1 مختبر عملي",
+        title: "أنجز " + id + ": " + label,
+        hint: "وثّق أسماء المختبرات المحلولة (Solved) + ملاحظة الطلب الخام كدليل إنجاز.",
+        url: remoteLabUrl(base, id),
+        requireProof: true,
       });
     });
     push({
@@ -147,11 +239,12 @@
       id: "s:noisy-td",
       stage: "L1 ضد الضوضاء",
       title: "أكمل تحدي TeamDesk-Noisy (الإنذارات الكاذبة و200 OK)",
-      hint: "افرز الثغرة الحقيقية وسط الضوضاء وتدرّب على Negative Testing.",
+      hint: "افرز الثغرة الحقيقية وسط الضوضاء واكتب حكمك لكل مسار (A–E) كدليل.",
       url: base + "websec-bb-course/03_assessments/practical/G-L1_NOISY_TeamDesk.html",
+      requireProof: true,
     });
 
-    // Stage 3: L2 (20 lessons + Builder Lab + G-L2 = 22)
+    // Stage 3: L2 (20 lessons + LAB-010..012,014,015 + 4 Builder Labs + G-L2)
     lessonsByLevel(graph, "L2_advanced-web").forEach((l) => {
       push({
         id: "s:lsn:" + l.lsn,
@@ -159,15 +252,35 @@
         title: l.lsn + " — " + l.shortTitle,
         hint: "درس معمّق (Hunting-First): حلّ المختبر واحفظ الطلب الخام.",
         url: base + l.lessonUrl,
+        links: addStructuredLessonLinks(base, l),
         lsn: l.lsn,
       });
     });
-    push({
-      id: "s:builder-labs",
-      stage: "L2 الباني",
-      title: "ابنِ واكسر مشروعًا واحدًا من مختبرات عقلية الباني",
-      hint: "4 مشاريع مصغّرة بـ Flask/SQLite: Build → Attack → Fix.",
-      url: base + "websec-bb-course/02_labs/builder-labs/index.html",
+    [
+      ["LAB-010", "Race Conditions وDeserialization وXXE (PortSwigger)"],
+      ["LAB-011", "Smuggling وCache Poisoning/Deception وHost Header"],
+      ["LAB-012", "WebSockets وOAuth وSAML Raider وJWT المتقدم"],
+      ["LAB-014", "DOM Clobbering وPrototype Pollution وpostMessage وCSP/XSS"],
+      ["LAB-015", "الاستطلاع وSubdomain Takeover (TryHackMe/DNS)"],
+    ].forEach(([id, label]) => {
+      push({
+        id: "s:lab:" + id,
+        stage: "L2 مختبر عملي",
+        title: "أنجز " + id + ": " + label,
+        hint: "سجّل المختبرات التي حللتها أو دليل الأداة (Turbo Intruder / Smuggler / DOM Invader).",
+        url: remoteLabUrl(base, id),
+        requireProof: true,
+      });
+    });
+    BUILDER_LABS.forEach((b) => {
+      push({
+        id: "s:bld:" + b.num,
+        stage: "L2 عقلية الباني",
+        title: b.title,
+        hint: b.hint,
+        url: base + "websec-bb-course/02_labs/builder-labs/index.html",
+        requireProof: true,
+      });
     });
     push({
       id: "s:gate:G-L2",
@@ -179,7 +292,7 @@
       gateKey: "websec-bb-course/03_assessments/gates/G-L2_ASM-003.html",
     });
 
-    // Stage 4: L3 + Stack 2026 + Specialization (7 + 1 + 1 + 1 = 10)
+    // Stage 4: L3 + LAB-013/016/017/018 + Stack 2026 + G-L3 + Specialization
     lessonsByLevel(graph, "L3_api-security").forEach((l) => {
       push({
         id: "s:lsn:" + l.lsn,
@@ -187,8 +300,49 @@
         title: l.lsn + " — " + l.shortTitle,
         hint: "طبّق طلبات REST / GraphQL / gRPC الخام داخل المختبرات.",
         url: base + l.lessonUrl,
+        links: addStructuredLessonLinks(base, l),
         lsn: l.lsn,
       });
+    });
+    push({
+      id: "s:lab:LAB-013",
+      stage: "L3 مختبر محلي",
+      title: "شغّل LAB-013 (DVGA — GraphQL) واختبره بأداة InQL",
+      hint: "manual_pull_required: اسحب الصورة من runbook.md ثم وثّق خلل Resolver.",
+      url: localLabUrl(base, "LAB-013"),
+      requireProof: true,
+    });
+    push({
+      id: "s:lab:LAB-016",
+      stage: "L3 مختبر محلي",
+      title: "شغّل LAB-016 (OWASP crAPI — BOLA/BOPLA)",
+      hint: "manual_pull_required: اختبر Autorize وMass Assignment بين حسابين.",
+      url: localLabUrl(base, "LAB-016"),
+      requireProof: true,
+    });
+    push({
+      id: "s:lab:LAB-017",
+      stage: "L3 مختبر محلي",
+      title: "شغّل LAB-017 (VAmPI — BOLA/BFLA/Rate Limit)",
+      hint: "manual_pull_required: تحقّق يدويًا (verify.sh يفحص المنفذ فقط).",
+      url: localLabUrl(base, "LAB-017"),
+      requireProof: true,
+    });
+    push({
+      id: "s:lab:LAB-018",
+      stage: "L3 مختبر عملي",
+      title: "أنجز LAB-018: API Testing وgRPC/grpcurl",
+      hint: "حلّ مختبرات PortSwigger API Testing وراجع ملف .proto بـ grpcurl.",
+      url: remoteLabUrl(base, "LAB-018"),
+      requireProof: true,
+    });
+    push({
+      id: "s:stack-2026",
+      stage: "Stack 2026",
+      title: "أتقن أسطح وحدة 2026 Real-World Stack",
+      hint: "Next.js/RSC، CVE-2025-29927، Federation، SCIM، Passkeys، وAI/RAG/MCP.",
+      url: base + "websec-bb-course/06_modern-stack-2026/index.html",
+      requireProof: true,
     });
     push({
       id: "s:gate:G-L3",
@@ -200,13 +354,6 @@
       gateKey: "websec-bb-course/03_assessments/gates/G-L3_ASM-004.html",
     });
     push({
-      id: "s:stack-2026",
-      stage: "Stack 2026",
-      title: "أتقن أسطح وحدة 2026 Real-World Stack",
-      hint: "Next.js/RSC، CVE-2025-29927، Federation، SCIM، Passkeys، وAI/RAG/MCP.",
-      url: base + "websec-bb-course/06_modern-stack-2026/index.html",
-    });
-    push({
       id: "s:specialization",
       stage: "التخصص العميق",
       title: "اختر شريحتك التخصصية من التخصصات الـ 12 وحالات الحافة",
@@ -215,7 +362,7 @@
       type: "specialization",
     });
 
-    // Stage 5: L4 (8 + Delta Recon + G-L4 = 10)
+    // Stage 5: L4 + LAB-019 + Recon + Delta Recon + G-L4
     lessonsByLevel(graph, "L4_advanced-research").forEach((l) => {
       push({
         id: "s:lsn:" + l.lsn,
@@ -223,15 +370,32 @@
         title: l.lsn + " — " + l.shortTitle,
         hint: "استطلاع هادئ ومصرح به + تحليل JS + مقارنة سلوكية.",
         url: base + l.lessonUrl,
+        links: addStructuredLessonLinks(base, l),
         lsn: l.lsn,
       });
     });
     push({
+      id: "s:lab:LAB-019",
+      stage: "L4 مختبر محلي",
+      title: "شغّل LAB-019 (Response Diffing & Chaining)",
+      hint: "manual_pull_required: وثّق فرق استجابة دالًا وسلسلة غير مضخّمة.",
+      url: localLabUrl(base, "LAB-019"),
+      requireProof: true,
+    });
+    push({
+      id: "s:recon-guide",
+      stage: "L4 الانضباط",
+      title: "راجع دليل انضباط الاستطلاع والأتمتة",
+      hint: "تجنّب الفحص الصاخب واستخرج أسطحًا فريدة داخل Scope.",
+      url: base + "websec-bb-course/06_recon-and-bb/recon-discipline-and-automation.html",
+    });
+    push({
       id: "s:delta-recon",
       stage: "L4 السبق الزمني",
-      title: "جرّب الأتمتة الهادئة وDelta Recon وJS Diffing (RPS=1)",
-      hint: "شغّل قوالب Python المخصّصة للسبق الزمني على نطاق مصرح به أو محلي.",
+      title: "شغّل الأتمتة الهادئة وDelta Recon وJS Diffing (RPS=1)",
+      hint: "وثّق مخرجات أحد قوالب Python الهادئة على localhost أو نطاق مصرح به.",
       url: base + "websec-bb-course/06_recon-and-bb/quiet-automation-and-delta-recon.html",
+      requireProof: true,
     });
     push({
       id: "s:gate:G-L4",
@@ -243,7 +407,7 @@
       gateKey: "websec-bb-course/03_assessments/gates/G-L4_ASM-005.html",
     });
 
-    // Stage 6: L5 (12 + 54 reports + Market Math + Communities + G-L5 = 16)
+    // Stage 6: L5 (12 lessons + Recon/Templates + LAB-020 + 4 Report Batches + Market + 4 Peer Reviews + G-L5 + YouTube)
     lessonsByLevel(graph, "L5_bb-operations").forEach((l) => {
       push({
         id: "s:lsn:" + l.lsn,
@@ -251,15 +415,51 @@
         title: l.lsn + " — " + l.shortTitle,
         hint: "انضباط Scope/ROE، فرز Triage، وكتابة تقارير مقبولة.",
         url: base + l.lessonUrl,
+        links: addStructuredLessonLinks(base, l),
         lsn: l.lsn,
       });
     });
     push({
-      id: "s:disclosed",
-      stage: "L5 الأنماط",
-      title: "شَرّح 10–15 تقريرًا من مكتبة الـ 54 تقريرًا المفصح عنها",
-      hint: "ابنِ مكتبة أنماط حقيقية وتعلّم كيف تُرفض تقارير N/A.",
-      url: base + "websec-bb-course/07_reference/disclosed-reports-library.html",
+      id: "s:ops-guides",
+      stage: "L5 الأدلة التشغيلية",
+      title: "راجع أدلة Scope واختيار البرامج وTriage والاقتصاد وOPSEC",
+      hint: "افتح الأدلة الخمسة من الروابط السريعة وعبّئ مصفوفة اختيار برنامجك.",
+      url: base + "websec-bb-course/06_recon-and-bb/program-selection-matrix.html",
+      links: [
+        { label: "Scope/ROE", url: base + "websec-bb-course/06_recon-and-bb/scope-roe-and-safety.html" },
+        { label: "Triage", url: base + "websec-bb-course/06_recon-and-bb/triage-duplicate-reporting.html" },
+        { label: "الاقتصاد", url: base + "websec-bb-course/06_recon-and-bb/economics-and-bridge-path.html" },
+        { label: "OPSEC", url: base + "websec-bb-course/06_recon-and-bb/opsec-and-methodology-loop.html" },
+      ],
+    });
+    push({
+      id: "s:ops-templates",
+      stage: "L5 القوالب",
+      title: "جهّز قوالب التقرير وRetest وmethodology-loop",
+      hint: "استعملها مباشرةً لكل مختبر وبرنامج حي.",
+      url: base + "websec-bb-course/08_templates/report.html",
+      links: [
+        { label: "retest", url: base + "websec-bb-course/08_templates/retest.html" },
+        { label: "methodology-loop", url: base + "websec-bb-course/08_templates/methodology-loop.html" },
+      ],
+    });
+    push({
+      id: "s:lab:LAB-020",
+      stage: "L5 مختبر عملي",
+      title: "أنجز LAB-020: محاكاة دورة برنامج VDP كاملة",
+      hint: "طبّق الفحص السلمي من قراءة السياسة حتى مسودة التقرير المنقّحة.",
+      url: remoteLabUrl(base, "LAB-020"),
+      requireProof: true,
+    });
+    REPORT_BATCHES.forEach((rb) => {
+      push({
+        id: "s:reports:" + rb.num,
+        stage: "مكتبة الـ 54 تقريرًا",
+        title: "شَرّح دفعة التقارير " + rb.num + "/4 (التقارير " + rb.range + ")",
+        hint: rb.hint + " اكتب نمطًا واحدًا تعلّمته كدليل.",
+        url: base + "websec-bb-course/07_reference/disclosed-reports-library.html",
+        requireProof: true,
+      });
     });
     push({
       id: "s:market-math",
@@ -268,12 +468,15 @@
       hint: "الواقع الاقتصادي، خندق الاحتكاك البشري، ومسار VDP → Signal → Private.",
       url: base + "websec-bb-course/06_recon-and-bb/market-math-ai-and-private-programs.html",
     });
-    push({
-      id: "s:communities",
-      stage: "L5 المجتمع البشري",
-      title: "انضم لمجتمع موثوق وأتمّ أول مراجعة بشرية (مطلوب 4 قبل التخرج)",
-      hint: "شارك تقارير مختبرات محلية فقط — لا تشارك بيانات برامج حية سرية أبدًا.",
-      url: base + "websec-bb-course/06_recon-and-bb/communities-and-peer-review.html",
+    [1, 2, 3, 4].forEach((n) => {
+      push({
+        id: "s:peer:" + n,
+        stage: "التغذية البشرية",
+        title: "أتمّ مراجعة أقران بشرية (" + n + "/4) لتقرير مختبر محلي فقط",
+        hint: "لا تشارك بيانات برامج حية سرية أبدًا — دوّن خلاصة النقد البشري كدليل.",
+        url: base + "websec-bb-course/06_recon-and-bb/communities-and-peer-review.html",
+        requireProof: true,
+      });
     });
     push({
       id: "s:gate:G-L5",
@@ -284,14 +487,22 @@
       autoKind: "gate-rubric",
       gateKey: "websec-bb-course/03_assessments/gates/G-L5_ASM-006.html",
     });
+    push({
+      id: "s:youtube",
+      stage: "مرجع إضافي",
+      title: "اطّلع على دليل قنوات يوتيوب (24 قناة منتقاة للتعمّق)",
+      hint: "مرجع خارجي للتوسّع في شريحتك التخصصية.",
+      url: base + "youtube-guide.html",
+    });
 
-    // Stage 7: L6 Capstones & Graduation (5)
+    // Stage 7: L6 Capstones & Graduation (evidence-gated!)
     push({
       id: "s:cap-01",
       stage: "L6 التخرج",
       title: "أتمّ CAP-01: مراجعة كود مصدري (Source-to-Sink)",
-      hint: "تحليل مشروع مفتوح المصدر وتوثيق العيوب بدقة.",
+      hint: "اكتب ملخص النتيجة أو رابط ملاحظتك الخاصة (منقّحة).",
       url: base + "websec-bb-course/05_capstones/CAP-01_source-review/index.html",
+      requireProof: true,
     });
     push({
       id: "s:cap-02",
@@ -299,20 +510,24 @@
       title: "أتمّ CAP-02: مراجعة مواصفة RelayDesk المحايدة",
       hint: "12 مكوّنًا / ≥ 10 عائلات / سلسلة عيبَين دون حرق مسبق.",
       url: base + "websec-bb-course/05_capstones/CAP-02_bespoke-target/index.html",
+      requireProof: true,
     });
     push({
       id: "s:cap-03-focus",
       stage: "L6 التخرج",
       title: "أكمل 30+ ساعة على برنامج CAP-03 (1 برنامج، 2 ميزة عميقة)",
-      hint: "تركيز عميق في شريحتك التخصصية وسجل ساعات حقيقي.",
+      hint: "وثّق ساعاتك والميزتَين من budget-tracker.md كدليل.",
       url: base + "websec-bb-course/05_capstones/CAP-03_live-program/index.html",
+      links: [{ label: "budget-tracker", url: base + "websec-bb-course/08_templates/budget-tracker.html" }],
+      requireProof: true,
     });
     push({
       id: "s:cap-03-live",
       stage: "L6 التخرج",
       title: "احصل على ≥ 1 تقرير حي مقبول (Triaged / Resolved في VDP/BBP)",
-      hint: "الشرط الحاسم للتخرج — Negative Testing محطة في الطريق لا بديل.",
+      hint: "الشرط الحاسم للتخرج — سجّل رقم/حالة التقرير منقّحًا (بلا أسرار!).",
       url: base + "websec-bb-course/03_assessments/practical/ASM-008_cap-03-graduation.html",
+      requireProof: true,
     });
     push({
       id: "s:graduation",
@@ -320,6 +535,7 @@
       title: "اجمع حقيبة الـ 6 تقارير + 4 مراجعات أقران واختم التخرج",
       hint: "منها ≥ 4 تقارير بدليل HTTP خام من مختبرات أو برامج حية.",
       url: base + "websec-bb-course/GRADUATION_STANDARD.html",
+      requireProof: true,
     });
 
     return tasks;
@@ -328,17 +544,28 @@
   function buildRealisticTasks(graph) {
     const tasks = [];
     const base = S().siteBaseUrl();
-    const push = (t) => tasks.push(Object.assign({ track: "realistic", canSkip: false, autoKind: null }, t));
+    const push = (t) =>
+      tasks.push(Object.assign({ track: "realistic", canSkip: false, requireProof: false, autoKind: null, links: [] }, t));
 
-    // Stage 1: Days 1–3 Early L5 & Toolkit (5)
-    EARLY_L5_ORDER.forEach((entry) => {
-      if (entry.isCustom) {
+    const earlyMap = [
+      { slug: "L5-02_scope-and-roe", hint: "حدود التصريح وSafe Harbor قبل أي فحص حي.", links: [{ label: "Scope/ROE", url: base + "websec-bb-course/06_recon-and-bb/scope-roe-and-safety.html" }] },
+      { slug: "L5-10_opsec-and-data-protection", hint: "عزل المتصفح وحماية الأسرار والبيانات.", links: [{ label: "OPSEC Guide", url: base + "websec-bb-course/06_recon-and-bb/opsec-and-methodology-loop.html" }] },
+      { slug: "__playbook__" },
+      { slug: "L5-04_program-selection-matrix", hint: "اختر برنامج VDP مناسبًا بلا ازدحام.", links: [{ label: "المصفوفة", url: base + "websec-bb-course/06_recon-and-bb/program-selection-matrix.html" }] },
+      { slug: "L5-08_acceptable-reporting", hint: "قالب التقرير منذ الشهر الأول.", links: [{ label: "report.md", url: base + "websec-bb-course/08_templates/report.html" }, { label: "finding-note", url: base + "websec-bb-course/08_templates/finding-note.html" }] },
+    ];
+
+    // Stage 1: Days 1–3 Early L5, Toolkit, Local Docker Setup
+    earlyMap.forEach((entry) => {
+      if (entry.slug === "__playbook__") {
         push({
           id: "r:playbook",
           stage: "أيام 1–3: الإعداد",
           title: "جهّز Playbook أدوات الصيد في متصفح معزول",
           hint: "Burp/Caido + Autorize + Turbo Intruder + Param Miner + Collaborator.",
           url: base + "websec-bb-course/07_reference/cheatsheets/hunting-toolkit-playbook.html",
+          links: [{ label: "Burp/Caido & Linux", url: base + "websec-bb-course/07_reference/cheatsheets/burp-caido-and-linux-cheatsheet.html" }],
+          requireProof: true,
         });
       } else {
         const l = lessonBySlug(graph, entry.slug);
@@ -349,20 +576,34 @@
             title: l.alias + " — " + l.shortTitle,
             hint: entry.hint,
             url: base + l.lessonUrl,
+            links: entry.links || [],
             alias: l.alias,
             lsn: l.lsn,
           });
         }
       }
     });
+    push({
+      id: "r:trackers",
+      stage: "أيام 1–3: الإعداد",
+      title: "جهّز سجلك اليومي (progress-log وbudget-tracker وregistry)",
+      hint: "تحقّق من خطوات سحب صور المختبرات الثقيلة يدويًا (manual_pull_required).",
+      url: base + "websec-bb-course/02_labs/registry.html",
+      links: [
+        { label: "progress-log", url: base + "websec-bb-course/08_templates/progress-log.html" },
+        { label: "budget-tracker", url: base + "websec-bb-course/08_templates/budget-tracker.html" },
+      ],
+      requireProof: true,
+    });
 
-    // Stage 2: Days 4–10 DIAG-01 + L0 reverse (self-check first!) (13)
+    // Stage 2: Days 4–10 DIAG-01 + L0 reverse (self-check first!) + LAB-001/002
     push({
       id: "r:diag",
       stage: "أيام 4–10: التشخيص",
       title: "افتح DIAG-01 لتحديد فجوات الأساسيات سريعًا",
       hint: "يمكنك تخطي ما تتقنه بالفعل داخل مهام L0.",
       url: base + "websec-bb-course/03_assessments/diagnostic/DIAG-01.html",
+      links: [{ label: "ورقة HTTP والرؤوس", url: base + "websec-bb-course/07_reference/cheatsheets/http-and-headers-cheatsheet.html" }],
       canSkip: true,
     });
     lessonsByLevel(graph, "L0_foundations").forEach((l) => {
@@ -372,14 +613,31 @@
         title: l.alias + " — افتح الفحص الذاتي أولًا",
         hint: "إن نجحت ≥ 4/5 فأكمل المهمة أو تخطّها دون قراءة الدرس.",
         url: base + (l.selfCheckUrl || l.lessonUrl),
+        links: l.exercisesUrl ? [{ label: "التمارين", url: base + l.exercisesUrl }] : [],
         alias: l.alias,
         lsn: l.lsn,
         canSkip: true,
         autoKind: "row-done",
       });
     });
+    push({
+      id: "r:lab:LAB-001",
+      stage: "أيام 4–10: مختبر",
+      title: "شغّل LAB-001 (Docker خفيف محلي)",
+      hint: "تحقّق من الاستجابة في Proxy على 127.0.0.1.",
+      url: localLabUrl(base, "LAB-001"),
+      requireProof: true,
+    });
+    push({
+      id: "r:lab:LAB-002",
+      stage: "أيام 4–10: مختبر",
+      title: "شغّل LAB-002 (Cookies/DOM/SOP محلي)",
+      hint: "اتبع runbook.md ثم سجّل ملاحظة تحقق.",
+      url: localLabUrl(base, "LAB-002"),
+      requireProof: true,
+    });
 
-    // Stage 3: Days 11–35 L1 Blind + TeamDesk-Noisy + Live Gate 6/6 (18)
+    // Stage 3: Days 11–35 L1 Blind + LAB-003..009 + TeamDesk-Noisy + Live Gate 6/6
     lessonsByLevel(graph, "L1_core-web-vulns").forEach((l) => {
       push({
         id: "r:row:" + l.alias,
@@ -393,11 +651,31 @@
       });
     });
     push({
+      id: "r:lab:LAB-003",
+      stage: "أيام 11–35: مختبر",
+      title: "طبّق صندوقًا أسود على LAB-003 (Juice Shop بلا فتح لوحة النتائج)",
+      hint: "manual_pull_required: وثّق خللًا حقيقيًا بطلب HTTP خام.",
+      url: localLabUrl(base, "LAB-003"),
+      requireProof: true,
+    });
+    ["LAB-004", "LAB-005", "LAB-006", "LAB-007", "LAB-008", "LAB-009"].forEach((id) => {
+      push({
+        id: "r:lab:" + id,
+        stage: "أيام 11–35: PortSwigger",
+        title: "حلّ مختبرات " + id + " المحددة (Solved + دليل خام)",
+        hint: "افتح الموجز لتنفيذ المختبرات المحددة بالاسم واكتب ملاحظة الإثبات.",
+        url: remoteLabUrl(base, id),
+        links: [{ label: "OWASP Cheatsheet", url: base + "websec-bb-course/07_reference/cheatsheets/owasp-web-and-api-cheatsheet.html" }],
+        requireProof: true,
+      });
+    });
+    push({
       id: "r:noisy-td",
       stage: "أيام 11–35: الضوضاء",
       title: "اجتز تحدي TeamDesk-Noisy (قبل لمس VDP نشط)",
-      hint: "افرز 200 OK الخادع والإنذارات الكاذبة وNegative Testing.",
+      hint: "افرز 200 OK الخادع والإنذارات الكاذبة واكتب حكمك لكل مسار (A–E).",
       url: base + "websec-bb-course/03_assessments/practical/G-L1_NOISY_TeamDesk.html",
+      requireProof: true,
     });
     push({
       id: "r:live-gate",
@@ -408,7 +686,7 @@
       autoKind: "live-gate",
     });
 
-    // Stage 4: Days 36–60 L2 on collision + Builder + Reports + Specialization (23)
+    // Stage 4: Days 36–60 L2 on collision + LAB-010..015 + 4 Builder Labs + 2 Report Batches + Spec
     lessonsByLevel(graph, "L2_advanced-web").forEach((l) => {
       push({
         id: "r:row:" + l.alias,
@@ -421,19 +699,35 @@
         autoKind: "row-done",
       });
     });
-    push({
-      id: "r:builder-labs",
-      stage: "أيام 36–60: الباني",
-      title: "ابنِ واكسر مشروعًا واحدًا من مختبرات الباني (أو ميزة RelayDesk)",
-      hint: "افهم كيف تُبنى الثغرة من الداخل ثم اكسرها وأصلحها.",
-      url: base + "websec-bb-course/02_labs/builder-labs/index.html",
+    ["LAB-010", "LAB-011", "LAB-012", "LAB-014", "LAB-015"].forEach((id) => {
+      push({
+        id: "r:lab:" + id,
+        stage: "أيام 36–60: مختبرات L2",
+        title: "أنجز " + id + " عمليًا مع دليل أداة أو طلب خام",
+        hint: "وثّق أسماء المختبرات المحلولة أو نتيجة الأداة.",
+        url: remoteLabUrl(base, id),
+        requireProof: true,
+      });
     });
-    push({
-      id: "r:disclosed",
-      stage: "أيام 36–60: الأنماط",
-      title: "اقرأ 10 تقارير حقيقية من مكتبة الـ 54 تقريرًا المفصح عنها",
-      hint: "قارن أخطاءك في R4 بكيفية إثبات الأثر لدى Triagers.",
-      url: base + "websec-bb-course/07_reference/disclosed-reports-library.html",
+    BUILDER_LABS.forEach((b) => {
+      push({
+        id: "r:bld:" + b.num,
+        stage: "أيام 36–60: الباني",
+        title: b.title,
+        hint: b.hint,
+        url: base + "websec-bb-course/02_labs/builder-labs/index.html",
+        requireProof: true,
+      });
+    });
+    REPORT_BATCHES.slice(0, 2).forEach((rb) => {
+      push({
+        id: "r:reports:" + rb.num,
+        stage: "أيام 36–60: الأنماط",
+        title: "شَرّح دفعة التقارير " + rb.num + "/4 (التقارير " + rb.range + ")",
+        hint: rb.hint,
+        url: base + "websec-bb-course/07_reference/disclosed-reports-library.html",
+        requireProof: true,
+      });
     });
     push({
       id: "r:specialization",
@@ -444,7 +738,7 @@
       type: "specialization",
     });
 
-    // Stage 5: Days 61–80 L3 + Stack 2026 + L4 Live + Delta Recon (17)
+    // Stage 5: Days 61–80 L3 + LAB-013/016/017/018 + Stack 2026 + L4 Live + LAB-019 + Delta Recon
     lessonsByLevel(graph, "L3_api-security").forEach((l) => {
       push({
         id: "r:row:" + l.alias,
@@ -457,12 +751,31 @@
         autoKind: "row-done",
       });
     });
+    ["LAB-013", "LAB-016", "LAB-017"].forEach((id) => {
+      push({
+        id: "r:lab:" + id,
+        stage: "أيام 61–80: مختبر API",
+        title: "شغّل وافحص " + id + " بلاك-بوكس محليًا",
+        hint: "manual_pull_required: وثّق ثغرة API حقيقية منقّحة كدليل.",
+        url: localLabUrl(base, id),
+        requireProof: true,
+      });
+    });
+    push({
+      id: "r:lab:LAB-018",
+      stage: "أيام 61–80: مختبر API",
+      title: "أنجز LAB-018: API Testing وgRPC/grpcurl",
+      hint: "سجّل ما اختبرته من نقاط نهاية أو ملفات .proto.",
+      url: remoteLabUrl(base, "LAB-018"),
+      requireProof: true,
+    });
     push({
       id: "r:stack-2026",
       stage: "أيام 61–80: Stack 2026",
       title: "ادرس وحدة 2026 Real-World Stack وابحث عنها في أهدافك",
       hint: "RSC / CVE-2025-29927 / Federation / SCIM / Passkeys / AI-MCP.",
       url: base + "websec-bb-course/06_modern-stack-2026/index.html",
+      requireProof: true,
     });
     lessonsByLevel(graph, "L4_advanced-research").forEach((l) => {
       push({
@@ -477,15 +790,31 @@
       });
     });
     push({
+      id: "r:lab:LAB-019",
+      stage: "أيام 61–80: مختبر L4",
+      title: "شغّل LAB-019 (Response Diffing & Chaining)",
+      hint: "manual_pull_required: وثّق سلسلة واقعية غير مضخّمة.",
+      url: localLabUrl(base, "LAB-019"),
+      requireProof: true,
+    });
+    push({
+      id: "r:recon-guide",
+      stage: "أيام 61–80: الانضباط",
+      title: "راجع دليل انضباط الاستطلاع والأتمتة",
+      hint: "حافظ على هدوء الفحص داخل Scope فقط.",
+      url: base + "websec-bb-course/06_recon-and-bb/recon-discipline-and-automation.html",
+    });
+    push({
       id: "r:delta-recon",
       stage: "أيام 61–80: Delta Recon",
       title: "شغّل سكربت Delta Recon وJS Diffing هادئًا (RPS=1)",
-      hint: "راقب الميزات الجديدة للسبق الزمني دون إزعاج أو حظر.",
+      hint: "وثّق مخرجًا أو فرقًا حقيقيًا من JS Diffing كدليل.",
       url: base + "websec-bb-course/06_recon-and-bb/quiet-automation-and-delta-recon.html",
+      requireProof: true,
     });
 
-    // Stage 6: Days 81–90 Remaining L5 + Market + Communities + Capstones (15)
-    const earlySet = new Set(EARLY_L5_ORDER.filter((e) => !e.isCustom).map((e) => e.slug));
+    // Stage 6: Days 81–90 Remaining L5 + Guides + LAB-020 + Batches 3–4 + Market + 4 Peer Reviews + YouTube + Capstones
+    const earlySet = new Set(["L5-02_scope-and-roe", "L5-10_opsec-and-data-protection", "L5-04_program-selection-matrix", "L5-08_acceptable-reporting"]);
     lessonsByLevel(graph, "L5_bb-operations").forEach((l) => {
       if (earlySet.has(l.slug)) return;
       push({
@@ -500,25 +829,66 @@
       });
     });
     push({
+      id: "r:ops-guides",
+      stage: "أيام 81–90: المراجع",
+      title: "راجع أدلة Triage والاقتصاد وقوالب retest وmethodology-loop",
+      hint: "استفد من الروابط السريعة داخل البطاقة.",
+      url: base + "websec-bb-course/06_recon-and-bb/triage-duplicate-reporting.html",
+      links: [
+        { label: "الاقتصاد", url: base + "websec-bb-course/06_recon-and-bb/economics-and-bridge-path.html" },
+        { label: "retest", url: base + "websec-bb-course/08_templates/retest.html" },
+        { label: "methodology-loop", url: base + "websec-bb-course/08_templates/methodology-loop.html" },
+      ],
+    });
+    push({
+      id: "r:lab:LAB-020",
+      stage: "أيام 81–90: مختبر VDP",
+      title: "أنجز LAB-020: محاكاة دورة برنامج VDP كاملة",
+      hint: "اكتب ملاحظة النتيجة المنقّحة كدليل.",
+      url: remoteLabUrl(base, "LAB-020"),
+      requireProof: true,
+    });
+    REPORT_BATCHES.slice(2).forEach((rb) => {
+      push({
+        id: "r:reports:" + rb.num,
+        stage: "أيام 81–90: الأنماط",
+        title: "شَرّح دفعة التقارير " + rb.num + "/4 (التقارير " + rb.range + ")",
+        hint: rb.hint,
+        url: base + "websec-bb-course/07_reference/disclosed-reports-library.html",
+        requireProof: true,
+      });
+    });
+    push({
       id: "r:market-math",
       stage: "أيام 81–90: السوق والـ AI",
       title: "راجع حسابات السوق والمنافسة وخارطة الدعوات الخاصة",
       hint: "قارن أرقامك الواقعية بعد أول 80 يومًا وبناء Signal.",
       url: base + "websec-bb-course/06_recon-and-bb/market-math-ai-and-private-programs.html",
     });
+    [1, 2, 3, 4].forEach((n) => {
+      push({
+        id: "r:peer:" + n,
+        stage: "أيام 81–90: التغذية البشرية",
+        title: "مراجعة أقران بشرية (" + n + "/4) لتقرير مختبر محلي فقط",
+        hint: "شارك في CTBB / NahamSec / مجتمعات عربية دون تسريب أي VDP.",
+        url: base + "websec-bb-course/06_recon-and-bb/communities-and-peer-review.html",
+        requireProof: true,
+      });
+    });
     push({
-      id: "r:communities",
-      stage: "أيام 81–90: التغذية البشرية",
-      title: "أتمّ 4 مراجعات أقران أسبوعية لتقارير مختبرات محلية فقط",
-      hint: "شارك في CTBB / NahamSec / مجتمعات عربية دون تسريب أي VDP.",
-      url: base + "websec-bb-course/06_recon-and-bb/communities-and-peer-review.html",
+      id: "r:youtube",
+      stage: "بعد الأسبوع الثامن",
+      title: "استعرض دليل قنوات يوتيوب (يُفك الحظر بعد الأسبوع 8 فقط)",
+      hint: "للتوسع في شريحتك التخصصية لا للبدء السلبي.",
+      url: base + "youtube-guide.html",
     });
     push({
       id: "r:cap-01",
       stage: "التخرج: CAP-01",
       title: "أتمّ CAP-01: مراجعة كود مصدري لتطبيق مفتوح المصدر",
-      hint: "أضف التقرير المنقّح لحقيبة أعمالك.",
+      hint: "أضف ملخص النتيجة المنقّح كدليل.",
       url: base + "websec-bb-course/05_capstones/CAP-01_source-review/index.html",
+      requireProof: true,
     });
     push({
       id: "r:cap-02",
@@ -526,20 +896,24 @@
       title: "أتمّ CAP-02: مواصفة RelayDesk المحايدة",
       hint: "12 مكوّنًا / ≥ 10 عائلات / سلسلة عيبَين.",
       url: base + "websec-bb-course/05_capstones/CAP-02_bespoke-target/index.html",
+      requireProof: true,
     });
     push({
       id: "r:cap-03-focus",
       stage: "التخرج: CAP-03",
       title: "أكمل 30+ ساعة تركيز على برنامج واحد وميزتَين فقط",
-      hint: "خندق التخصص والعمق بدل التشتت في 10 برامج.",
+      hint: "وثّق ساعاتك والميزتَين كدليل.",
       url: base + "websec-bb-course/05_capstones/CAP-03_live-program/index.html",
+      links: [{ label: "budget-tracker", url: base + "websec-bb-course/08_templates/budget-tracker.html" }],
+      requireProof: true,
     });
     push({
       id: "r:cap-03-live",
       stage: "التخرج: القبول الحي",
       title: "حقّق ≥ 1 تقرير حي مقبول (Triaged / Resolved في VDP/BBP)",
-      hint: "شرط التخرج الحاسم — لا بوابة هروب.",
+      hint: "شرط التخرج الحاسم — وثّق حالة التقرير منقّحة.",
       url: base + "websec-bb-course/03_assessments/practical/ASM-008_cap-03-graduation.html",
+      requireProof: true,
     });
     push({
       id: "r:graduation",
@@ -547,6 +921,7 @@
       title: "اختم حقيبة الـ 6 تقارير + 4 مراجعات أقران",
       hint: "راجع كل بند في معيار التخرج الرسمي.",
       url: base + "websec-bb-course/GRADUATION_STANDARD.html",
+      requireProof: true,
     });
 
     return tasks;
@@ -564,7 +939,6 @@
     const bucket = S().getChecklistBucket(track);
     if (bucket.doneIds[task.id]) return "done";
     if (bucket.skippedIds[task.id]) return "skipped";
-    // Strictly isolated auto-detection per track (zero cross-track leakage!)
     if (track === "structured" && task.autoKind === "gate-rubric" && task.gateKey) {
       if (st.gateRubrics && st.gateRubrics[task.gateKey] && st.gateRubrics[task.gateKey].passed) return "done";
     }
@@ -585,8 +959,7 @@
       if (status) doneList.push({ task: t, status });
       else remaining.push(t);
     });
-    const total = tasks.length || 1;
-    const pct = Math.round((doneList.length / total) * 100);
+    const pct = Math.round((doneList.length / (tasks.length || 1)) * 100);
     return { doneList, remaining, total: tasks.length, doneCount: doneList.length, pct };
   }
 
@@ -597,9 +970,10 @@
     return { started: ids.length, completed };
   }
 
-  function ensureTriggerButton() {
+  function ensureTriggerAndHint() {
     const dock = document.getElementById("rt-fab-dock");
     if (!dock) return null;
+
     let btn = document.getElementById("ux-checklist-trigger");
     if (!btn) {
       btn = document.createElement("button");
@@ -608,17 +982,34 @@
       btn.className = "ux-cl-trigger";
       btn.setAttribute("aria-haspopup", "dialog");
       btn.setAttribute("aria-controls", "ux-checklist-drawer");
-      // Place neatly right before the tour `?` button
       const tourBtn = document.getElementById("rt-tour-trigger");
       if (tourBtn) dock.insertBefore(btn, tourBtn);
       else dock.appendChild(btn);
       btn.addEventListener("click", openDrawer);
     }
+
+    let hint = document.getElementById("ux-cl-lost-hint");
+    if (!hint) {
+      hint = document.createElement("div");
+      hint.id = "ux-cl-lost-hint";
+      hint.className = "ux-cl-lost-hint";
+      hint.innerHTML =
+        '<button type="button" class="ux-cl-lost-btn" id="ux-cl-lost-open">هل أنت تائه؟ ابدأ بالمهام ←</button>' +
+        '<button type="button" class="ux-cl-lost-close" id="ux-cl-lost-close" aria-label="إخفاء التذكير">×</button>';
+      dock.appendChild(hint);
+      document.getElementById("ux-cl-lost-open").onclick = openDrawer;
+      document.getElementById("ux-cl-lost-close").onclick = (e) => {
+        e.stopPropagation();
+        S().dismissChecklistHint(getTrack());
+        updateTriggerButton(currentGraph);
+      };
+    }
+
     return btn;
   }
 
   function updateTriggerButton(graph) {
-    const btn = ensureTriggerButton();
+    const btn = ensureTriggerAndHint();
     if (!btn || !graph) return;
     const track = getTrack();
     const st = S().getState();
@@ -637,6 +1028,12 @@
     btn.title =
       (track === "realistic" ? "قائمة مهام المسار الواقعي" : "قائمة مهام المسار المنهجي") +
       " — " + prog.doneCount + " / " + prog.total;
+
+    const hint = document.getElementById("ux-cl-lost-hint");
+    if (hint) {
+      hint.classList.toggle("is-realistic", track === "realistic");
+      hint.classList.toggle("is-visible", !bucket.hintDismissed && !bucket.seenTrigger && prog.doneCount === 0);
+    }
   }
 
   function ensureDrawer() {
@@ -676,6 +1073,7 @@
     const drawer = ensureDrawer();
     renderDrawer();
     drawer.classList.add("is-open");
+    updateTriggerButton(currentGraph);
   }
 
   function closeDrawer() {
@@ -710,10 +1108,12 @@
     drawer.classList.toggle("is-realistic", isReal);
     drawer.classList.toggle("is-structured", !isReal);
 
-    const badge = document.getElementById("ux-cl-mode-badge");
-    const heading = document.getElementById("ux-cl-heading");
-    badge.textContent = isReal ? "المسار الواقعي (منفصل 100%)" : "المسار المنهجي (منفصل 100%)";
-    heading.textContent = isReal ? "خارطة الـ 90 يومًا والتخرج" : "رحلة L0 إلى CAP-03 والتخرج";
+    document.getElementById("ux-cl-mode-badge").textContent = isReal
+      ? "المسار الواقعي (منفصل 100%)"
+      : "المسار المنهجي (منفصل 100%)";
+    document.getElementById("ux-cl-heading").textContent = isReal
+      ? "خارطة الـ 90 يومًا الشاملة والتخرج"
+      : "رحلة L0 إلى CAP-03 الشاملة والتخرج";
 
     const body = document.getElementById("ux-cl-body");
     const footer = document.getElementById("ux-cl-footer");
@@ -724,17 +1124,15 @@
 
     let html = "";
 
-    // Overall progress bar
     html +=
       '<div class="ux-cl-progress-box">' +
       '  <div class="ux-cl-progress-meta">' +
-      '    <span><strong>' + (activeTask ? esc(activeTask.stage) : "اكتمل المسار بالكامل!") + "</strong></span>" +
+      '    <span><strong>' + (activeTask ? esc(activeTask.stage) : "اكتملت قائمة البداية والتخرج!") + "</strong></span>" +
       '    <span dir="ltr"><strong>' + prog.doneCount + " / " + prog.total + "</strong> (" + prog.pct + "%)</span>" +
       "  </div>" +
       '  <div class="ux-cl-progress-track"><div class="ux-cl-progress-fill" style="width:' + prog.pct + '%"></div></div>' +
       "</div>";
 
-    // Active Specialization Badge & Multi-Spec Switcher (always visible once learner starts any spec)
     if (activeSpecObj) {
       html +=
         '<div class="ux-cl-spec-bar">' +
@@ -760,7 +1158,6 @@
         "</div>";
     }
 
-    // Collapsible completed/skipped tasks
     if (prog.doneList.length > 0) {
       html +=
         '<details class="ux-cl-done-box"' + (completedOpen ? " open" : "") + ' id="ux-cl-done-details">' +
@@ -770,10 +1167,14 @@
         const isAutoLocked =
           (track === "structured" && item.task.autoKind === "gate-rubric") ||
           (track === "realistic" && item.task.autoKind === "live-gate");
+        const pf = bucket.proofs && bucket.proofs[item.task.id];
         html +=
           '<li class="ux-cl-done-item">' +
-          '  <span class="ux-cl-done-title">' + (item.status === "skipped" ? "↷ " : "✓ ") + esc(item.task.title) +
+          '  <div class="ux-cl-done-main">' +
+          '    <span class="ux-cl-done-title">' + (item.status === "skipped" ? "↷ " : "✓ ") + esc(item.task.title) +
           (item.status === "skipped" ? ' <em class="ux-cl-skip-tag">تخطٍّ</em>' : "") + "</span>" +
+          (pf ? '<div class="ux-cl-done-proof">دليل: ' + esc(pf) + "</div>" : "") +
+          "  </div>" +
           (isAutoLocked
             ? ""
             : '<button type="button" class="ux-cl-undo" data-cl-undo="' + esc(item.task.id) + '" title="إعادة فتح المهمة">تراجع</button>') +
@@ -782,17 +1183,21 @@
       html += "  </ul></details>";
     }
 
-    // Sliding Window of 5 tasks (Task #1 Active, Tasks #2–#5 Strictly Locked & Grayed Out)
     if (prog.remaining.length === 0) {
       html +=
         '<div class="ux-cl-complete-card">' +
         '  <div class="ux-cl-trophy">🏆</div>' +
-        "  <h4>أتممت قائمة " + (isReal ? "المسار الواقعي" : "المسار المنهجي") + " بالكامل!</h4>" +
-        "  <p>كل خطوة مفعّلة في هذا المسار اكتملت. يمكنك الآن مواصلة التعمّق في تخصصات إضافية من الـ 12 أو مراجعة معيار التخرج الرسمي.</p>" +
-        '  <a class="md-button md-button--primary" href="' + esc(S().siteBaseUrl() + "websec-bb-course/GRADUATION_STANDARD.html") + '">افتح معيار التخرج</a>' +
+        "  <h4>أتممت مسار " + (isReal ? "الواقعي" : "المنهجي") + " بالكامل!</h4>" +
+        "  <p>هذا إنجاز ضخم يضعك داخل السوق بأول قبول حي. وللتحول إلى <strong>متمكن حقيقي</strong> كرّر هذه الحلقة المستمرة:</p>" +
+        '  <ul class="ux-cl-mastery-loop">' +
+        "    <li>برنامج جديد واحد + ميزتان عميقتان + <strong>100 ساعة</strong></li>" +
+        "    <li><strong>50 تقريرًا</strong> جديدًا من Hacktivity في شريحتك</li>" +
+        "    <li>تخصص جديد من الـ <strong>12</strong> عبر القائمة بالأعلى</li>" +
+        "  </ul>" +
+        '  <a class="md-button md-button--primary" href="' + esc(S().siteBaseUrl() + "websec-bb-course/GRADUATION_STANDARD.html") + '">راجع معيار التخرج</a>' +
         "</div>";
     } else {
-      html += '<div class="ux-cl-queue-label">النافذة الحالية (تُفتح المهام بالترتيب — واحدة تلو الأخرى)</div>';
+      html += '<div class="ux-cl-queue-label">النافذة الحالية (تظهر 5 مهام — #1 مفعّلة و#2–#5 مقفلة حتى تنجزها)</div>';
       html += '<ol class="ux-cl-queue">';
       const slice = prog.remaining.slice(0, WINDOW_SIZE);
       slice.forEach((task, idx) => {
@@ -845,7 +1250,15 @@
     } else if (track === "realistic" && task.autoKind === "row-done" && task.alias) {
       const row = st.rows && st.rows[task.alias];
       const att = row ? row.attempts || 0 : 0;
-      autoNote = '<div class="ux-cl-auto-pill">الحالة في المصفوفة: محاولات <bdi dir="ltr">' + att + "/3</bdi> (أو علّمها أدناه عند الإنجاز)</div>";
+      autoNote = '<div class="ux-cl-auto-pill">الحالة في المصفوفة: محاولات <bdi dir="ltr">' + att + "/3</bdi></div>";
+    }
+
+    let linksHtml = "";
+    if (task.links && task.links.length) {
+      linksHtml =
+        '<div class="ux-cl-sublinks">' +
+        task.links.map((lk) => '<a class="ux-cl-sublink" href="' + esc(lk.url) + '">' + esc(lk.label) + " ↗</a>").join("") +
+        "</div>";
     }
 
     let specBlock = "";
@@ -863,6 +1276,18 @@
         "</div>";
     }
 
+    let proofBlock = "";
+    if (task.requireProof && canManualComplete) {
+      const existingProof = (bucket.proofs && bucket.proofs[task.id]) || "";
+      proofBlock =
+        '<div class="ux-cl-proof-box">' +
+        '  <label class="ux-cl-spec-label">دليل الإنجاز المختصر (إلزامي — ' + MIN_PROOF_LEN + '+ حرفًا؛ بلا أسرار أو Cookies!)' +
+        '    <textarea id="ux-cl-proof-input" rows="2" placeholder="مثال: حللت 2 لابات Solved / رابط ملاحظتي / ملخص النتيجة المنقّح...">' + esc(existingProof) + "</textarea>" +
+        "  </label>" +
+        '  <div class="ux-opsec-alert" id="ux-cl-proof-opsec" hidden></div>' +
+        "</div>";
+    }
+
     return (
       '<li class="ux-cl-card is-active">' +
       '  <div class="ux-cl-card-head">' +
@@ -872,8 +1297,10 @@
       "  </div>" +
       '  <div class="ux-cl-title">' + esc(task.title) + "</div>" +
       (task.hint ? '<div class="ux-cl-hint">' + esc(task.hint) + "</div>" : "") +
+      linksHtml +
       autoNote +
       specBlock +
+      proofBlock +
       '  <div class="ux-cl-actions">' +
       '    <a class="ux-btn ux-btn-primary" id="ux-cl-open-task" href="' + esc(task.url) + '">افتح المهمة ←</a>' +
       (canManualComplete
@@ -907,6 +1334,24 @@
       });
     }
 
+    const proofEl = document.getElementById("ux-cl-proof-input");
+    const proofOpsec = document.getElementById("ux-cl-proof-opsec");
+    if (proofEl && activeTask) {
+      const checkOpsec = () => {
+        const hits = S().checkOpsecText(proofEl.value);
+        if (proofOpsec) {
+          if (hits.length) {
+            proofOpsec.hidden = false;
+            proofOpsec.textContent = "⚠ تحذير OPSEC: رُصد (" + hits.join("، ") + ") — نقّح البيانات الحية قبل الحفظ!";
+          } else {
+            proofOpsec.hidden = true;
+          }
+        }
+      };
+      checkOpsec();
+      proofEl.addEventListener("input", checkOpsec);
+    }
+
     const completeBtn = document.getElementById("ux-cl-complete-task");
     if (completeBtn && activeTask) {
       completeBtn.onclick = () => {
@@ -921,6 +1366,15 @@
           }
           S().selectChecklistSpecialization(track, chosen);
           if (noteEl) S().updateChecklistSpecialization(track, chosen, { note: noteEl.value.trim() });
+        }
+        if (activeTask.requireProof) {
+          const val = proofEl ? proofEl.value.trim() : "";
+          if (val.length < MIN_PROOF_LEN) {
+            showQuestToast("اكتب دليل إنجاز مختصرًا (" + MIN_PROOF_LEN + " حرفًا على الأقل) قبل الإغلاق.");
+            if (proofEl) proofEl.focus();
+            return;
+          }
+          S().saveChecklistProof(track, activeTask.id, val);
         }
         S().setChecklistTaskState(track, activeTask.id, "done");
         const nextProg = computeProgress(getTasksForTrack(track, currentGraph), track, S().getState());
@@ -1023,11 +1477,18 @@
     }
   }
 
+  // Delegated opener for inline "هل أنت تائه؟ ابدأ بالمهام" callouts
+  document.addEventListener("click", (e) => {
+    const opener = e.target.closest("[data-open-checklist]");
+    if (!opener) return;
+    e.preventDefault();
+    openDrawer();
+  });
+
   async function boot() {
     if (!window.WebSecState) return;
     currentGraph = await S().loadCourseGraph();
     if (!currentGraph) return;
-    // Wait a tick if #rt-fab-dock is being created by nav-ux.js
     if (!document.getElementById("rt-fab-dock")) {
       setTimeout(() => updateTriggerButton(currentGraph), 120);
     } else {

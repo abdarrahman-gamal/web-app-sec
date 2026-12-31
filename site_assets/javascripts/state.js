@@ -49,14 +49,18 @@
         structured: {
           doneIds: {},
           skippedIds: {},
+          proofs: {},
           seenTrigger: false,
+          hintDismissed: false,
           activeSpec: null,
           specializations: {},
         },
         realistic: {
           doneIds: {},
           skippedIds: {},
+          proofs: {},
           seenTrigger: false,
+          hintDismissed: false,
           activeSpec: null,
           specializations: {},
         },
@@ -114,7 +118,9 @@
     return {
       doneIds: {},
       skippedIds: {},
+      proofs: {},
       seenTrigger: false,
+      hintDismissed: false,
       activeSpec: null,
       specializations: {},
     };
@@ -126,7 +132,9 @@
     return {
       doneIds: r.doneIds && typeof r.doneIds === "object" ? r.doneIds : base.doneIds,
       skippedIds: r.skippedIds && typeof r.skippedIds === "object" ? r.skippedIds : base.skippedIds,
+      proofs: r.proofs && typeof r.proofs === "object" ? r.proofs : base.proofs,
       seenTrigger: Boolean(r.seenTrigger),
+      hintDismissed: Boolean(r.hintDismissed),
       activeSpec: typeof r.activeSpec === "string" && r.activeSpec ? r.activeSpec : null,
       specializations: r.specializations && typeof r.specializations === "object" ? r.specializations : base.specializations,
     };
@@ -762,10 +770,28 @@
 
   function markChecklistSeen(track) {
     const b = getChecklistBucket(track);
-    if (!b.seenTrigger) {
+    if (!b.seenTrigger || !b.hintDismissed) {
       b.seenTrigger = true;
+      b.hintDismissed = true;
       save("checklist-seen");
     }
+  }
+
+  function dismissChecklistHint(track) {
+    const b = getChecklistBucket(track);
+    if (!b.hintDismissed) {
+      b.hintDismissed = true;
+      save("checklist-hint-dismissed");
+    }
+  }
+
+  function saveChecklistProof(track, taskId, proofText) {
+    const b = getChecklistBucket(track);
+    if (!b.proofs || typeof b.proofs !== "object") b.proofs = {};
+    const trimmed = String(proofText || "").trim();
+    if (trimmed) b.proofs[taskId] = trimmed;
+    else delete b.proofs[taskId];
+    save("checklist-proof");
   }
 
   function setChecklistTaskState(track, taskId, status) {
@@ -892,6 +918,8 @@
     importStateJSON,
     getChecklistBucket,
     markChecklistSeen,
+    dismissChecklistHint,
+    saveChecklistProof,
     setChecklistTaskState,
     selectChecklistSpecialization,
     updateChecklistSpecialization,

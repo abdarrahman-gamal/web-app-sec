@@ -12,6 +12,11 @@ hide:
 
 <div id="ux-resume-slot"></div>
 
+<div class="ux-lost-banner is-realistic">
+  <span class="ux-lost-text"><strong>هل أنت تائه؟ ابدأ بالمهام</strong> — خارطة الـ 90 يومًا المنفصلة للواقعي تقودك بلا حرق عناوين وبخطوة واحدة مفعّلة في كل مرة.</span>
+  <button type="button" class="md-button md-button--primary" data-open-checklist="true">ابدأ مهام الواقعي ←</button>
+</div>
+
 <div class="grid cards" markdown>
 
 -   :material-eye-off-outline:{ .lg .middle } **مركز الحالة: المصفوفة العمياء (`R2`)**
